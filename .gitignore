@@ -1,0 +1,13 @@
+.venv/
+.cache/
+node_modules/
+dist/
+__pycache__/
+*.pyc
+.env
+.env.*
+!.env.example
+data/raw/
+data/private/
+*.log
+.DS_Store

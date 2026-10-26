@@ -1,0 +1,14 @@
+{
+  "id": "columbia-conflict-frames",
+  "version": "1.0.0",
+  "purpose": "A separate media-framing pilot adapted from Max's Columbia conflict-reporting analysis. These are document frames, not national governance variables.",
+  "measurement": "For each frame, score its explicit emphasis in the supplied document. Zero means affirmative evidence of negligible emphasis in a fully supplied, relevant document; null means missing, irrelevant, ambiguous, or insufficient evidence. Do not infer a country's condition from a frame.",
+  "channel_weights": {"news": 1.0, "official": 0.0, "social": 0.0, "culture": 0.0},
+  "concepts": [
+    {"id": "kinetic_focus", "label": "Kinetic focus", "definition": "Emphasis on military hardware, strategy, fighting, and strikes.", "low": "No meaningful kinetic emphasis in the supplied relevant text.", "high": "Military operations dominate the supplied text."},
+    {"id": "humanitarian_focus", "label": "Humanitarian focus", "definition": "Emphasis on civilian suffering, displacement, casualties, and relief.", "low": "No meaningful humanitarian emphasis.", "high": "Civilian harm and humanitarian relief dominate."},
+    {"id": "diplomatic_focus", "label": "Diplomatic focus", "definition": "Emphasis on negotiations, treaties, mediation, and international organizations.", "low": "No meaningful diplomatic emphasis.", "high": "Negotiations and diplomatic action dominate."},
+    {"id": "economic_focus", "label": "Economic focus", "definition": "Emphasis on livelihoods, trade, energy, production, prices, or markets.", "low": "No meaningful economic emphasis.", "high": "Economic consequences dominate."},
+    {"id": "culpability_bias", "label": "Explicit blame attribution", "definition": "Use of active agency and strong evaluative language to assign moral responsibility. The historical ID is retained for continuity; this does not establish objective bias or truth.", "low": "No explicit assignment of moral blame.", "high": "Strong, sustained assignment of moral blame."}
+  ]
+}
