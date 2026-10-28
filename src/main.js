@@ -1,5 +1,6 @@
 import './style.css';
 import { createAtlasScene } from './scene.js';
+import { createTextAtlas } from './text-atlas.js';
 
 const app = document.querySelector('#app');
 const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -8,16 +9,21 @@ const pct = number => Number.isFinite(number) ? `${fmt(number * 100, 1)}%` : '�
 const safeUrl = value => { try { const url = new URL(value); return ['https:', 'http:'].includes(url.protocol) ? esc(url.href) : '#'; } catch { return '#'; } };
 const palette = ['#a7ceb8', '#e7b685', '#97b5df', '#ccabd5', '#e0cf81', '#8fcbd0', '#d8989f', '#8f9c5b', '#c0c7cb', '#db7c66'];
 let data, scene, timer, selected = null, year, embedding = 'pca', mode = 'atlas', trails = true, search = '';
-let pilotStatus = null;
+let pilotStatus = null, textSearch = '';
 let countryMap = new Map(), yearMap = new Map(), observationMap = new Map(), excludedMap = new Map(), regionColors = new Map();
 const colorFor = region => regionColors.get(region) || '#aeb9c6';
 const countryName = id => countryMap.get(id)?.name || id;
 const countryCode = country => country.source_code || country.id;
+const indicatorScope = () => data?.meta.sources?.length > 1 ? 'recorded institutions and public indicators' : 'recorded institutions';
+function coverageDetail(observation) {
+  if (!Number.isFinite(observation.active_coverage)) return '';
+  return `<p class="active-coverage"><strong>${pct(observation.active_coverage)}</strong> coverage among ${fmt(observation.source_active_features, 0)} features observed somewhere in the source in ${observation.year}. ${fmt(observation.observed_active_features, 0)} of those are available for this record.</p><p>Global source-module gaps and a missing country measurement are different kinds of missingness. Active-feature coverage is descriptive; the plot threshold still uses all retained features.</p>`;
+}
 
 app.innerHTML = `
   <header class="topbar">
     <a class="brand" href="./" aria-label="State Space home"><svg viewBox="0 0 40 40" aria-hidden="true"><ellipse cx="20" cy="20" rx="17" ry="7" transform="rotate(-35 20 20)"/><ellipse cx="20" cy="20" rx="17" ry="7" transform="rotate(35 20 20)"/><circle cx="20" cy="20" r="3"/></svg><span>STATE SPACE<small>A GOVERNANCE ATLAS</small></span></a>
-    <nav class="topnav" aria-label="Research views"><button class="active" data-mode="atlas" aria-pressed="true">Explore<span>01</span></button><button data-mode="forecast" aria-pressed="false">Forecast lab<span>02</span></button><button data-mode="evidence" aria-pressed="false">Evidence<span>03</span></button></nav>
+    <nav class="topnav" aria-label="Research views"><button class="active" data-mode="atlas" aria-pressed="true">Global atlas<span>01</span></button><button data-mode="text" aria-pressed="false">Text space<span>02</span></button><button data-mode="forecast" aria-pressed="false">Forecast lab<span>03</span></button><button data-mode="evidence" aria-pressed="false">Evidence<span>04</span></button></nav>
     <div class="research-tag"><i></i> RESEARCH PROTOTYPE <span>v0.1</span></div>
   </header>
   <div class="workspace">
@@ -26,7 +32,7 @@ app.innerHTML = `
       <label class="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6"/><path d="m15 15 5 5"/></svg><input id="country-search" type="search" placeholder="Find a country" autocomplete="off" aria-label="Find a country"/><kbd>/</kbd></label>
       <div class="list-heading"><span id="list-title">IN FOCUS</span><button id="show-all" aria-pressed="false">All countries ↗</button></div>
       <div id="country-list" class="country-list" role="group" aria-label="Countries"><p class="muted">Loading country records…</p></div>
-      <div class="sidebar-bottom"><div class="small-rule"></div><span class="eyebrow">MEASURED, NOT TOTAL</span><p>Political institutions are the first layer. Culture and text evidence come next.</p><button class="text-link" data-open="methods">How to read this atlas <span>↗</span></button></div>
+      <div class="sidebar-bottom"><div class="small-rule"></div><span class="eyebrow" id="sidebar-source-label">OBSERVED INDICATORS</span><p id="sidebar-source-note">This atlas uses recorded indicators. Text embeddings have their own pilot view.</p><button class="text-link" data-open="methods">How to read this atlas <span>↗</span></button></div>
     </aside>
     <main class="main-panel">
       <section id="atlas-view" class="atlas-view" aria-label="State space explorer">
@@ -36,6 +42,7 @@ app.innerHTML = `
         <div class="timeline"><div class="timeline-top"><div><span class="eyebrow">TIME TRAVEL</span><span class="year-value" id="year-label">—</span></div><p id="year-summary">One bubble. One country. One year.</p><button id="play" aria-label="Play timeline" aria-pressed="false"><span>▶</span> Play</button></div><input id="year-slider" type="range" min="1945" max="2025" value="2025" aria-label="Observation year" disabled/><div class="timeline-ticks" id="timeline-ticks"></div></div>
         <div class="atlas-footnote"><span id="dataset-summary">Preparing data</span><button data-open="methods">Projection notes ↗</button></div>
       </section>
+      <section id="text-view" class="atlas-view text-atlas-view" aria-labelledby="text-title" hidden></section>
       <section id="forecast-view" class="reading-view" aria-labelledby="forecast-title" hidden></section>
       <section id="evidence-view" class="reading-view" aria-labelledby="evidence-title" hidden></section>
     </main>
@@ -46,26 +53,37 @@ app.innerHTML = `
 `;
 
 const $ = selector => document.querySelector(selector);
+const textAtlas = createTextAtlas($('#text-view'), $('#inspector'), () => {
+  if (mode === 'text') renderCountries();
+  if (mode === 'evidence' && data) renderEvidence();
+});
 let showAll = false;
 function observationsAtYear() { return yearMap.get(year) || []; }
 function currentObservation() { return observationMap.get(`${selected}:${year}`); }
 function renderCountries() {
+  if (mode === 'text') {
+    $('#list-title').textContent = 'TEXT PILOT COUNTRIES';
+    $('#country-list').innerHTML = textAtlas.renderCountries(textSearch);
+    return;
+  }
+  if (!data) return;
   const available = new Set(observationsAtYear().map(o => o.country));
   const countries = data.countries.filter(c => (showAll || search || c.focus) && (!search || `${c.name} ${c.id} ${c.source_code || ''}`.toLowerCase().includes(search))).sort((a, b) => a.name.localeCompare(b.name));
   $('#list-title').textContent = search ? `${countries.length} MATCHES` : showAll ? 'ALL COUNTRIES' : 'IN FOCUS';
-  $('#country-list').innerHTML = countries.length ? countries.map(c => `<button class="country-item ${c.id === selected ? 'selected' : ''} ${available.has(c.id) ? '' : 'unavailable'}" data-country="${esc(c.id)}" aria-pressed="${c.id === selected}"><i style="--region:${colorFor(c.region)}"></i><span>${esc(c.name)}</span><small>${available.has(c.id) ? esc(countryCode(c)) : excludedMap.has(`${c.id}:${year}`) ? 'low coverage' : Array.isArray(data.excluded_observations) ? 'no source row' : 'not plotted'}</small></button>`).join('') : '<p class="empty-search">No matching countries.</p>';
+  $('#country-list').innerHTML = countries.length ? countries.map(c => `<button class="country-item ${c.id === selected ? 'selected' : ''} ${available.has(c.id) ? '' : 'unavailable'}" data-country="${esc(c.id)}" aria-pressed="${c.id === selected}"><i style="--region:${colorFor(c.region)}"></i><span>${esc(c.name)}</span><small>${available.has(c.id) ? esc(countryCode(c)) : excludedMap.has(`${c.id}:${year}`) ? 'partial record' : Array.isArray(data.excluded_observations) ? 'no source row' : 'not plotted'}</small></button>`).join('') : '<p class="empty-search">No matching countries.</p>';
 }
 function unavailableRecord(country, history) {
   const excluded = excludedMap.get(`${country.id}:${year}`);
   const exclusionMetadataAvailable = Array.isArray(data.excluded_observations);
   const eligibleHistory = history.length > 0;
   const nearest = eligibleHistory ? history.reduce((a, b) => Math.abs(a - year) <= Math.abs(b - year) ? a : b) : null;
-  return `<div class="no-record"><h3>${excluded ? `Insufficient coverage in ${year}` : exclusionMetadataAvailable ? `No source row for ${year}` : `No plotted observation in ${year}`}</h3>${excluded ? `<p>The source contains this country-year, but ${pct(excluded.coverage)} of the retained measurements are observed. The atlas requires ${pct(excluded.minimum_coverage ?? data.meta.minimum_state_coverage)} coverage before plotting a state.</p><p class="coverage-explanation">${fmt(excluded.observed_features, 0)} of ${fmt(excluded.feature_count, 0)} features observed. Missingness can reflect source-module coverage, not a country's condition. No position is estimated for this excluded record.</p>` : exclusionMetadataAvailable ? '<p>No country-year source record is available in the downloaded study window. The atlas does not interpolate an absent record.</p>' : '<p>This year has no eligible plotted state. An observation may be absent from the source or excluded for insufficient measurement coverage.</p>'}${eligibleHistory ? `<p>Eligible plotted records span ${Math.min(...history)}–${Math.max(...history)}, with possible gaps.</p><button class="secondary-button" id="nearest-year" data-year="${nearest}">Go to nearest eligible year · ${nearest} ↗</button>` : '<p>No eligible plotted years are available for this source identity.</p>'}</div>`;
+  return `<div class="no-record"><h3>${excluded ? `Partial record in ${year}` : exclusionMetadataAvailable ? `No source row for ${year}` : `No plotted observation in ${year}`}</h3>${excluded ? `<p>The source contains this country-year, but ${pct(excluded.coverage)} of the retained measurements are observed. The atlas requires ${pct(excluded.minimum_coverage ?? data.meta.minimum_state_coverage)} coverage before plotting a state.</p><p class="coverage-explanation">${fmt(excluded.observed_features, 0)} of ${fmt(excluded.feature_count, 0)} features observed. Missingness can reflect source-module coverage, not a country's condition. No position is estimated for this excluded record.</p>${coverageDetail(excluded)}` : exclusionMetadataAvailable ? '<p>No country-year source record is available in the downloaded study window. The atlas does not interpolate an absent record.</p>' : '<p>This year has no eligible plotted state. An observation may be absent from the source or excluded for insufficient measurement coverage.</p>'}${eligibleHistory ? `<p>Eligible plotted records span ${Math.min(...history)}–${Math.max(...history)}, with possible gaps.</p><button class="secondary-button" id="nearest-year" data-year="${nearest}">Go to nearest eligible year · ${nearest} ↗</button>` : '<p>No eligible plotted years are available for this source identity.</p>'}</div>`;
 }
 function renderInspector() {
+  if (mode === 'text') { textAtlas.renderInspector(); return; }
   const country = countryMap.get(selected);
   if (!country) {
-    $('#inspector').innerHTML = '<div class="empty-inspector"><span class="eyebrow">COUNTRY LENS</span><div class="lens-symbol">⌖</div><h2>Choose a perspective.</h2><p>Select any country to reveal its institutional profile, historical trail, and neighbors in the measured state space.</p><span class="muted">Click empty space to clear a selection.</span></div>';
+    $('#inspector').innerHTML = '<div class="empty-inspector"><span class="eyebrow">COUNTRY LENS</span><div class="lens-symbol">⌖</div><h2>Choose a perspective.</h2><p>Select any country to reveal its observed indicator profile, historical trail, and neighbors in the measured state space.</p><span class="muted">Click empty space to clear a selection.</span></div>';
     return;
   }
   const observation = currentObservation();
@@ -74,10 +92,10 @@ function renderInspector() {
   const coverageVaries = trailCoverage.length > 1 && Math.max(...trailCoverage) - Math.min(...trailCoverage) >= 0.1;
   $('#inspector').innerHTML = `<div class="inspector-top"><span class="eyebrow">COUNTRY LENS</span><button id="clear-selection" aria-label="Clear country selection">×</button></div><div class="country-title"><span class="country-code" style="--region:${colorFor(country.region)}">${esc(countryCode(country))}</span><h2>${esc(country.name)}</h2><p>${esc(country.region)} <span>·</span> ${year}</p>${observation?.historical_name && observation.historical_name !== country.name ? `<p class="historical-name">Recorded as <strong>${esc(observation.historical_name)}</strong> in this year.</p>` : ''}</div>${!observation ? unavailableRecord(country, history) : `
     <div class="regime-block"><span class="eyebrow">SOURCE-DEFINED REGIME</span><strong>${esc(observation.regime?.label || 'Not classified')}</strong><span class="muted">Recorded category, not inferred from the map.</span></div>
-    <div class="coverage-block"><div><span>Observed feature coverage</span><strong>${pct(observation.coverage)}</strong></div><div class="coverage-track"><span style="width:${Math.max(0, Math.min(1, observation.coverage || 0)) * 100}%"></span></div><p>${observation.values.filter(Number.isFinite).length} of ${data.features.length} measurements observed.</p>${coverageVaries ? `<p>Coverage along this trail ranges from ${pct(Math.min(...trailCoverage))} to ${pct(Math.max(...trailCoverage))}. Some apparent movement may reflect missing measurements filled with reference medians.</p>` : ''}</div>
+    <div class="coverage-block"><div><span>All retained-feature coverage</span><strong>${pct(observation.coverage)}</strong></div><div class="coverage-track"><span style="width:${Math.max(0, Math.min(1, observation.coverage || 0)) * 100}%"></span></div><p>${observation.observed_features ?? observation.values.filter(Number.isFinite).length} of ${observation.feature_count ?? data.features.length} retained measurements observed. ${fmt(observation.imputed_features ?? data.features.length - observation.values.filter(Number.isFinite).length, 0)} filled with reference medians.</p>${coverageDetail(observation)}${coverageVaries ? `<p>Coverage along this trail ranges from ${pct(Math.min(...trailCoverage))} to ${pct(Math.max(...trailCoverage))}. Some apparent movement may reflect missing measurements filled with reference medians.</p>` : ''}</div>
     <div class="inspector-section"><div class="section-title"><h3>Closest measured profiles</h3><span>↔</span></div><p class="microcopy">Same-year neighbors in the high-dimensional analysis space.</p><div class="neighbors">${(observation.neighbors || []).slice(0, 5).map((n, i) => `<button data-country="${esc(n.country)}"><span class="rank">0${i + 1}</span><span>${esc(countryName(n.country))}</span><small>${fmt(n.distance)}</small></button>`).join('') || '<p class="muted">No neighbors provided.</p>'}</div><span class="microcopy">Lower distance means more similar measured profiles.</span></div>
     <details class="feature-details"><summary>Inspect raw measurements <span>${data.features.length}</span></summary><div class="feature-values">${data.features.map((f, i) => `<div><span>${esc(f.label)}<small>${esc(f.group)} · ${esc(f.unit || f.source)}</small></span><strong>${Number.isFinite(observation.values[i]) ? fmt(observation.values[i], 3) : '<span class="missing">missing</span>'}</strong></div>`).join('')}</div></details>
-    <div class="inspector-note"><span class="note-mark">↳</span><p>Profiles follow source country identity conventions. A continuous identifier does not imply unchanged borders or uninterrupted state identity. Similarity describes measured institutions, not societal quality.</p></div>`}`;
+    <div class="inspector-note"><span class="note-mark">↳</span><p>Profiles follow source country identity conventions. A continuous identifier does not imply unchanged borders or uninterrupted state identity. Similarity describes recorded indicators, not societal quality.</p></div>`}`;
 }
 function updateScene() {
   scene?.update({ data, embedding, activeYear: year, selectedCountry: selected, trails });
@@ -88,7 +106,7 @@ function updateScene() {
   $('#year-slider').value = year;
   $('#year-slider').setAttribute('aria-valuetext', String(year));
   $('#year-summary').textContent = selected ? `${countryName(selected)} · ${trails ? 'trail through ' + year : 'single year'}` : 'One bubble. One country. One year.';
-  $('#chart-title').textContent = `${data.embeddings[embedding]?.label || embedding.toUpperCase()} · a view of measured institutions`;
+  $('#chart-title').textContent = `${data.embeddings[embedding]?.label || embedding.toUpperCase()} · a view of observed indicators`;
 }
 function selectCountry(id) {
   selected = countryMap.has(id) ? id : null;
@@ -105,12 +123,27 @@ function stopPlayback() {
   clearInterval(timer); timer = null; $('#play').innerHTML = '<span>▶</span> Play'; $('#play').setAttribute('aria-label', 'Play timeline'); $('#play').setAttribute('aria-pressed', 'false');
 }
 function setMode(next) {
+  if (!['atlas', 'text', 'forecast', 'evidence'].includes(next)) return;
   mode = next;
   if (mode !== 'atlas') stopPlayback();
   for (const button of document.querySelectorAll('[data-mode]')) { const active = button.dataset.mode === mode; button.classList.toggle('active', active); button.setAttribute('aria-pressed', active); }
-  for (const name of ['atlas', 'forecast', 'evidence']) $(`#${name}-view`).hidden = name !== mode;
-  if (mode === 'forecast') renderForecast();
-  if (mode === 'evidence') renderEvidence();
+  for (const name of ['atlas', 'text', 'forecast', 'evidence']) $(`#${name}-view`).hidden = name !== mode;
+  scene?.setActive(mode === 'atlas');
+  $('#show-all').hidden = mode === 'text';
+  $('#country-search').value = mode === 'text' ? textSearch : search;
+  $('#country-search').placeholder = mode === 'text' ? 'Find a pilot country' : 'Find a country';
+  $('#sidebar-source-label').textContent = mode === 'text' ? 'TEXT EMBEDDINGS / PILOT' : 'OBSERVED INDICATORS';
+  $('#sidebar-source-note').textContent = mode === 'text' ? 'Four countries. Selected 2025 sources. News and official texts stay separate; no national trait scores enter this view.' : `This atlas uses ${indicatorScope()}. Text embeddings have their own pilot view.`;
+  $('.sidebar-bottom [data-open="methods"]').hidden = mode === 'text';
+  if (mode === 'text') textAtlas.activate(); else textAtlas.deactivate();
+  renderCountries();
+  if (data) {
+    renderInspector();
+    if (mode === 'forecast') renderForecast();
+    if (mode === 'evidence') renderEvidence();
+  }
+  const params = new URLSearchParams(location.search); params.set('view', mode);
+  history.replaceState(null, '', `${location.pathname}?${params}`);
 }
 function forecastFinding(forecast) {
   const summary = forecast.summary || [];
@@ -127,7 +160,7 @@ function forecastFinding(forecast) {
 function renderForecast() {
   const f = data.forecast || {};
   const predictions = (f.predictions || []).filter(p => p.country === selected).sort((a, b) => b.year - a.year);
-  $('#forecast-view').innerHTML = `<div class="reading-heading"><span class="eyebrow">EXPERIMENT 01 / TEMPORAL VALIDATION</span><h2 id="forecast-title">Can the past<br>tell us what changes?</h2><p>Keep the map exploratory. Test predictions against outcomes that were held out of model fitting.</p></div><p class="public-data-note">Publicly downloaded institutional data. No API key or LLM calls used.</p><div class="experiment-target"><span class="eyebrow">THE QUESTION</span><h3>${esc(f.target || 'Event forecasting is not yet available')}</h3><p>${esc(f.description || 'No forecast results have been generated.')}</p></div>${f.status === 'ready' ? `${forecastFinding(f)}<div class="validation-label"><i></i> HISTORICAL HELD-OUT RESULTS <span>Not a live forecast</span></div><div class="metric-help"><p><strong>Brier score ↓</strong> Probability error; smaller is better.</p><p><strong>Average precision ↑</strong> Ability to prioritize observed events.</p><p><strong>ROC AUC ↑</strong> Ranking discrimination across thresholds.</p></div><div class="results-table-wrap"><table class="results-table"><caption>Expanding-window evaluation by held-out period</caption><thead><tr><th>Test years / model</th><th>Brier ↓</th><th>Avg. precision ↑</th><th>ROC AUC ↑</th></tr></thead><tbody>${(f.splits || []).map(s => `<tr class="split-row"><th colspan="4">${s.test_start}–${s.test_end}<span>Trained through ${s.train_end} · ${fmt(s.n, 0)} observations · ${fmt(s.events, 0)} events</span></th></tr>${(s.models || []).map(m => `<tr><th>${esc(m.name)}</th><td>${fmt(m.brier, 3)}</td><td>${fmt(m.average_precision, 3)}</td><td>${fmt(m.roc_auc, 3)}</td></tr>`).join('')}`).join('')}</tbody></table></div><div class="prediction-section"><span class="eyebrow">COUNTRY AUDIT</span><h3>${selected ? esc(countryName(selected)) : 'Select a country'} <small>Historical estimates</small></h3>${predictions.length ? `<div class="results-table-wrap"><table class="results-table"><thead><tr><th>Origin year</th><th>Trajectory</th><th>Current state</th><th>Regime baseline</th><th>Observed change</th></tr></thead><tbody>${predictions.slice(0, 12).map(p => `<tr><th>${p.year}</th><td>${pct(p.probability)}</td><td>${pct(p.state_probability)}</td><td>${pct(p.baseline_probability)}</td><td>${p.observed_event ? 'Yes' : 'No'}</td></tr>`).join('')}</tbody></table></div><p class="microcopy">Most recent 12 held-out origins shown. Each outcome covers the following ${f.horizon || 3} years. Trajectory uses state and historical movement; current state omits movement; the baseline uses regime-category event rates. These probabilities are model estimates, not event certainties.</p>` : '<p class="muted">No held-out estimates are available for this country.</p>'}</div>` : '<div class="pending-box">The forecasting experiment is not ready. No prediction values are being displayed.</div>'}<div class="limits-box"><h3>What this experiment cannot establish</h3><ul>${(f.limitations?.length ? f.limitations : ['Associations in a revised historical dataset do not demonstrate causal mechanisms or prospective forecasting skill.']).map(l => `<li>${esc(l)}</li>`).join('')}</ul></div>`;
+  $('#forecast-view').innerHTML = `<div class="reading-heading"><span class="eyebrow">EXPERIMENT 01 / TEMPORAL VALIDATION</span><h2 id="forecast-title">Can the past<br>tell us what changes?</h2><p>Keep the map exploratory. Test predictions against outcomes that were held out of model fitting.</p></div><p class="public-data-note">Publicly downloaded indicator data. The forecast does not use text embeddings or LLM-derived concept scores.</p><div class="experiment-target"><span class="eyebrow">THE QUESTION</span><h3>${esc(f.target || 'Event forecasting is not yet available')}</h3><p>${esc(f.description || 'No forecast results have been generated.')}</p></div>${f.status === 'ready' ? `${forecastFinding(f)}<div class="validation-label"><i></i> HISTORICAL HELD-OUT RESULTS <span>Not a live forecast</span></div><div class="metric-help"><p><strong>Brier score ↓</strong> Probability error; smaller is better.</p><p><strong>Average precision ↑</strong> Ability to prioritize observed events.</p><p><strong>ROC AUC ↑</strong> Ranking discrimination across thresholds.</p></div><div class="results-table-wrap"><table class="results-table"><caption>Expanding-window evaluation by held-out period</caption><thead><tr><th>Test years / model</th><th>Brier ↓</th><th>Avg. precision ↑</th><th>ROC AUC ↑</th></tr></thead><tbody>${(f.splits || []).map(s => `<tr class="split-row"><th colspan="4">${s.test_start}–${s.test_end}<span>Trained through ${s.train_end} · ${fmt(s.n, 0)} observations · ${fmt(s.events, 0)} events</span></th></tr>${(s.models || []).map(m => `<tr><th>${esc(m.name)}</th><td>${fmt(m.brier, 3)}</td><td>${fmt(m.average_precision, 3)}</td><td>${fmt(m.roc_auc, 3)}</td></tr>`).join('')}`).join('')}</tbody></table></div><div class="prediction-section"><span class="eyebrow">COUNTRY AUDIT</span><h3>${selected ? esc(countryName(selected)) : 'Select a country'} <small>Historical estimates</small></h3>${predictions.length ? `<div class="results-table-wrap"><table class="results-table"><thead><tr><th>Origin year</th><th>Trajectory</th><th>Current state</th><th>Regime baseline</th><th>Observed change</th></tr></thead><tbody>${predictions.slice(0, 12).map(p => `<tr><th>${p.year}</th><td>${pct(p.probability)}</td><td>${pct(p.state_probability)}</td><td>${pct(p.baseline_probability)}</td><td>${p.observed_event ? 'Yes' : 'No'}</td></tr>`).join('')}</tbody></table></div><p class="microcopy">Most recent 12 held-out origins shown. Each outcome covers the following ${f.horizon || 3} years. Trajectory uses state and historical movement; current state omits movement; the baseline uses regime-category event rates. These probabilities are model estimates, not event certainties.</p>` : '<p class="muted">No held-out estimates are available for this country.</p>'}</div>` : '<div class="pending-box">The forecasting experiment is not ready. No prediction values are being displayed.</div>'}<div class="limits-box"><h3>What this experiment cannot establish</h3><ul>${(f.limitations?.length ? f.limitations : ['Associations in a revised historical dataset do not demonstrate causal mechanisms or prospective forecasting skill.']).map(l => `<li>${esc(l)}</li>`).join('')}</ul></div>`;
 }
 function pilotStatusPanel() {
   if (!pilotStatus?.runs?.length) return '';
@@ -139,7 +172,7 @@ function pilotStatusPanel() {
     const unassigned = run.scope === 'unassigned_calibration';
     const cases = Array.isArray(run.country_periods) ? run.country_periods : [];
     return `<article class="pilot-run"><div class="pilot-run-heading"><h4>${named ? 'Named concepts' : 'Document embeddings'}</h4><span class="pilot-state ${run.status === 'complete' ? 'complete' : ''}">${esc(labels[run.status] || 'Status unavailable')}</span></div><p class="pilot-scope">${unassigned ? 'Unassigned framing calibration · no national attribution' : 'Country-case calibration · selected source material'}</p><code>${esc(run.model)}</code>${named ? '' : `<span class="pilot-dimensions">${fmt(run.dimensions, 0)} coordinates per document</span>`}<dl class="pilot-counts"><div><dt>Requests passed checks</dt><dd>${fmt(counts.success, 0)} / ${fmt(run.requests_total, 0)}</dd></div><div><dt>Failed / pending / uncertain</dt><dd>${fmt(counts.failed, 0)} / ${fmt(counts.pending, 0)} / ${fmt(counts.reserved, 0)}</dd></div><div><dt>Documents with accepted output</dt><dd>${fmt(run.documents_with_accepted_output, 0)} / ${fmt(run.documents_selected, 0)}</dd></div><div><dt>API calls in latest invocation</dt><dd>${fmt(run.calls_in_latest_run, 0)}</dd></div>${named ? `<div><dt>Scored / unknown concept observations</dt><dd>${fmt(run.concept_observations_with_scores, 0)} / ${fmt(run.concept_observations_unknown, 0)}</dd></div>` : ''}</dl>${run.stop_category ? `<p class="pilot-stop">${esc(stopLabels[run.stop_category] || 'The run stopped before completion.')} Remaining outputs are not assumed successful.</p>` : ''}${cases.length ? `<div class="pilot-case-list">${cases.map(item => `<div><span>${esc(item.country)} · ${item.year}</span><small>${Object.entries(item.selected_documents_by_channel || {}).map(([channel, count]) => `${esc(channel)} ${fmt(count, 0)}`).join(' · ')}</small></div>`).join('')}</div>` : ''}</article>`;
-  }).join('')}</div><p class="microcopy">Accepted-output counts may include checkpoints from earlier invocations. Private source text, quotations, source/account names, embeddings, and trait scores are not published here. No pilot output contributes to the plotted institutional coordinates or the existing forecast.</p></section>`;
+  }).join('')}</div><p class="microcopy">Accepted-output counts may include checkpoints from earlier invocations. Private source text, quotations, source/account names, embeddings, and trait scores are not published here. The Text space tab projects country-pilot embeddings separately. No pilot output contributes to the global indicator coordinates or the existing forecast.</p></section>`;
 }
 async function loadPilotStatus() {
   try {
@@ -159,15 +192,15 @@ function renderEvidence() {
     <div class="reading-heading"><span class="eyebrow">BEYOND THE FIRST LAYER</span><h2 id="evidence-title">One national profile.<br>Many forms of evidence.</h2><p>The long-term aim is one country-at-time representation with thousands of features: measured institutions, named concepts, and learned representations of language and culture. Calibration comes first.</p></div>
     ${pilotStatusPanel()}
     <div class="evidence-stack">
-      <article class="evidence-layer active-layer"><span class="layer-number">01</span><div><div class="layer-meta"><span>IN THE CURRENT MAP</span><i></i></div><h3>Institutional observations</h3><p>${fmt(data.features.length, 0)} recorded features from the sources below. This dataset was downloaded publicly; no API key was required. No LLM-derived scores or document embeddings enter this institutional map.</p><p class="microcopy">This is an institutional baseline only. Text concepts, cultural evidence, and population surveys do not yet contribute to the plotted coordinates.</p></div></article>
-      <article class="evidence-layer"><span class="layer-number">02</span><div><div class="layer-meta"><span>${pilotStatus ? 'PRIVATE CALIBRATION · NOT IN THE MAP' : 'PLANNED · NOT IN THE MAP'}</span></div><h3>Named concepts + learned representations</h3><p>Use explicit, interpretable concepts alongside dense text embeddings. The first country comparison focuses on China, Rwanda, Ukraine, and India, with particular interest in material conditions, adaptation, policy implementation capacity, and trust.</p><div class="planned-method"><span>Concept score vectors</span><b>+</b><span>Document embeddings</span></div><p class="microcopy">Each extracted measurement needs dated evidence, uncertainty, a versioned rubric, and checks across languages. These measurements remain outside the atlas during calibration and review.</p></div></article>
-      <article class="evidence-layer"><span class="layer-number">03</span><div><div class="layer-meta"><span>${pilotStatus ? 'CHANNEL CALIBRATION · SEPARATE' : text.status === 'not_configured' ? 'TEXT PILOT · NOT CONFIGURED' : esc(text.status || 'PLANNED')}</span></div><h3>Keep the channels separate first</h3><p>Domestic news, official texts, social media, and art or cultural expression remain separate during calibration. Channel weights have not been selected; no integrated national text scores will be produced during this phase.</p><div class="evidence-channels"><span>Domestic news</span><span>Official texts</span><span>Social expression</span><span>Art & culture</span></div><p class="microcopy">Raw document volume is not a weight. Prolific outlets, duplicated stories, and overrepresented languages must not dominate a profile. No source is assumed neutral merely because it describes a country. Public-attitude surveys can help test what the concepts actually measure.</p><p class="microcopy">${esc(text.description || 'No text-derived measurements have been generated for the current map.')}</p></div></article>
+      <article class="evidence-layer active-layer"><span class="layer-number">01</span><div><div class="layer-meta"><span>IN THE CURRENT MAP</span><i></i></div><h3>Institutions + observed indicators</h3><p>${fmt(data.features.length, 0)} recorded features from the sources below. This dataset was downloaded publicly; no API key was required. No LLM-derived scores or document embeddings enter the global indicator map.</p><p class="microcopy">The global atlas is an indicator baseline. Text concepts, cultural evidence, and population surveys do not yet contribute to those plotted coordinates.</p></div></article>
+      <article class="evidence-layer"><span class="layer-number">02</span><div><div class="layer-meta"><span>${textAtlas.ready ? 'EMBEDDINGS IN TEXT SPACE · CONCEPTS UNDER REVIEW' : pilotStatus ? 'PRIVATE CALIBRATION · NOT IN THE MAP' : 'PLANNED · NOT IN THE MAP'}</span></div><h3>Named concepts + learned representations</h3><p>Use explicit, interpretable concepts alongside dense text embeddings. The first country comparison focuses on China, Rwanda, Ukraine, and India, with particular interest in material conditions, adaptation, policy implementation capacity, and trust.</p><div class="planned-method"><span>Concept score vectors</span><b>+</b><span>Document embeddings</span></div><p class="microcopy">Each extracted measurement needs dated evidence, uncertainty, a versioned rubric, and checks across languages. Named concept scores remain outside both maps during calibration and review. ${textAtlas.ready ? 'The separate Text space view shows actual document embeddings for the four pilot countries.' : 'The document-embedding projection will appear separately when its accepted pilot export is available.'}</p></div></article>
+      <article class="evidence-layer"><span class="layer-number">03</span><div><div class="layer-meta"><span>${pilotStatus ? 'CHANNEL CALIBRATION · SEPARATE' : text.status === 'not_configured' ? 'TEXT PILOT · NOT CONFIGURED' : esc(text.status || 'PLANNED')}</span></div><h3>Keep the channels separate first</h3><p>Domestic news, official texts, social media, and art or cultural expression remain separate during calibration. Channel weights have not been selected; no integrated national text scores will be produced during this phase.</p><div class="evidence-channels"><span>Domestic news</span><span>Official texts</span><span>Social expression</span><span>Art & culture</span></div><p class="microcopy">Raw document volume is not a weight. Prolific outlets, duplicated stories, and overrepresented languages must not dominate a profile. No source is assumed neutral merely because it describes a country. Public-attitude surveys can help test what the concepts actually measure.</p><p class="microcopy">${textAtlas.ready ? 'The current text projection covers selected news and official excerpts only. Social and cultural channels still have no observations.' : esc(text.description || 'No text-derived measurements have been generated for the current map.')}</p></div></article>
     </div>
     <div class="source-section"><span class="eyebrow">TRACEABLE INPUTS</span><h3>Current source register</h3>${data.meta.sources.map(s => `<a class="source-card" href="${safeUrl(s.url)}" target="_blank" rel="noreferrer"><span><strong>${esc(s.name)}</strong><small>${esc(s.version || '')} ${s.license ? '· ' + esc(s.license) : ''}</small></span><span>↗</span></a>`).join('')}<p class="microcopy">Historical records follow source country definitions. A shared country identifier does not guarantee uninterrupted state identity or comparable borders.</p></div>`;
 }
 function renderMethods() {
   const e = data.embeddings[embedding] || {};
-  $('#methods-content').innerHTML = `<h2 id="methods-title">A projection,<br>not the whole society.</h2><p>Each bubble is a country at one recorded year. The three plotted dimensions summarize a much larger set of institutional measurements. Equal bubble sizes avoid implying a ranking.</p><div class="method-stat-grid"><div><span>Input features</span><strong>${fmt(data.features.length, 0)}</strong></div><div><span>Neighbor overlap</span><strong>${pct(e.neighbor_overlap)}</strong></div><div><span>Trustworthiness</span><strong>${fmt(e.trustworthiness, 3)}</strong></div>${e.explained_variance ? `<div><span>Variance in 3D</span><strong>${pct(e.explained_variance.slice(0, 3).reduce((a, b) => a + b, 0))}</strong></div>` : ''}</div><p>${esc(e.description || '')}</p><p>Coordinates stay fixed across years within each projection. Rotation and zoom change your view, not the data. Historical trails connect consecutive observed years; gaps remain gaps. Neighbor lists use the high-dimensional analysis space, not apparent screen distance.</p><p class="microcopy">Trustworthiness and neighbor overlap describe local projection fidelity under the pipeline’s evaluation settings. They do not validate causality, a true social manifold, or predictive skill.</p>${e.loadings ? `<details><summary>What contributes to the PCA axes?</summary><div class="loading-columns">${e.loadings.slice(0, 3).map((axis, i) => `<div><h3>Component ${i + 1} <small>${pct(e.explained_variance?.[i])}</small></h3>${axis.slice(0, 8).map(l => `<p><span>${esc(data.features.find(f => f.id === l.feature)?.label || l.feature)}</span><b>${fmt(l.loading, 3)}</b></p>`).join('')}</div>`).join('')}</div></details>` : ''}<div class="limits-box"><h3>Interpretation limits</h3><ul>${(data.meta.limitations || []).map(l => `<li>${esc(l)}</li>`).join('')}</ul></div>`;
+  $('#methods-content').innerHTML = `<h2 id="methods-title">A projection,<br>not the whole society.</h2><p>Each bubble is a country at one recorded year. The three plotted dimensions summarize a much larger set of recorded indicators. Equal bubble sizes avoid implying a ranking.</p><div class="method-stat-grid"><div><span>Input features</span><strong>${fmt(data.features.length, 0)}</strong></div><div><span>Neighbor overlap</span><strong>${pct(e.neighbor_overlap)}</strong></div><div><span>Trustworthiness</span><strong>${fmt(e.trustworthiness, 3)}</strong></div>${e.explained_variance ? `<div><span>Variance in 3D</span><strong>${pct(e.explained_variance.slice(0, 3).reduce((a, b) => a + b, 0))}</strong></div>` : ''}</div><p>${esc(e.description || '')}</p><p>Coordinates stay fixed across years within each projection. Rotation and zoom change your view, not the data. Historical trails connect consecutive observed years; gaps remain gaps. Neighbor lists use the high-dimensional analysis space, not apparent screen distance.</p><p class="microcopy">Trustworthiness and neighbor overlap describe local projection fidelity under the pipeline’s evaluation settings. They do not validate causality, a true social manifold, or predictive skill.</p>${e.loadings ? `<details><summary>What contributes to the PCA axes?</summary><div class="loading-columns">${e.loadings.slice(0, 3).map((axis, i) => `<div><h3>Component ${i + 1} <small>${pct(e.explained_variance?.[i])}</small></h3>${axis.slice(0, 8).map(l => `<p><span>${esc(data.features.find(f => f.id === l.feature)?.label || l.feature)}</span><b>${fmt(l.loading, 3)}</b></p>`).join('')}</div>`).join('')}</div></details>` : ''}<div class="limits-box"><h3>Interpretation limits</h3><ul>${(data.meta.limitations || []).map(l => `<li>${esc(l)}</li>`).join('')}</ul></div>`;
 }
 function showTooltip(observation, event) {
   const tooltip = $('#tooltip');
@@ -211,18 +244,21 @@ async function load() {
       $('#scene-status').innerHTML = `<strong>3D rendering is unavailable</strong><p>Your browser could not create a WebGL context. Use the country list and inspector to explore the same observations, measurements, and neighbors.</p><small>${esc(error.message)}</small>`;
     }
     renderCountries(); renderInspector(); updateScene(); renderMethods();
+    setMode(['atlas', 'text', 'forecast', 'evidence'].includes(params.get('view')) ? params.get('view') : mode);
   } catch (error) { showDataError(error); }
 }
 
 document.addEventListener('click', event => {
+  const textCountry = event.target.closest('[data-text-country]'); if (textCountry) textAtlas.select(textCountry.dataset.textCountry);
+  if (event.target.closest('[data-text-clear]')) textAtlas.select(null);
   const country = event.target.closest('[data-country]'); if (country && data) selectCountry(country.dataset.country);
   const yearButton = event.target.closest('[data-year]'); if (yearButton && data) setYear(Number(yearButton.dataset.year));
-  const modeButton = event.target.closest('[data-mode]'); if (modeButton && data) setMode(modeButton.dataset.mode);
+  const modeButton = event.target.closest('[data-mode]'); if (modeButton && (data || modeButton.dataset.mode === 'text')) setMode(modeButton.dataset.mode);
   if (event.target.closest('[data-open="methods"]') && data) { renderMethods(); $('#methods-dialog').showModal(); }
   if (event.target.closest('#clear-selection')) selectCountry(null);
   if (event.target.closest('#retry-load')) load();
 });
-$('#country-search').addEventListener('input', event => { search = event.target.value.toLowerCase().trim(); if (data) renderCountries(); });
+$('#country-search').addEventListener('input', event => { if (mode === 'text') textSearch = event.target.value.toLowerCase().trim(); else search = event.target.value.toLowerCase().trim(); renderCountries(); });
 $('#show-all').addEventListener('click', event => { showAll = !showAll; event.currentTarget.textContent = showAll ? 'Focus countries ↗' : 'All countries ↗'; event.currentTarget.setAttribute('aria-pressed', showAll); if (data) renderCountries(); });
 $('#projection').addEventListener('change', event => { embedding = event.target.value; updateScene(); renderMethods(); });
 $('#year-slider').addEventListener('input', event => { stopPlayback(); setYear(Number(event.target.value)); });
@@ -232,6 +268,7 @@ $('#zoom-in').addEventListener('click', () => scene?.zoom(0.8)); $('#zoom-out').
 $('#close-methods').addEventListener('click', () => $('#methods-dialog').close());
 $('#methods-dialog').addEventListener('click', event => { if (event.target === $('#methods-dialog')) { const rect = event.target.getBoundingClientRect(); if (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom) event.target.close(); } });
 document.addEventListener('keydown', event => { if (event.key === '/' && !['INPUT', 'TEXTAREA'].includes(event.target.tagName)) { event.preventDefault(); $('#country-search').focus(); } });
-window.addEventListener('pagehide', () => { stopPlayback(); scene?.dispose(); });
+window.addEventListener('pagehide', () => { stopPlayback(); scene?.dispose(); textAtlas.dispose(); });
 load();
 loadPilotStatus();
+textAtlas.load();

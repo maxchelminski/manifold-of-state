@@ -28,6 +28,9 @@ ROOT = Path(__file__).resolve().parents[1]
 SEED = 42
 MIN_FEATURE_COVERAGE = 0.70
 MIN_STATE_COVERAGE = 0.70
+# Exploratory atlas settings are separate from the established forecast policy.
+ATLAS_MIN_FEATURE_COVERAGE = 0.30
+ATLAS_MIN_STATE_COVERAGE = 0.50
 REGIMES = {0: "Closed autocracy", 1: "Electoral autocracy", 2: "Electoral democracy", 3: "Liberal democracy"}
 FOCUS_NAMES = {
     "united states", "united states of america", "china", "russia", "india",
@@ -219,7 +222,22 @@ def country_bootstrap(countries, events, probabilities, baseline, samples=300, s
     return result
 
 
+def forecast_feature_candidates(features):
+    """Keep the original expert-interval channel for comparable forecast results.
+
+    Legacy descriptors without a role were all expert-interval measures. Reviewed
+    extensions must carry their explicit role and are exploratory atlas inputs.
+    """
+    return [feature for feature in features
+            if feature.get("analysis_role", "expert_interval") == "expert_interval"]
+
+
 def forecast_experiment(panel, features, horizon=3):
+    features = forecast_feature_candidates(features)
+    if not features:
+        return {"status": "unavailable", "target": "Any observed regime-category change within the next 3 years",
+                "horizon": horizon, "splits": [], "predictions": [],
+                "limitations": ["No original expert-interval forecast candidates are available."]}
     panel = panel.copy().reset_index(drop=True)
     panel["country"] = panel["country"].astype(str)
     panel["__row"] = np.arange(len(panel))
@@ -309,6 +327,9 @@ def forecast_experiment(panel, features, horizon=3):
               "splits": splits, "predictions": predictions, "limitations": limitations,
               "model": {"type": "L2 logistic regression", "C": 1.0, "class_weight": None,
                         "features": "Training-selected domain-balanced state features and current-regime one-hot indicators; trajectory model additionally uses separately standardized trailing three-year changes",
+                        "candidate_feature_count": len(features), "candidate_analysis_role": "expert_interval",
+                        "minimum_feature_coverage": MIN_FEATURE_COVERAGE,
+                        "minimum_state_coverage": MIN_STATE_COVERAGE,
                         "history_years": 3,
                         "baseline_smoothing_strength": 5.0},
               "summary": []}
@@ -364,22 +385,58 @@ def clean_number(value, decimals=6):
     return round(float(value), decimals) if np.isfinite(value) else None
 
 
-def exclusion_records(panel, selected_values, coverage, groups, threshold=MIN_STATE_COVERAGE):
+def coverage_records(panel, selected_values):
+    """Describe observed/imputed counts without changing the fixed geometry.
+
+    Source-active means at least one finite observation anywhere in that source
+    year, including rows below the atlas coverage gate. It is a descriptive
+    availability denominator, not a claim that missing constructs are inapplicable.
+    """
+    selected_values = finite_matrix(selected_values)
+    if selected_values.ndim != 2 or len(selected_values) != len(panel) or not selected_values.shape[1]:
+        raise ValueError("Coverage needs matching panel rows and at least one selected feature.")
+    observed = np.isfinite(selected_values)
+    feature_count = selected_values.shape[1]
+    active_counts = np.zeros(len(panel), dtype=int)
+    observed_active_counts = np.zeros(len(panel), dtype=int)
+    for indices in panel.groupby("year", sort=True).indices.values():
+        indices = np.asarray(indices)
+        active = observed[indices].any(axis=0)
+        active_counts[indices] = int(active.sum())
+        observed_active_counts[indices] = observed[indices][:, active].sum(axis=1)
+    return [{"coverage": clean_number(count / feature_count),
+             "observed_features": int(count), "feature_count": int(feature_count),
+             "imputed_features": int(feature_count - count),
+             "source_active_features": int(active_counts[index]),
+             "observed_active_features": int(observed_active_counts[index]),
+             "active_coverage": clean_number(observed_active_counts[index] / active_counts[index])
+                                if active_counts[index] else None}
+            for index, count in enumerate(observed.sum(axis=1))]
+
+
+def exclusion_records(panel, selected_values, coverage, groups, threshold=MIN_STATE_COVERAGE,
+                      coverage_details=None):
     """Preserve evidence of filtered source rows separately from absent years."""
     records = []
     groups = np.asarray(groups)
+    if coverage_details is None:
+        coverage_details = coverage_records(panel, selected_values)
     for index in np.flatnonzero(coverage < threshold):
         row = panel.iloc[index]
         observed = np.isfinite(selected_values[index])
         records.append({"country": str(row["country"]), "name": str(row["name"]),
-                        "year": int(row["year"]), "coverage": clean_number(coverage[index]),
-                        "observed_features": int(observed.sum()), "feature_count": len(observed),
-                        "minimum_coverage": threshold, "reason": "Insufficient observed feature coverage",
+                        "year": int(row["year"]), **coverage_details[index],
+                        "minimum_coverage": threshold, "reason": "Partial coverage below the selected atlas threshold",
                         "group_coverage": {group: clean_number(observed[groups == group].mean()) for group in sorted(set(groups))}})
     return records
 
 
-def build_atlas(panel, features, sources, include_umap=True):
+def build_atlas(panel, features, sources, include_umap=True,
+                min_feature_coverage=ATLAS_MIN_FEATURE_COVERAGE,
+                min_state_coverage=ATLAS_MIN_STATE_COVERAGE):
+    for threshold in (min_feature_coverage, min_state_coverage):
+        if not np.isfinite(threshold) or not 0 < threshold <= 1:
+            raise ValueError("Atlas coverage thresholds must be finite numbers in (0, 1].")
     panel = panel.copy()
     panel["country"] = panel["country"].astype(str)
     panel = panel.sort_values(["country", "year"]).reset_index(drop=True)
@@ -389,17 +446,20 @@ def build_atlas(panel, features, sources, include_umap=True):
     if len(ids) != len(set(ids)):
         raise ValueError("Feature identifiers must be unique.")
     raw_values = finite_matrix(panel[ids].to_numpy())
-    transformer = BalancedStateTransformer(groups).fit(raw_values)
+    transformer = BalancedStateTransformer(groups, min_feature_coverage=min_feature_coverage,
+                                           min_state_coverage=min_state_coverage).fit(raw_values)
     coverage = transformer.coverage(raw_values)
-    eligible = coverage >= MIN_STATE_COVERAGE
+    eligible = coverage >= min_state_coverage
     kept_features = [feature for feature, keep in zip(features, transformer.keep_) if keep]
     selected_groups = np.asarray([feature["group"] for feature in kept_features])
-    excluded_observations = exclusion_records(panel, raw_values[:, transformer.keep_], coverage, selected_groups)
+    coverage_details = coverage_records(panel, raw_values[:, transformer.keep_])
+    excluded_observations = exclusion_records(panel, raw_values[:, transformer.keep_], coverage, selected_groups,
+                                             threshold=min_state_coverage, coverage_details=coverage_details)
     values = transformer.transform(raw_values)[eligible]
     observed_standardized = transformer.standardize(raw_values, preserve_missing=True)[eligible]
     selected_raw = raw_values[:, transformer.keep_][eligible]
     atlas_panel = panel.loc[eligible].reset_index(drop=True)
-    atlas_coverage = coverage[eligible]
+    atlas_coverage_details = [details for details, keep in zip(coverage_details, eligible) if keep]
     print(f"Atlas: {len(atlas_panel):,} eligible states, {len(kept_features)} measured features; "
           f"{int((~eligible).sum()):,} states excluded for coverage.", flush=True)
     dimensions = min(3, values.shape[0], values.shape[1])
@@ -449,7 +509,7 @@ def build_atlas(panel, features, sources, include_umap=True):
         code = int(row["regime"]) if pd.notna(row["regime"]) and row["regime"] in REGIMES else None
         observation = {"country": str(row["country"]), "year": int(row["year"]),
                        "positions": {name: [clean_number(value) for value in coords[index]] for name, coords in positions.items()},
-                       "coverage": clean_number(atlas_coverage[index]),
+                       **atlas_coverage_details[index],
                        "values": [clean_number(value) for value in selected_raw[index]],
                        "regime": {"code": code, "label": REGIMES.get(code, "Unclassified")},
                        "neighbors": neighbors[index],
@@ -478,13 +538,17 @@ def build_atlas(panel, features, sources, include_umap=True):
                        "source_observation_count": len(panel), "source_country_count": int(panel["country"].nunique()),
                        "excluded_observation_count": int((~eligible).sum()), "sources": source_list,
                        "feature_groups": transformer.group_counts_, "excluded_features": excluded_features,
-                       "minimum_feature_coverage": MIN_FEATURE_COVERAGE, "minimum_state_coverage": MIN_STATE_COVERAGE,
+                       "minimum_feature_coverage": min_feature_coverage, "minimum_state_coverage": min_state_coverage,
+                       "coverage_definition": "Observed finite measurements divided by all retained atlas features. Every remaining coordinate is imputed for geometry; original values stay null.",
+                       "active_coverage_definition": "Observed measurements divided by retained features with any finite source observation in the same year, including source rows below the atlas threshold. Descriptive availability only; this does not change eligibility, imputation, weights, or distances.",
                        "group_score_definition": "RMS standardized departure from the pooled reference mean, calculated over observed measures in each domain. Magnitude only: neither a quality score nor a normative ranking.",
                        "distance_definition": "Euclidean distance over median-filled, standardized measured features, with each domain weighted by inverse square root of its retained feature count. Comparisons use the same year.",
                        "limitations": [
                            "3D is a projection of the measured state space, not proof of an underlying three-dimensional social manifold.",
                            "The first atlas measures source-defined institutional and social constructs. It does not contain survey attitudes, text embeddings, or all aspects of culture.",
                            "Missing values remain null in the inspector; median filling is used only for modeling and can draw incompletely observed states toward the reference center.",
+                           "Source-wide modules begin or end in different years. Active-feature coverage is descriptive; the fixed geometry still imputes unobserved coordinates, so coverage changes can create apparent trajectory movement.",
+                           "Atlas coverage settings and reviewed measurement extensions do not change the forecast's original expert-interval candidate channel or its 70% training coverage gates.",
                            "The shared retrospective projection uses all included years; it is never reused for held-out forecast evaluation.",
                            "Country identities and historical continuity follow the source. Successor states, changing borders, and colonial histories need substantive interpretation.",
                            "Projection proximity, trajectories, and model associations do not identify causal mechanisms, stable attractors, or interventions.",
@@ -492,8 +556,8 @@ def build_atlas(panel, features, sources, include_umap=True):
               "features": kept_features, "countries": countries, "years": sorted(atlas_panel["year"].unique().astype(int).tolist()),
               "observations": observations, "excluded_observations": excluded_observations, "embeddings": embeddings,
               "forecast": forecast_experiment(panel, features),
-              "text_layer": {"status": "not_configured",
-                             "description": "Survey attitudes and text-derived measurements are separate planned layers; neither is present in this initial embedding."}}
+              "text_layer": {"status": "separate_representation", "artifact": "data/text-atlas.json",
+                             "description": "The Text space view uses a separate document-embedding artifact. Those vectors and named-concept scores do not enter these institutional coordinates; survey attitudes are not yet integrated."}}
     return result
 
 
@@ -504,13 +568,19 @@ def main():
     parser.add_argument("--sources", type=Path, default=ROOT / ".cache/sources.json")
     parser.add_argument("--output", type=Path, default=ROOT / "public/data/atlas.json")
     parser.add_argument("--skip-umap", action="store_true", help="Export only PCA, e.g. for a lightweight diagnostic build.")
+    parser.add_argument("--min-feature-coverage", type=float, default=ATLAS_MIN_FEATURE_COVERAGE,
+                        help="Minimum observed fraction per atlas feature; forecast settings are unchanged (default: 0.30).")
+    parser.add_argument("--min-state-coverage", type=float, default=ATLAS_MIN_STATE_COVERAGE,
+                        help="Minimum observed fraction per atlas country-year over retained features (default: 0.50).")
     args = parser.parse_args()
     panel = pd.read_parquet(args.panel)
     features = json.loads(args.features.read_text(encoding="utf-8"))
     if isinstance(features, dict):
         features = features["features"]
     sources = json.loads(args.sources.read_text(encoding="utf-8"))
-    result = build_atlas(panel, features, sources, include_umap=not args.skip_umap)
+    result = build_atlas(panel, features, sources, include_umap=not args.skip_umap,
+                         min_feature_coverage=args.min_feature_coverage,
+                         min_state_coverage=args.min_state_coverage)
     args.output.parent.mkdir(parents=True, exist_ok=True)
     temporary = args.output.with_suffix(args.output.suffix + ".tmp")
     temporary.write_text(json.dumps(result, ensure_ascii=False, separators=(",", ":"), allow_nan=False), encoding="utf-8")

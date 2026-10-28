@@ -1,0 +1,325 @@
+{
+  "schema_version": "1.0",
+  "kind": "text_atlas",
+  "global_scale_extent": 0.318084530765465,
+  "meta": {
+    "generated_at": "2026-10-28T06:46:51.654593+00:00",
+    "model": "gemini-embedding-2",
+    "dimensions": 3072,
+    "year": 2025,
+    "document_count": 12,
+    "documents_selected": 12,
+    "country_count": 4,
+    "selected_country_count": 4,
+    "channels": [
+      "news",
+      "official"
+    ],
+    "included_in_institutional_atlas": false,
+    "named_concepts_in_geometry": false,
+    "channel_weights": null,
+    "distance": "Cosine distance between channel centroids in the full embedding space.",
+    "aggregation": "Average normalized document vectors within publisher, average publishers equally within channel, then unit-normalize. No channel mixing.",
+    "projection": {
+      "method": "PCA",
+      "explained_variance": [
+        0.2177575102206908,
+        0.16946925519335346,
+        0.15888981217382628
+      ],
+      "reference": "The same 12 accepted country-document vectors, fitted once across both source channels.",
+      "description": "A shared three-axis projection of document semantics. Switching channels changes the source evidence, not the fitted axes or camera scale. Variance describes the document reference sample, not national variation."
+    },
+    "limitations": [
+      "Four purposively selected country cases in one year; this is not a global or historical text model.",
+      "Positions describe selected document semantics and may primarily reflect topic, language or official rhetoric rather than societal conditions.",
+      "One official and two news excerpts per case cannot represent a national population; all current excerpts are English originals or English editions.",
+      "Different publishers may repeat the same official claims. Equal publisher weights do not establish independent evidence.",
+      "Social discourse, cultural expression and survey attitudes have not been observed here.",
+      "3,072 learned coordinates are not 3,072 independent concepts or calibrated social measurements.",
+      "Named-concept scores remain outside both maps during calibration. No integrated national channel weights have been selected."
+    ]
+  },
+  "countries": [
+    {
+      "id": "CHN",
+      "name": "China",
+      "region": "East Asia",
+      "source_code": "CHN",
+      "focus": true
+    },
+    {
+      "id": "IND",
+      "name": "India",
+      "region": "South Asia",
+      "source_code": "IND",
+      "focus": true
+    },
+    {
+      "id": "RWA",
+      "name": "Rwanda",
+      "region": "Sub-Saharan Africa",
+      "source_code": "RWA",
+      "focus": true
+    },
+    {
+      "id": "UKR",
+      "name": "Ukraine",
+      "region": "Eastern Europe",
+      "source_code": "UKR",
+      "focus": true
+    }
+  ],
+  "channels": {
+    "news": {
+      "description": "Separate publisher-balanced centroids of selected news excerpts.",
+      "observations": [
+        {
+          "country": "CHN",
+          "year": 2025,
+          "positions": {
+            "pca": [
+              -0.299421776811319,
+              0.2111012594109107,
+              -0.039871321795651726
+            ]
+          },
+          "documents": 2,
+          "sources": 2,
+          "documents_selected": 2,
+          "documents_missing": 0,
+          "coverage": 1.0,
+          "neighbors": [
+            {
+              "country": "IND",
+              "distance": 0.19752887394110663
+            },
+            {
+              "country": "UKR",
+              "distance": 0.20903413643114577
+            },
+            {
+              "country": "RWA",
+              "distance": 0.22602385949979742
+            }
+          ]
+        },
+        {
+          "country": "IND",
+          "year": 2025,
+          "positions": {
+            "pca": [
+              -0.1774904054959045,
+              -0.2929133939387959,
+              0.12200660762614635
+            ]
+          },
+          "documents": 2,
+          "sources": 2,
+          "documents_selected": 2,
+          "documents_missing": 0,
+          "coverage": 1.0,
+          "neighbors": [
+            {
+              "country": "CHN",
+              "distance": 0.19752887394110663
+            },
+            {
+              "country": "UKR",
+              "distance": 0.19890759589005957
+            },
+            {
+              "country": "RWA",
+              "distance": 0.21277061530215347
+            }
+          ]
+        },
+        {
+          "country": "RWA",
+          "year": 2025,
+          "positions": {
+            "pca": [
+              0.2574046424889397,
+              0.10752649877678601,
+              0.2363797730744287
+            ]
+          },
+          "documents": 2,
+          "sources": 2,
+          "documents_selected": 2,
+          "documents_missing": 0,
+          "coverage": 1.0,
+          "neighbors": [
+            {
+              "country": "UKR",
+              "distance": 0.1860144988690532
+            },
+            {
+              "country": "IND",
+              "distance": 0.21277061530215347
+            },
+            {
+              "country": "CHN",
+              "distance": 0.22602385949979742
+            }
+          ]
+        },
+        {
+          "country": "UKR",
+          "year": 2025,
+          "positions": {
+            "pca": [
+              0.1458758429858327,
+              -0.08020666034927416,
+              -0.3034827280845558
+            ]
+          },
+          "documents": 2,
+          "sources": 2,
+          "documents_selected": 2,
+          "documents_missing": 0,
+          "coverage": 1.0,
+          "neighbors": [
+            {
+              "country": "RWA",
+              "distance": 0.1860144988690532
+            },
+            {
+              "country": "IND",
+              "distance": 0.19890759589005957
+            },
+            {
+              "country": "CHN",
+              "distance": 0.20903413643114577
+            }
+          ]
+        }
+      ]
+    },
+    "official": {
+      "description": "Separate publisher-balanced centroids of selected official excerpts.",
+      "observations": [
+        {
+          "country": "CHN",
+          "year": 2025,
+          "positions": {
+            "pca": [
+              -0.21565763028046483,
+              0.318084530765465,
+              -0.04293523916364442
+            ]
+          },
+          "documents": 1,
+          "sources": 1,
+          "documents_selected": 1,
+          "documents_missing": 0,
+          "coverage": 1.0,
+          "neighbors": [
+            {
+              "country": "RWA",
+              "distance": 0.28141255660510023
+            },
+            {
+              "country": "UKR",
+              "distance": 0.2920104827262626
+            },
+            {
+              "country": "IND",
+              "distance": 0.3066402780602788
+            }
+          ]
+        },
+        {
+          "country": "IND",
+          "year": 2025,
+          "positions": {
+            "pca": [
+              -0.12660010145288297,
+              -0.29249516702583145,
+              0.10390437540284385
+            ]
+          },
+          "documents": 1,
+          "sources": 1,
+          "documents_selected": 1,
+          "documents_missing": 0,
+          "coverage": 1.0,
+          "neighbors": [
+            {
+              "country": "RWA",
+              "distance": 0.23992685881095555
+            },
+            {
+              "country": "UKR",
+              "distance": 0.24893401492920364
+            },
+            {
+              "country": "CHN",
+              "distance": 0.3066402780602788
+            }
+          ]
+        },
+        {
+          "country": "RWA",
+          "year": 2025,
+          "positions": {
+            "pca": [
+              0.28459920536586947,
+              0.10562379510712597,
+              0.204949230350229
+            ]
+          },
+          "documents": 1,
+          "sources": 1,
+          "documents_selected": 1,
+          "documents_missing": 0,
+          "coverage": 1.0,
+          "neighbors": [
+            {
+              "country": "UKR",
+              "distance": 0.20312173891337726
+            },
+            {
+              "country": "IND",
+              "distance": 0.23992685881095555
+            },
+            {
+              "country": "CHN",
+              "distance": 0.28141255660510023
+            }
+          ]
+        },
+        {
+          "country": "UKR",
+          "year": 2025,
+          "positions": {
+            "pca": [
+              0.21527961470112675,
+              -0.04470843988505818,
+              -0.2946322200002148
+            ]
+          },
+          "documents": 1,
+          "sources": 1,
+          "documents_selected": 1,
+          "documents_missing": 0,
+          "coverage": 1.0,
+          "neighbors": [
+            {
+              "country": "RWA",
+              "distance": 0.20312173891337726
+            },
+            {
+              "country": "IND",
+              "distance": 0.24893401492920364
+            },
+            {
+              "country": "CHN",
+              "distance": 0.2920104827262626
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

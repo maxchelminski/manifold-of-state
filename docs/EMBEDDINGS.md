@@ -1,6 +1,6 @@
 # Document embeddings: private, separate-channel calibration
 
-The intended state representation combines many named concepts with learned coordinates. This adapter prepares the learned-representation side without pretending that thousands of coordinates are thousands of independently interpretable social attributes. The current atlas remains the institutional baseline; **no document embeddings have been added to it**.
+The intended state representation combines many named concepts with learned coordinates. This adapter prepares the learned-representation side without pretending that thousands of coordinates are thousands of independently interpretable social attributes. The global atlas remains an indicator-based representation. The separate **Text space** tab now uses these embeddings to position four country-channel profiles; [TEXT_ATLAS.md](TEXT_ATLAS.md) documents its aggregation, shared projection and export boundary. No document embeddings enter the global institutional coordinates.
 
 `scripts/embedding_pilot.py` reads the same provenance-bearing JSONL as the [concept pilot](TEXT_MEASUREMENTS.md). The default operation is offline, even when a key is configured. It produces complete request previews, not synthetic vectors. The provider path has offline contract tests using explicitly synthetic test fixtures. An authorized live run on 28 October 2026 returned 20 validated 3,072-dimensional document vectors; see the [run report](PILOT_RUN_2026-10-28.md) for corpus and interpretation limits.
 

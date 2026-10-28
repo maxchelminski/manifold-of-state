@@ -22,6 +22,7 @@ import pandas as pd
 import pyreadr
 
 ROOT = Path(__file__).resolve().parents[1]
+REVIEWED_FEATURES = ROOT / "config/reviewed_features.json"
 COMMIT = "f4dd26922e658442524dfd954bf14f7ebe622d5d"
 BASE = f"https://raw.githubusercontent.com/vdeminstitute/vdemdata/{COMMIT}/data/"
 EXPECTED = {
@@ -153,6 +154,8 @@ def select_features(codebook: pd.DataFrame, frame: pd.DataFrame) -> tuple[list[d
             raise ValueError(f"Unmapped feature domain: {tag}")
         selected.append({
             "id": tag,
+            "analysis_role": "expert_interval",
+            "measurement_kind": "expert_model",
             "label": string_value(item["name"]),
             "group": group,
             "source": "V-Dem v16",
@@ -177,6 +180,89 @@ def select_features(codebook: pd.DataFrame, frame: pd.DataFrame) -> tuple[list[d
     return selected, excluded
 
 
+def load_reviewed_features(path: Path = REVIEWED_FEATURES) -> dict:
+    registry = json.loads(path.read_text(encoding="utf-8"))
+    if registry["pinned_vdem_commit"] != COMMIT:
+        raise ValueError("Reviewed feature registry is for a different source version")
+    original = registry["original_expert_interval_ids"]
+    extensions = [item["id"] for item in registry["extensions"]]
+    if len(original) != len(set(original)) or len(extensions) != len(set(extensions)):
+        raise ValueError("Duplicate indicator in reviewed feature registry")
+    if set(original) & set(extensions):
+        raise ValueError("An extension duplicates an original forecast indicator")
+    for item in registry["extensions"]:
+        if item.get("analysis_role") != "extended_measurement":
+            raise ValueError("Reviewed additions must remain outside frozen forecast inputs")
+        if item["id"].startswith(("v2x", "v3")) or EXCLUDED_SUFFIX.search(item["id"]):
+            raise ValueError("An index, historical variant or alternate representation is not an extension")
+    return registry
+
+
+def extended_features(codebook: pd.DataFrame, frame: pd.DataFrame, registry: dict) -> tuple[list[dict], pd.DataFrame]:
+    """Apply an explicit source-semantic registry, never infer meaning from dtype.
+
+    The only cleaning currently allowed maps documented non-measurement codes to
+    null. No gap is filled and no applicability condition is assigned a value.
+    """
+    lookup = codebook.set_index("tag")
+    selected, columns = [], {}
+    for reviewed in registry["extensions"]:
+        tag = reviewed["id"]
+        if tag not in lookup.index or tag not in frame:
+            raise ValueError(f"Reviewed source feature is absent: {tag}")
+        item = lookup.loc[tag]
+        if isinstance(item, pd.DataFrame):
+            raise ValueError(f"Duplicate source codebook item: {tag}")
+        if string_value(item["vartype"]) != reviewed["expected_vartype"]:
+            raise ValueError(f"Source variable type changed for {tag}")
+        if not pd.api.types.is_numeric_dtype(frame[tag]):
+            raise ValueError(f"Reviewed source feature is not numeric: {tag}")
+        series = frame[tag].copy()
+        transform = reviewed["transform"]
+        masked_count = 0
+        if transform == "source_missing_codes_to_null":
+            mask = series.isin(reviewed["missing_codes"])
+            masked_count = int(mask.sum())
+            series = series.mask(mask)
+        elif transform != "identity":
+            raise ValueError(f"Unknown reviewed transform for {tag}: {transform}")
+        observed = series.dropna()
+        if not np.isfinite(observed.to_numpy(dtype=float)).all():
+            raise ValueError(f"Nonfinite source measurement in {tag}")
+        if "valid_values" in reviewed and not observed.isin(reviewed["valid_values"]).all():
+            raise ValueError(f"Unexpected source category in {tag}")
+        if "valid_range" in reviewed:
+            low, high = reviewed["valid_range"]
+            if (low is not None and (observed < low).any()) or (high is not None and (observed > high).any()):
+                raise ValueError(f"Unexpected source range in {tag}")
+        if reviewed["measurement_kind"] == "factual_count" and not np.equal(observed, np.floor(observed)).all():
+            raise ValueError(f"Noninteger event count in {tag}")
+        if reviewed["measurement_kind"] == "expert_model" and "measurement model" not in string_value(item["crosscoder_aggregation"]).lower():
+            raise ValueError(f"Expert extension lacks source measurement-model documentation: {tag}")
+        columns[tag] = series
+        selected.append({
+            **reviewed,
+            "label": reviewed.get("label", string_value(item["name"])),
+            "source_label": string_value(item["name"]),
+            "source": reviewed.get("source", "V-Dem v16"),
+            "scale": string_value(item["scale"]),
+            "question": string_value(item["question"]),
+            "responses": string_value(item["responses"]),
+            "clarification": string_value(item["clarification"]),
+            "aggregation": string_value(item["cy_aggregation"]),
+            "crosscoder_aggregation": string_value(item["crosscoder_aggregation"]),
+            "source_years": string_value(item["years"]),
+            "source_convergence_note": string_value(item["convergence"]),
+            "source_notes": string_value(item["notes"]),
+            "source_vartype": string_value(item["vartype"]),
+            "source_codes_masked_to_null": masked_count,
+            "coverage": round(float(series.notna().mean()), 6),
+            "license": "CC-BY-SA-4.0",
+            "url": "https://www.v-dem.net/documents/70/codebook_v16.pdf",
+        })
+    return selected, pd.DataFrame(columns, index=frame.index)
+
+
 def build(cache: Path, start: int, end: int, offline: bool) -> dict:
     cache.mkdir(parents=True, exist_ok=True)
     files = [cache_file(cache, name, offline) for name in EXPECTED]
@@ -189,8 +275,14 @@ def build(cache: Path, start: int, end: int, offline: bool) -> dict:
     frame = frame.loc[frame.year.between(start, end)].copy()
     if frame.empty:
         raise ValueError("Requested period has no source observations")
-    features, excluded = select_features(codebook, frame)
+    original_features, excluded = select_features(codebook, frame)
+    registry = load_reviewed_features()
+    if {item["id"] for item in original_features} != set(registry["original_expert_interval_ids"]):
+        raise ValueError("The original forecast candidate set changed; review the pinned registry explicitly")
+    added_features, added_values = extended_features(codebook, frame, registry)
+    features = sorted(original_features + added_features, key=lambda item: item["id"])
     columns = [feature["id"] for feature in features]
+    excluded = [item for item in excluded if item["id"] not in columns]
     panel = pd.DataFrame({
         "country": frame.country_id.astype(int).astype(str),
         "name": frame.country_name.astype(str),
@@ -203,7 +295,8 @@ def build(cache: Path, start: int, end: int, offline: bool) -> dict:
         "cow_code": frame.COWcode,
         "regime_ambiguous": frame.v2x_regime_amb if "v2x_regime_amb" in frame else np.nan,
     })
-    panel = pd.concat([panel, frame[columns]], axis=1).sort_values(["country", "year"]).reset_index(drop=True)
+    panel = pd.concat([panel, frame[[item["id"] for item in original_features]], added_values], axis=1)
+    panel = panel.sort_values(["country", "year"]).reset_index(drop=True)
     if panel.duplicated(["country", "year"]).any():
         raise ValueError("Country-year key is not unique")
     values = panel[columns].to_numpy(dtype=float)
@@ -214,9 +307,14 @@ def build(cache: Path, start: int, end: int, offline: bool) -> dict:
         raise ValueError(f"Unexpected regime codes: {nonmissing_regimes}")
     panel.to_parquet(cache / "panel.parquet", index=False)
     (cache / "features.json").write_text(json.dumps(features, indent=2, ensure_ascii=False), encoding="utf-8")
-    (cache / "feature_selection.json").write_text(json.dumps({"selected": columns, "excluded": excluded}, indent=2), encoding="utf-8")
+    (cache / "feature_selection.json").write_text(json.dumps({
+        "selected": columns, "excluded": excluded,
+        "original_forecast_candidates": registry["original_expert_interval_ids"],
+        "reviewed_extensions": [item["id"] for item in added_features],
+        "registry_sha256": sha256(REVIEWED_FEATURES),
+    }, indent=2), encoding="utf-8")
     provenance = {
-        "schema_version": "1.0.0",
+        "schema_version": "1.1.0",
         "built_at": datetime.now(timezone.utc).isoformat(),
         "sources": [{
             "id": "vdem16",
@@ -231,28 +329,40 @@ def build(cache: Path, start: int, end: int, offline: bool) -> dict:
             "citation": "Coppedge, Michael, et al. (2026). V-Dem Country-Year Dataset v16. Varieties of Democracy (V-Dem) Project. https://doi.org/10.23696/vdemds26",
             "package_citation": "Maerz, Seraphine F., Amanda B. Edgell, Sebastian Hellemeier, Nina Illchenko, and Linnea Fox (2026). vdemdata: An R package to load, explore and work with the most recent V-Dem dataset.",
             "files": files,
+            "external_series_attribution": {
+                "ids": ["e_pelifeex", "e_miferrat", "e_pechmor"],
+                "citation": "Gapminder (2026), drawing on United Nations Population Division (2019); child mortality also cites UN IGME (2025), as documented by V-Dem v16 sections 10.6.1, 10.6.5 and 10.6.7.",
+                "url": "https://www.gapminder.org/data/",
+                "license_url": "https://www.gapminder.org/free-material/",
+                "status": "Source-compiled demographic estimates; source interpolation and possible projections are not individually flagged in this package.",
+            },
         }],
+        "feature_registry": {"path": "config/reviewed_features.json", "version": registry["version"], "sha256": sha256(REVIEWED_FEATURES)},
         "panel": {
             "rows": len(panel), "countries": int(panel.country.nunique()),
             "start_year": int(panel.year.min()), "end_year": int(panel.year.max()),
             "source_features": len(columns),
+            "original_forecast_candidates": len(original_features),
+            "reviewed_extensions": len(added_features),
             "missing_fraction": float(panel[columns].isna().to_numpy().mean()),
             "groups": pd.Series([f["group"] for f in features]).value_counts().to_dict(),
         },
         "selection_notes": [
             "Country-year rows from 1945 through 2025 by default; source country_id retained as a string key.",
-            "Only codebook type-C v2 base indicators explicitly described as converted to interval by the measurement model.",
-            "Composite indices, historical v3 variants, factual/nominal/identifier fields, recodings, uncertainty, coder counts, and alternate scale variants are excluded from features.",
+            "The original 225 expert_interval candidates are frozen by ID for forecasting. An explicit reviewed registry adds extended_measurement features for the visual atlas.",
+            "Extensions include eight expert interval/percentage items, 22 factual binary/ordered/count/percentage items, and three demographic estimates already distributed in the pinned V-Dem package.",
+            "Composite indices, historical v3 variants, nominal/identifier fields, recodings, uncertainty, coder counts, and alternate scale variants remain excluded.",
             "No source rows or feature columns are excluded for missingness during ingestion; each modeling training window applies its own coverage and variance rules.",
             "Three applicability gates (v2lgdsadlobin, v2elffelrbin, v2mecenefibin) are explicitly excluded; they are distinct source questions, not duplicate continuous-scale measurements.",
             "Domain assignment uses source variable families plus codebook-reviewed overrides for academic freedom, teacher inspection, state ownership, public administration and regime legitimation; it is an analytic grouping rather than a validated taxonomy.",
             "Regimes of the World (v2x_regime) is metadata/a separately specified prediction target, not a manifold feature. Source category ambiguity is retained separately.",
             "No imputation, interpolation, standardization, embedding or forecast is performed by ingestion.",
+            "Only documented non-measurement codes in v2caprotac (95, 97, 99) are mapped to null; binary/ordinal ranges are validated, not guessed from numeric dtype.",
             "V-Dem interval scores can be negative; negative numbers must not be treated as missing sentinels.",
             "Observed gaps remain null; the upstream country-year package itself may contain annual aggregation or carried values described by the source codebook.",
             "Country lineages may include predecessor regimes, colonies or changed borders. Historical names, gap_index, source codes and COW codes are retained; no current-country ISO merge is performed.",
             "The dataset is a retrospective 2026 release. Earlier observations can reflect later revisions; an evaluation on this release is not an as-of historical forecast.",
-            "This institutional/elite-assessment backbone is not a direct measurement of population culture or all social conditions. WVS/EVS, material conditions and text evidence are future separate source layers.",
+            "This institutional/elite-assessment backbone and small demographic block do not directly measure population culture or all social conditions. Survey and text evidence require separate provenance and representations.",
         ],
     }
     (cache / "sources.json").write_text(json.dumps(provenance, indent=2, ensure_ascii=False), encoding="utf-8")

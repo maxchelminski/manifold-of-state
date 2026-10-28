@@ -4,9 +4,11 @@
 
 State Space explores the governance-manifold idea: represent a country at a particular time through many measured features, inspect its position among other societies, follow its path through history, and test whether past trajectories help predict political transitions.
 
-This is a new, local research repository, separate from Eigenpolitics. Its first view uses real institutional observations from V-Dem, with a reproducible Python pipeline and an interactive Three.js atlas. It starts in 1945 and uses the latest observed year in the pinned source, currently 2025. It does not yet contain a comprehensive cultural representation or live LLM-derived country scores.
+This is a new, local research repository, separate from Eigenpolitics. The global view uses 258 recorded indicators from the pinned V-Dem country-year package, with a reproducible Python pipeline and an interactive Three.js atlas spanning 1945–2025. A separate **Text space** view uses actual 3,072-dimensional document embeddings for four country cases in 2025. Neither view is a comprehensive representation of national culture; named-concept scores remain under calibration.
 
-![The atlas with China's historical trail and its 2020 institutional profile](docs/images/atlas-desktop.png)
+![Actual text-embedding geometry for news and official texts, with shared axes](docs/images/text-space.png)
+
+The figure uses the same fitted coordinates as the interactive Text space tab.
 
 ## Explore locally
 
@@ -25,17 +27,20 @@ In the atlas:
 - Move the year slider or play the history, with a shared coordinate frame across years.
 - Select a country to inspect its historical trail, source coverage, raw measurements, and nearest countries in the full analysis space.
 - Compare PCA with a nonlinear UMAP projection and inspect projection quality.
+- Switch to **Text space** to compare China, India, Rwanda and Ukraine through news or official-text embeddings, with shared axes and full-dimensional cosine neighbors.
 - Open the forecast experiment to compare simple baselines with current-state and historical-change models on withheld future years.
 
 The keyboard-accessible country list also supports selection. Empty-space clicks clear the selected country. Gaps in observations break trails.
 
 ## First measured release
 
-The checked artifact contains **13,102 country-year states**, **180 source-defined country units**, and **184 institutional measures across 14 domains** over 1945–2025. Another 306 source rows are explicitly excluded because fewer than 70% of selected measures are observed. The inspector distinguishes these coverage exclusions from absent source records. Some modules stop earlier than others, which particularly affects recent years.
+The expanded artifact contains **13,380 country-year states**, **182 source-defined country units**, and **258 recorded indicators across 17 domains** over 1945–2025. It restores newer modules and adds reviewed measures of state capacity, legal and institutional arrangements, health and demography. The visual atlas now admits features present in at least 30% of source rows and states with at least 50% of retained features present, uniformly across countries. Another 28 source rows remain outside that rule.
 
-The three PCA coordinates retain 56.30% of variance in the transformed feature space. Both projections have diagnostics; UMAP does not outperform PCA on the current sampled neighborhood checks. Similarity lists use the full feature space regardless of the visible projection.
+China is plotted for all 81 source years, including 2025: **194/258 reference measures are present (75.2%)**, or **194/209 source-active measures that year (92.8%)**. Forty-nine measures stop globally before 2024. The inspector distinguishes source-wide inactivity, observed values and median-filled modeling inputs; missing raw values stay null.
 
-The first forecasting experiment evaluates 5,761 held-out country-year origins across seven chronological folds, including 805 three-year regime-change outcomes:
+The three PCA coordinates retain **48.88%** of variance in the expanded transformed feature space. Both projections have diagnostics: PCA has higher sampled trustworthiness, while UMAP has slightly higher nearest-neighbor overlap. Similarity lists use the full feature space regardless of the visible projection.
+
+The forecasting experiment retains the original 225 candidate inputs and training-only 70% coverage gates. Its predictions and metrics are unchanged by the visual expansion: 5,761 held-out country-year origins across seven chronological folds, including 805 three-year regime-change outcomes:
 
 | Model | Brier score, lower is better | ROC AUC |
 | --- | ---: | ---: |
@@ -67,13 +72,15 @@ The first country-text comparison focuses on **China, Rwanda, Ukraine, and India
 
 The confirmed scale is thousands of total features: many named concepts complemented by large learned embeddings. Material outcomes, adaptation, policy implementation capacity, and trust are central interests. The institutional baseline is not the limit of that representation.
 
-The implementation includes a **31-concept starter dictionary** and a separate **3,072-dimensional document embedding adapter**. Both are offline by default. The first authorized live run on 28 October 2026 produced embeddings for eight Columbia calibration articles and twelve country excerpts. The country concept run used an eight-concept subset to test material conditions, implementation, adaptation and trust. The embedding adapter preserves separate source-balanced channel centroids; it does not impose a combined national vector or joint distance while channel weights remain unselected. See the [pilot run and calibration findings](docs/PILOT_RUN_2026-10-28.md) and [embedding protocol](docs/EMBEDDINGS.md).
+The implementation includes a **31-concept starter dictionary** and a separate **3,072-dimensional document embedding adapter**. Provider adapters are offline by default. The first authorized live run on 28 October 2026 produced embeddings for eight Columbia calibration articles and twelve country excerpts. The country concept run used an eight-concept subset to test material conditions, implementation, adaptation and trust. The **Text space** view now projects the twelve country embeddings into a shared PCA frame, retaining **54.61% of document-reference variance**. It preserves separate publisher-balanced news and official centroids and uses all 3,072 coordinates for neighbor distances. There is no combined national text vector or joint institutional/text distance while channel weights remain unselected. See [how the text map works](docs/TEXT_ATLAS.md), the [pilot findings](docs/PILOT_RUN_2026-10-28.md) and the [embedding protocol](docs/EMBEDDINGS.md).
 
 ```powershell
 .venv\Scripts\python scripts/embedding_pilot.py --input .cache/columbia-pilot.jsonl
 ```
 
-This approach is inspired by the author's Columbia media-framing project: language-model ratings on explicit semantic axes, followed by aggregation and geometric analysis. The new text pilot adds source balancing, evidence validation, explicit unknowns, prompt/model versioning, and resumable execution. Its outputs remain separate from the atlas until calibration supports their use.
+This approach is inspired by the author's Columbia media-framing project: language-model ratings on explicit semantic axes, followed by aggregation and geometric analysis. The new text pilot adds source balancing, evidence validation, explicit unknowns, prompt/model versioning, and resumable execution. Named-concept scores remain outside both maps during calibration. Document embeddings are inspectable in their own experimental view and do not alter the global institutional coordinates.
+
+To regenerate the text geometry from the already-computed private embeddings, run `.venv\Scripts\python scripts/build_text_atlas.py`. This makes no API calls and exports derived coordinates and aggregate counts without source text or full vectors.
 
 The local Columbia calibration contains eight deduplicated articles from eight publishers. Its initial offline preview made zero API calls; the later authorized live run is recorded separately. The articles have no inferred national attribution and cannot populate country profiles. Source texts, quotations, model responses and vectors stay in ignored local storage. The site's Evidence view shows only an aggregate processing snapshot.
 
@@ -97,9 +104,13 @@ The [outcome and trust source plan](docs/OUTCOME_SOURCES.md) records verified co
 
 ## Verification
 
-Offline tests cover temporal evaluation, missingness, source balancing, request quotas, resumability, evidence validation, embedding contracts and private-to-public status export. The production site builds successfully. Initial-release browser checks covered historical identities, timeline playback, PCA/UMAP switching, camera orbit/zoom, whitespace deselection, excluded records, and the forecast/evidence views, with no console errors observed. Live concept and embedding requests have now run on the user's declared free account. Passing response checks does not establish measurement validity: review found unsupported inferences from proposed policies to delivered outcomes, documented in the [pilot report](docs/PILOT_RUN_2026-10-28.md).
+All **101 offline tests pass**, covering temporal evaluation, missingness, source balancing, request quotas, resumability, evidence validation, embedding contracts, reviewed feature selection and derived-geometry exports. The production site builds successfully. Initial-release browser checks covered historical identities, timeline playback, PCA/UMAP switching, camera orbit/zoom, whitespace deselection, excluded records, and the forecast/evidence views, with no console errors observed. The new Text space interaction/layout has not been browser-verified: app approval timed out before input. Its actual numerical geometry was independently rendered and inspected in the documentation figure. Live concept and embedding requests have run on the user's declared free account; this expansion reused those vectors without additional API calls. Passing response checks does not establish measurement validity: review found unsupported inferences from proposed policies to delivered outcomes, documented in the [pilot report](docs/PILOT_RUN_2026-10-28.md).
 
 ![The forecast lab reports the first experiment's negative result](docs/images/forecast-lab.png)
+
+![Initial atlas interface, before the expansion to 258 indicators](docs/images/atlas-desktop.png)
+
+The institutional screenshot shows the initial interface and its earlier 184-feature dataset. Current numerical outputs are the expanded release described above.
 
 The included GitHub Actions workflow runs offline tests and a static build when this repository is eventually pushed. It has not been run remotely, and this repository has not been published or given a GitHub remote.
 

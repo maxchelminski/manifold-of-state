@@ -1,8 +1,11 @@
 """Scientific invariants that catch leakage and misleading geometry."""
 
 import importlib.util
+from contextlib import redirect_stdout
+import io
 from pathlib import Path
 import unittest
+from unittest.mock import patch
 
 import numpy as np
 import pandas as pd
@@ -67,6 +70,19 @@ class EventTargetTests(unittest.TestCase):
 
 
 class RepresentationTests(unittest.TestCase):
+    @staticmethod
+    def atlas_fixture():
+        panel = pd.DataFrame({"country": ["China", "Other", "Third"] * 2,
+                              "name": ["China", "Other", "Third"] * 2,
+                              "region": ["Example"] * 6,
+                              "year": [2000] * 3 + [2001] * 3, "regime": [0, 1, 2, 0, 1, 2],
+                              "a": [1., 2., 3., 4., 5., 6.],
+                              "b": [np.nan, np.nan, 5., 6., 7., 8.],
+                              "c": [np.nan, np.nan, np.nan, 9., 10., 11.]})
+        features = [{"id": name, "label": name, "group": "Example", "analysis_role": "expert_interval"}
+                    for name in ("a", "b", "c")]
+        return panel, features
+
     def test_domain_size_does_not_increase_aggregate_variance_weight(self):
         # Four duplicated measures in one domain must have the same total
         # squared influence as one identical measure in a different domain.
@@ -115,6 +131,70 @@ class RepresentationTests(unittest.TestCase):
         self.assertEqual(records[0]["group_coverage"], {"A": 1., "B": 0.})
         self.assertEqual(records[0]["minimum_coverage"], 0.7)
 
+    def test_active_year_coverage_is_descriptive_and_keeps_full_missingness(self):
+        panel, _ = self.atlas_fixture()
+        values = panel[["a", "b", "c"]].to_numpy()
+        saved = values.copy()
+        records = modeling.coverage_records(panel, values)
+        first = records[0]
+        self.assertEqual(first["observed_features"], 1)
+        self.assertEqual(first["feature_count"], 3)
+        self.assertEqual(first["imputed_features"], 2)
+        self.assertAlmostEqual(first["coverage"], 1 / 3, places=6)
+        self.assertEqual(first["source_active_features"], 2)
+        self.assertEqual(first["observed_active_features"], 1)
+        self.assertEqual(first["active_coverage"], .5)
+        self.assertEqual(records[3]["source_active_features"], 3)
+        # The all-empty source year is explicitly undefined, never 100% coverage.
+        empty = modeling.coverage_records(panel.iloc[:3], np.full((3, 3), np.nan))
+        self.assertIsNone(empty[0]["active_coverage"])
+        self.assertEqual(empty[0]["source_active_features"], 0)
+        np.testing.assert_allclose(values, saved, equal_nan=True)
+
+    def test_atlas_eligibility_is_uniform_and_uses_full_feature_denominator(self):
+        panel, features = self.atlas_fixture()
+        with patch.object(modeling, "forecast_experiment", return_value={}) as forecast, redirect_stdout(io.StringIO()):
+            atlas = modeling.build_atlas(panel, features, [], include_umap=False)
+        self.assertEqual(atlas["meta"]["minimum_feature_coverage"], .3)
+        self.assertEqual(atlas["meta"]["minimum_state_coverage"], .5)
+        self.assertEqual(atlas["meta"]["feature_count"], 3)
+        self.assertEqual(atlas["meta"]["observation_count"], 4)
+        excluded = {(r["country"], r["year"]): r for r in atlas["excluded_observations"]}
+        self.assertEqual(set(excluded), {("China", 2000), ("Other", 2000)})
+        # Both have active_coverage=.5, but full coverage=1/3: no country-specific
+        # exemptions and no substitution of the more flattering denominator.
+        for record in excluded.values():
+            self.assertEqual(record["minimum_coverage"], .5)
+            self.assertEqual(record["active_coverage"], .5)
+            self.assertEqual(record["imputed_features"], 2)
+            self.assertIn("Partial coverage", record["reason"])
+        third = next(r for r in atlas["observations"] if r["country"] == "Third" and r["year"] == 2000)
+        self.assertEqual(third["values"], [3., 5., None])
+        self.assertEqual((third["observed_features"], third["feature_count"], third["imputed_features"]), (2, 3, 1))
+        self.assertEqual(third["active_coverage"], 1.)
+        forecast.assert_called_once()
+        self.assertEqual(modeling.BalancedStateTransformer(["Example"]).min_feature_coverage, .7)
+        self.assertEqual(modeling.BalancedStateTransformer(["Example"]).min_state_coverage, .7)
+
+    def test_atlas_threshold_overrides_are_exported_and_do_not_change_forecast_defaults(self):
+        panel, features = self.atlas_fixture()
+        with patch.object(modeling, "forecast_experiment", return_value={}), redirect_stdout(io.StringIO()):
+            strict = modeling.build_atlas(panel, features, [], include_umap=False,
+                                          min_feature_coverage=.3, min_state_coverage=.8)
+            core = modeling.build_atlas(panel, features, [], include_umap=False,
+                                        min_feature_coverage=.7, min_state_coverage=.5)
+        self.assertEqual(strict["meta"]["observation_count"], 3)
+        self.assertEqual(strict["meta"]["minimum_state_coverage"], .8)
+        self.assertTrue(all(r["minimum_coverage"] == .8 for r in strict["excluded_observations"]))
+        self.assertEqual(core["meta"]["feature_count"], 1)
+        self.assertEqual(core["meta"]["observation_count"], 6)
+        self.assertEqual(core["meta"]["minimum_feature_coverage"], .7)
+        self.assertEqual((modeling.MIN_FEATURE_COVERAGE, modeling.MIN_STATE_COVERAGE), (.7, .7))
+        for bad in (0, -.1, 1.1, np.nan, np.inf):
+            with self.subTest(threshold=bad):
+                with self.assertRaises(ValueError):
+                    modeling.build_atlas(panel, features, [], include_umap=False, min_state_coverage=bad)
+
     def test_projection_diagnostics_detect_destroyed_geometry(self):
         rng = np.random.default_rng(12)
         values = rng.normal(size=(150, 3))
@@ -127,6 +207,21 @@ class RepresentationTests(unittest.TestCase):
 
 
 class ForecastMetricTests(unittest.TestCase):
+    def test_forecast_ignores_reviewed_extensions_and_preserves_original_policy(self):
+        original = {"id": "observed", "group": "Original", "analysis_role": "expert_interval"}
+        legacy = {"id": "legacy", "group": "Original"}
+        extension = {"id": "extension_not_in_panel", "group": "Extended", "analysis_role": "extended_measurement"}
+        unknown = {"id": "unreviewed", "group": "Other", "analysis_role": "unknown"}
+        self.assertEqual(modeling.forecast_feature_candidates([extension, original, legacy, unknown]), [original, legacy])
+        panel = pd.DataFrame({"country": ["A"] * 4, "year": range(2000, 2004),
+                              "regime": [0, 0, 1, 1], "observed": [1., 2., 3., 4.]})
+        # The absent extension column would raise if it reached feature selection
+        # or past-change construction, even though this fixture cannot fit a fold.
+        result = modeling.forecast_experiment(panel, [original, extension])
+        self.assertEqual(result["model"]["candidate_feature_count"], 1)
+        self.assertEqual(result["model"]["minimum_feature_coverage"], .7)
+        self.assertEqual(result["model"]["minimum_state_coverage"], .7)
+
     def test_no_change_baseline_exposes_event_prevalence_loss(self):
         metrics = modeling.probability_metrics([0, 0, 0, 1], [0, 0, 0, 0])
         self.assertEqual(metrics["brier"], 0.25)

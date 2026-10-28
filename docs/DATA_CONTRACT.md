@@ -41,13 +41,17 @@ The browser reads `public/data/atlas.json`. All scientific outputs are generated
     "predictions":[{"country":"20", "year":2020,"probability":0.1,"state_probability":0.1,"baseline_probability":0.1,"observed_event":false,"split":0}],
     "limitations":[]
   },
-  "text_layer":{"status":"not_configured","description":"Survey attitudes and text-derived measurements are separate planned layers; neither is present in the initial embedding."}
+  "text_layer":{"status":"separate_representation","artifact":"data/text-atlas.json","description":"Text geometry uses a separate artifact and does not enter institutional coordinates."}
 }
 ```
 
 The examples above illustrate types only; example numbers and country IDs are not data. Actual `country` values reference source-defined country IDs encoded as strings; `source_code` is a display/search aid, not a timeless ISO crosswalk. `values` aligns to `features`; null stays null. `coverage` is the observed feature fraction. `group_scores` are standardized descriptive magnitudes, not rankings of societal quality. Only provided embeddings may be offered. Neighbor distances are computed in the declared high-dimensional analysis space for the same year, never screen distance. A country can have gaps; missing years must break historical trails. Regime categories are source-defined labels and are not 3D axes.
 
 `excluded_observations` records source rows that fail the declared coverage rule. They have no projected position. The interface must distinguish them from years absent from the source. Even eligible states use median filling internally; changes in coverage can therefore contribute to apparent motion. Raw feature nulls remain visible.
+
+Both plotted and excluded records provide `observed_features`, `feature_count`, `imputed_features`, `source_active_features`, `observed_active_features` and `active_coverage`. Full `coverage` is observed/reference features and governs eligibility. Source-active features have at least one finite value somewhere in that source year; their completeness is descriptive only and never changes the geometry or imputation. `meta.minimum_feature_coverage` and `meta.minimum_state_coverage` record the visual build settings, currently 0.30/0.50. The forecast independently retains its original 0.70/0.70 gates and original candidate registry.
+
+`public/data/text-atlas.json` is a distinct version-1 `text_atlas` artifact. It carries separate `channels.news.observations` and `channels.official.observations`, ISO3 pilot-country identities, a shared PCA reference, a common `global_scale_extent`, and full-dimensional cosine neighbor distances. Its 3D coordinates must never be interleaved with institutional coordinates or represented as historical observations. No document text, full vectors or named-concept scores are exported. See [TEXT_ATLAS.md](TEXT_ATLAS.md) for the computation and scope.
 
 In forecast predictions, `probability` is the state-plus-trajectory model, `state_probability` is the current-state comparator, and `baseline_probability` is the regime base rate. `forecast.summary` contains pooled model metrics and paired bootstrap intervals; `splits` contains per-fold results. Neither table contains current live risk estimates.
 

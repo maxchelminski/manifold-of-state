@@ -15,11 +15,11 @@ The package is pinned to commit `f4dd26922e658442524dfd954bf14f7ebe622d5d`, publ
 
 `scripts/ingest.py` verifies both checksums before parsing. Downloads stay in ignored `.cache/`; a changed upstream response fails verification rather than silently replacing the research input.
 
-The default extraction has **13,408 country-year rows**, **183 source country units**, and **225 candidate measurements** for **1945–2025**. Country coverage varies by year. These counts describe the raw extraction, before modeling eligibility filters. The source package is larger: V-Dem describes Full+Others as 531 indicators, 251 indices, and 62 indicators from other providers. Those counts must not be confused with independent measured dimensions in this atlas.
+The default extraction has **13,408 country-year rows**, **183 source country units**, and **258 candidate source measurements** for **1945–2025**. Country coverage varies by year. These counts describe the extraction, before modeling eligibility filters: 225 original expert indicators and 33 reviewed additions. The source package is larger: V-Dem describes Full+Others as 531 indicators, 251 indices, and 62 indicators from other providers. Those counts must not be confused with independent measured dimensions in this atlas.
 
 ### Feature selection
 
-Selection follows the source codebook, not the presence of a numeric dtype:
+Selection follows the source codebook, not the presence of a numeric dtype. The **original 225 indicators** retain `analysis_role: expert_interval` and remain the complete candidate set for the existing forecast experiment:
 
 1. The variable must be a type-`C`, expert-coded indicator in the contemporary `v2` series.
 2. Its codebook scale must explicitly say that it is converted to an interval scale by the measurement model.
@@ -28,11 +28,28 @@ Selection follows the source codebook, not the presence of a numeric dtype:
 5. Three applicability gates are excluded explicitly: `v2lgdsadlobin` (existence of disadvantaged groups), `v2elffelrbin` (whether subnational elections occur), and `v2mecenefibin` (whether Internet exists). These are distinct source questions, not duplicates of their corresponding quality measurements; the first two were separated from former response categories. They are omitted from this continuous geometry schema to avoid blending applicability with the degree of representation, election quality, or censorship.
 6. The base variable must exist and be numeric in the pinned country-year package.
 
-This excludes nominal numeric categories, dates, identifiers, factual numeric fields with incompatible meanings, and duplicated representations of the same question. It also deliberately excludes many useful factual variables; separate adapters should add those with appropriate transforms and measurement documentation.
+The original set is frozen by exact ID in [`config/reviewed_features.json`](../config/reviewed_features.json). A regression check rejects accidental changes to this set. Expanding the visual representation therefore does not silently change the forecasting experiment.
 
-No feature is selected or dropped using full-history missingness during ingestion. The modeling stage must select coverage and nonconstant columns separately for each fit, including each historical training window. In the default panel, 184 candidates have at least 70% nonmissing coverage; newer digital-society questions have substantially shorter histories. A long-history representation and a contemporary representation can therefore use different eligible feature sets and must disclose that difference.
+The same registry explicitly admits **33 additions**, all marked `analysis_role: extended_measurement`:
 
-The 15 domain names are this project's explicit grouping of V-Dem variable families: elections; political parties; executive institutions; legislature; judiciary; civil liberties; media and expression; civil society; participation and mobilization; deliberation and public policy; equality and exclusion; education and ideology; regime support; digital society; and state sovereignty. Codebook-reviewed overrides put teacher inspection and academic-freedom questions in education, executive legitimation in regime support, state ownership in public policy, and public administration in executive institutions. The explicit mapping lives in `GROUPS` and `DOMAIN_OVERRIDES` in `scripts/ingest.py`. These groups affect domain balancing and are transparent modeling choices, not an empirically established taxonomy of all society.
+| Added block | Count | Included constructs and interpretation |
+| --- | ---: | --- |
+| State-capacity expert estimates | 5 | Civil and military remuneration, civil and military appointment criteria, and fiscal revenue basis. The R codebook's short `scale` field omitted the exact phrase used by the original filter, but `crosscoder_aggregation` explicitly documents the Bayesian measurement model. |
+| Direct expert percentages | 3 | Women among journalists, population in areas with weaker civil liberties, and effective territorial control. These use the source percentage scale. |
+| Reviewed factual variables | 22 | Legal/de facto suffrage; compulsory voting; literal source candidate-restriction categories; legislative chambers; combined HOS/HOG office and HOS gender; regional/local government existence; direct-democracy legal mechanisms and separate event counts; academic legal protection; independence; universities having ever existed. |
+| Source-compiled demographic estimates | 3 | Life expectancy, fertility and under-five mortality, already distributed and matched to source country units in the pinned package. These can contain upstream modeled or interpolated values. |
+
+This registry records the source type, unit, admissible values, rationale and transformation for each addition. It excludes nominal category codes, future death dates, regime-end types, conditional HOG/chamber percentages, and special term-length codes. It excludes the aggregate direct-democracy count alongside its components, sex-specific suffrage alongside the selected aggregate, and constructed “credible threat” scores. No one-hot encodings, source uncertainty bounds or duplicate alternate scales are counted as extra social measurements.
+
+The only new cleaning operation maps `v2caprotac` codes 95 (constitution suspended), 97 (other/undetermined), and 99 (missing) to null, consistent with the codebook's display rule. This masks 285 source entries in the current extraction. Valid zero and one values remain unchanged. Other binary/ordered categories and percentage/count ranges are validated; an unexpected source code stops ingestion. Expert-model negative values remain valid.
+
+Several factual variables need literal interpretation. A candidate-restriction value of one also covers offices that are not elected; it does not establish electoral openness. University existence means universities have **ever** existed, even if temporarily closed. Chamber count is top-coded at two or more. Ordered categories are not physical interval units; standardized distances impose an additional modeling assumption.
+
+No feature is selected or dropped using full-history missingness during ingestion. The modeling stage selects coverage and nonconstant columns separately for each fit, including each historical training window. Among the original 225 candidates, a 70% feature-coverage rule retains 184; a 50% rule retains 190; a 30% rule retains all 225. The corresponding expanded counts are 217, 223 and 258. Newer digital-society questions have shorter histories, so a missing early-year value is often outside the source module's measurement period.
+
+For China in 2025, 161 of the original 225 and all 33 additions are present: **194/258 source values (75.2%)**. Under the former feature subset, only 122/184 were present (66.3%), below the former 70% row gate. This exclusion was a modeling eligibility decision, not an absence of China from V-Dem. A lower gate changes which states can be projected; it does not recover missing observations, make imputation observed data, or guarantee equally reliable geometry.
+
+The **17 domain names** are this project's explicit grouping of V-Dem variable families, with state capacity and health/demography added to the original 15. Codebook-reviewed overrides put teacher inspection and academic-freedom questions in education, executive legitimation in regime support, state ownership in public policy, and public administration in executive institutions. The mapping lives in `GROUPS` and `DOMAIN_OVERRIDES` in `scripts/ingest.py`, plus the extension registry. These groups affect domain balancing and are transparent modeling choices, not an empirically established taxonomy of all society.
 
 Questions about political polarization, reasons offered by officials, common-good justification, ideology in education, and unequal access to power provide information beyond economic statistics. They remain expert assessments of specific constructs. They do not substitute for population surveys about trust, religion, values, or identity.
 
@@ -44,7 +61,7 @@ Questions about political polarization, reasons offered by officials, common-goo
 - The source region is `e_regionpol`, a politico-geographic classification. Its Western group includes Australia and New Zealand; it is not a continent map.
 - `regime` preserves `v2x_regime`: 0 closed autocracy, 1 electoral autocracy, 2 electoral democracy, 3 liberal democracy. These are the source's categorical judgments, not an objective ranking created by this project. This field is a separately defined target/annotation and is excluded from the manifold features.
 - `regime_ambiguous` retains the source's alternative classification with ambiguity; it is not a Boolean confidence flag. See the [v16 codebook](https://www.v-dem.net/documents/70/codebook_v16.pdf) for its categories.
-- Missing values remain null. The ingestion script does not interpolate or carry values forward. The upstream country-year package already applies source-specific annual aggregation and may carry certain underlying observations; feature metadata includes the source aggregation description.
+- Missing values remain null; explicitly documented non-measurement codes are also made null. The ingestion script does not interpolate or carry values forward. The upstream country-year package already applies source-specific annual aggregation and may carry certain underlying observations; feature metadata includes the source aggregation description.
 - Negative interval scores are valid measurements, not missing-value codes.
 
 V-Dem's measurement model provides uncertainty estimates; its commonly supplied low/high bounds describe approximately **68% credible regions**, not 95% intervals. Those bounds are deliberately not treated as extra independent features. The current ingestion exports point estimates and source convergence notes, so model output does not automatically propagate all source measurement uncertainty. See [V-Dem's methodology explanation](https://www.v-dem.net/about/v-dem-project/methodology/).
@@ -76,6 +93,12 @@ V-Dem publishes its dataset under [Creative Commons Attribution–ShareAlike 4.0
 > Coppedge, Michael, et al. (2026). *V-Dem Country-Year Dataset v16*. Varieties of Democracy (V-Dem) Project. https://doi.org/10.23696/vdemds26
 
 > Maerz, Seraphine F., Amanda B. Edgell, Sebastian Hellemeier, Nina Illchenko, and Linnea Fox (2026). *vdemdata: An R package to load, explore and work with the most recent V-Dem (Varieties of Democracy) dataset*. https://github.com/vdeminstitute/vdemdata
+
+### Demographic series already included through V-Dem
+
+The [v16 codebook](https://www.v-dem.net/documents/70/codebook_v16.pdf), sections 10.6.1, 10.6.5 and 10.6.7, attributes `e_miferrat`, `e_pechmor` and `e_pelifeex` to Gapminder (2026), drawing on UN Population Division (2019), with UN IGME (2025) also cited for child mortality. Units are children per woman, deaths before age five per 1,000 live births, and years at birth. Gapminder [permits reuse with original-source and Gapminder attribution](https://www.gapminder.org/data/) under its [attribution terms](https://www.gapminder.org/free-material/). These are upstream series supplied inside the pinned V-Dem distribution, not fresh downloads from UN services.
+
+The source documents interpolation for life expectancy and child mortality. The package does not supply a per-row observed/estimated/projected status flag, so a recent nonmissing value cannot be presented as a final directly observed outcome. Metadata explicitly retains this uncertainty. All three have about 97.6% nonmissing coverage over 1945–2025 and are present for China in 2025. They broaden the atlas slightly; they do not implement the full material-outcomes agenda or replace a versioned direct-source pipeline.
 
 ## Planned complementary sources
 

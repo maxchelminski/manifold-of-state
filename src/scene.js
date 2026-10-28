@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 
 /** A fixed, uniformly scaled coordinate system. A projection is never a surface. */
-export function createAtlasScene(host, { onSelect, onHover, colorFor }) {
+export function createAtlasScene(host, { onSelect, onHover, colorFor, pointRadius = 0.115 }) {
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
   renderer.setClearColor(0x10191c, 0);
@@ -40,10 +40,10 @@ export function createAtlasScene(host, { onSelect, onHover, colorFor }) {
   }
   guides.add(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(axes), new THREE.LineBasicMaterial({ color: 0x9ab5aa, transparent: true, opacity: 0.26 })));
   scene.add(guides);
-  const sphereGeometry = new THREE.SphereGeometry(0.115, 16, 12);
+  const sphereGeometry = new THREE.SphereGeometry(pointRadius, 20, 14);
   const sphereMaterial = new THREE.MeshStandardMaterial({ roughness: 0.38, metalness: 0.05 });
   let cloud = null;
-  const selection = new THREE.Mesh(new THREE.SphereGeometry(0.22, 20, 12), new THREE.MeshBasicMaterial({ color: 0xe6f1ca, wireframe: true, transparent: true, opacity: 0.7, depthTest: false }));
+  const selection = new THREE.Mesh(new THREE.SphereGeometry(pointRadius * 1.9, 20, 12), new THREE.MeshBasicMaterial({ color: 0xe6f1ca, wireframe: true, transparent: true, opacity: 0.7, depthTest: false }));
   selection.visible = false;
   scene.add(selection);
   let trail = new THREE.Group();
@@ -56,7 +56,7 @@ export function createAtlasScene(host, { onSelect, onHover, colorFor }) {
   const dummy = new THREE.Object3D();
   const temp = new THREE.Vector3();
   let atlas, projection = 'pca', year, selected, scale = 1, visible = [], labels = [], showTrails = true;
-  let down, hoverEvent, frame, destroyed = false;
+  let down, hoverEvent, frame, destroyed = false, running = true;
 
   function size() {
     const width = host.clientWidth; const height = host.clientHeight;
@@ -137,7 +137,7 @@ export function createAtlasScene(host, { onSelect, onHover, colorFor }) {
   renderer.domElement.addEventListener('pointermove', pointerMove);
   renderer.domElement.addEventListener('pointerleave', pointerLeave);
   function animate() {
-    if (destroyed) return;
+    if (destroyed || !running) return;
     frame = requestAnimationFrame(animate);
     if (!host.clientWidth || !host.clientHeight) return;
     controls.update();
@@ -158,13 +158,18 @@ export function createAtlasScene(host, { onSelect, onHover, colorFor }) {
   return {
     update({ data, embedding, activeYear, selectedCountry, trails }) {
       atlas = data; projection = embedding; year = activeYear; selected = selectedCountry; showTrails = trails;
-      let extent = 1;
+      let extent = Number.isFinite(atlas.global_scale_extent) && atlas.global_scale_extent > 0 ? atlas.global_scale_extent : 1;
       for (const observation of atlas.observations) for (const coordinate of observation.positions?.[projection] || []) extent = Math.max(extent, Math.abs(coordinate));
       scale = 8 / extent;
       rebuild();
     },
     reset() { controls.reset(); },
     zoom(factor) { camera.position.sub(controls.target).multiplyScalar(factor).add(controls.target); controls.update(); },
+    setActive(value) {
+      if (destroyed || running === Boolean(value)) return;
+      running = Boolean(value);
+      if (running) { size(); animate(); } else { cancelAnimationFrame(frame); hoverEvent = null; onHover(null); }
+    },
     dispose() {
       destroyed = true; cancelAnimationFrame(frame); resizeObserver.disconnect(); controls.dispose(); clearTrail();
       renderer.domElement.removeEventListener('pointerdown', pointerDown); renderer.domElement.removeEventListener('pointerup', pointerUp);
