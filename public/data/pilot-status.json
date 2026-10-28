@@ -1,0 +1,192 @@
+{
+  "schema_version": "1.0",
+  "kind": "pilot_status",
+  "generated_at": "2026-10-28T06:08:02.777299+00:00",
+  "included_in_atlas": false,
+  "runs": [
+    {
+      "id": "named_concepts_1",
+      "pipeline": "named_concepts",
+      "model": "gemini-3.5-flash-lite",
+      "status": "partial",
+      "request_counts": {
+        "success": 7,
+        "failed": 1,
+        "pending": 0,
+        "reserved": 0
+      },
+      "requests_total": 8,
+      "calls_in_latest_run": 4,
+      "documents_selected": 8,
+      "documents_with_accepted_output": 7,
+      "scope": "unassigned_calibration",
+      "country_periods": [],
+      "omitted_country_period_count": 0,
+      "stop_category": null,
+      "validation": "local_checks_only",
+      "included_in_atlas": false,
+      "concept_observations_with_scores": 28,
+      "concept_observations_unknown": 7
+    },
+    {
+      "id": "named_concepts_2",
+      "pipeline": "named_concepts",
+      "model": "gemini-3.5-flash-lite",
+      "status": "complete",
+      "request_counts": {
+        "success": 12,
+        "failed": 0,
+        "pending": 0,
+        "reserved": 0
+      },
+      "requests_total": 12,
+      "calls_in_latest_run": 12,
+      "documents_selected": 12,
+      "documents_with_accepted_output": 12,
+      "scope": "country_case_calibration",
+      "country_periods": [
+        {
+          "country": "CHN",
+          "year": 2025,
+          "selected_documents_by_channel": {
+            "news": 2,
+            "official": 1,
+            "social": 0,
+            "culture": 0
+          }
+        },
+        {
+          "country": "IND",
+          "year": 2025,
+          "selected_documents_by_channel": {
+            "news": 2,
+            "official": 1,
+            "social": 0,
+            "culture": 0
+          }
+        },
+        {
+          "country": "RWA",
+          "year": 2025,
+          "selected_documents_by_channel": {
+            "news": 2,
+            "official": 1,
+            "social": 0,
+            "culture": 0
+          }
+        },
+        {
+          "country": "UKR",
+          "year": 2025,
+          "selected_documents_by_channel": {
+            "news": 2,
+            "official": 1,
+            "social": 0,
+            "culture": 0
+          }
+        }
+      ],
+      "omitted_country_period_count": 0,
+      "stop_category": null,
+      "validation": "local_checks_only",
+      "included_in_atlas": false,
+      "concept_observations_with_scores": 25,
+      "concept_observations_unknown": 71
+    },
+    {
+      "id": "document_embeddings_1",
+      "pipeline": "document_embeddings",
+      "model": "gemini-embedding-2",
+      "status": "complete",
+      "request_counts": {
+        "success": 8,
+        "failed": 0,
+        "pending": 0,
+        "reserved": 0
+      },
+      "requests_total": 8,
+      "calls_in_latest_run": 8,
+      "documents_selected": 8,
+      "documents_with_accepted_output": 8,
+      "scope": "unassigned_calibration",
+      "country_periods": [],
+      "omitted_country_period_count": 0,
+      "stop_category": null,
+      "validation": "local_checks_only",
+      "included_in_atlas": false,
+      "dimensions": 3072
+    },
+    {
+      "id": "document_embeddings_2",
+      "pipeline": "document_embeddings",
+      "model": "gemini-embedding-2",
+      "status": "complete",
+      "request_counts": {
+        "success": 12,
+        "failed": 0,
+        "pending": 0,
+        "reserved": 0
+      },
+      "requests_total": 12,
+      "calls_in_latest_run": 12,
+      "documents_selected": 12,
+      "documents_with_accepted_output": 12,
+      "scope": "country_case_calibration",
+      "country_periods": [
+        {
+          "country": "CHN",
+          "year": 2025,
+          "selected_documents_by_channel": {
+            "news": 2,
+            "official": 1,
+            "social": 0,
+            "culture": 0
+          }
+        },
+        {
+          "country": "IND",
+          "year": 2025,
+          "selected_documents_by_channel": {
+            "news": 2,
+            "official": 1,
+            "social": 0,
+            "culture": 0
+          }
+        },
+        {
+          "country": "RWA",
+          "year": 2025,
+          "selected_documents_by_channel": {
+            "news": 2,
+            "official": 1,
+            "social": 0,
+            "culture": 0
+          }
+        },
+        {
+          "country": "UKR",
+          "year": 2025,
+          "selected_documents_by_channel": {
+            "news": 2,
+            "official": 1,
+            "social": 0,
+            "culture": 0
+          }
+        }
+      ],
+      "omitted_country_period_count": 0,
+      "stop_category": null,
+      "validation": "local_checks_only",
+      "included_in_atlas": false,
+      "dimensions": 3072
+    }
+  ],
+  "disclaimers": [
+    "This snapshot contains aggregate processing status only, not source text, quotations, vectors, or national trait scores.",
+    "Passing local response checks is not scientific calibration or proof that a model interpretation is correct.",
+    "A small selected corpus is not representative of a country's population, culture, media, or political institutions.",
+    "UNASSIGNED calibration material has no reviewed national attribution and creates no national profile.",
+    "Source channels remain separate; no national channel weights or integrated text score have been selected.",
+    "API-derived text outputs do not contribute to the institutional atlas coordinates or its forecasts."
+  ]
+}

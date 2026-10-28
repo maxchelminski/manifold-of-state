@@ -1,0 +1,75 @@
+{
+  "id": "governance-first-country-calibration",
+  "version": "1.1.0",
+  "changelog": [
+    {
+      "version": "1.1.0",
+      "changes": "Clarify that delivery, service reliability, healthcare access and household financial security require evidence of the defined conditions; proposals, allocations and expected benefits alone require null. Aggregate income growth alone does not establish household financial security."
+    }
+  ],
+  "purpose": "Eight-concept calibration subset of governance-concept-pilot v1.2.0 for twelve reviewed 2025 excerpts across China, Rwanda, Ukraine and India. This bounded run does not replace the full expandable dictionary. Source channels remain separate and national representativeness is not claimed.",
+  "measurement": "Score only explicit positions or conditions represented in the document, using each concept's endpoints. Distinguish narrator, quoted actor, government claim, and fictional voice in document_perspective. Null is required when the concept is unaddressed, unclear, contradictory without a dominant perspective, or unsupported. Zero requires evidence for the low endpoint; silence is not zero. Cultural expression describes a work or voice, not its audience's beliefs.",
+  "channel_weights": null,
+  "concepts": [
+    {
+      "id": "policy_delivery_capacity",
+      "label": "Claimed policy delivery capacity",
+      "definition": "Explicitly reported realized implementation of an adopted policy, or failure to implement it, showing public bodies' ability to deliver against concrete commitments. Keep the responsible body, action and time period explicit; an attributed claim of implementation may be assessed without treating it as independently verified. Adoption, announcements, budget allocations, targets and expected benefits alone establish neither successful delivery nor inability to deliver. If no implementation or implementation-failure evidence is supplied, return null, not a midpoint or low score; low confidence cannot substitute for missing evidence.",
+      "low": "Explicit failure or inability to implement adopted commitments.",
+      "high": "Explicit effective implementation of adopted commitments."
+    },
+    {
+      "id": "institutional_adaptability",
+      "label": "Claimed institutional adaptability",
+      "definition": "Explicitly described ability to adjust institutional procedures or responsibilities when conditions change while maintaining core functions. Distinguish adaptive changes from simple turnover or collapse.",
+      "low": "Explicit institutional rigidity or breakdown when conditions change.",
+      "high": "Explicit effective institutional adjustment while sustaining core functions."
+    },
+    {
+      "id": "policy_learning",
+      "label": "Claimed learning from policy evidence",
+      "definition": "Explicit evidence that authorities assess outcomes or failures and use that feedback to revise policy design or implementation. Mere policy change or claims of novelty are insufficient.",
+      "low": "Explicit refusal or inability to learn from documented policy feedback.",
+      "high": "Explicit systematic use of evaluated outcomes to improve policy."
+    },
+    {
+      "id": "public_service_reliability",
+      "label": "Claimed public service reliability",
+      "definition": "Explicitly described continuity and dependability of services actually delivered to the people discussed. Identify the service, affected group and time period. Plans, allocations, expansion targets, installed capacity and expected benefits alone do not establish delivered service performance or reliability. Require a claim about experienced continuity, dependable operation, interruptions or failures. Without such evidence, return null, not a midpoint or low score; absence of performance evidence is not evidence of service failure.",
+      "low": "Explicit recurrent failure or absence of the named service.",
+      "high": "Explicit dependable and sustained delivery of the named service."
+    },
+    {
+      "id": "household_financial_security",
+      "label": "Claimed household financial security",
+      "definition": "Explicitly described ability of households to meet financial obligations and absorb routine shocks, supported by claims about income stability, debt burden, savings or experienced financial security or distress. Keep the discussed population and time period explicit. Mean income levels or growth alone do not establish the distribution, stability or adequacy of household resources relative to obligations and shocks. Announced transfers, credit schemes, allocations and expected income gains alone do not establish realized household security. Without evidence of the defined financial conditions, return null, not a midpoint or low score; low confidence cannot substitute for missing evidence.",
+      "low": "Explicit inability to meet routine obligations or absorb small financial shocks.",
+      "high": "Explicit reliable capacity to meet obligations and absorb routine financial shocks."
+    },
+    {
+      "id": "healthcare_access",
+      "label": "Claimed access to healthcare",
+      "definition": "Explicitly described practical ability of people to obtain needed healthcare during the period discussed, including actual financial, geographic or administrative barriers or their absence. Keep the affected population and time period explicit. Spending totals, allocations, proposed facilities, training places, announced coverage and expected benefits alone do not establish experienced access, even if the policy is adopted. Require an explicit claim about actual availability or ability to obtain care, or concrete barriers to doing so. Without such evidence, return null, not a midpoint or low score; proposed improvement does not establish either current access or current deprivation.",
+      "low": "Explicit severe inability to obtain needed healthcare.",
+      "high": "Explicit reliable access to needed healthcare with minimal barriers."
+    },
+    {
+      "id": "government_trust",
+      "label": "Trust in incumbent government",
+      "definition": "Trust or distrust explicitly expressed toward the incumbent executive government or its political leadership. Distinguish this target from courts, civil servants, policy agreement, and satisfaction with one outcome.",
+      "low": "Explicit profound distrust of the incumbent government.",
+      "high": "Explicit strong trust in the incumbent government."
+    },
+    {
+      "id": "institutional_trust",
+      "label": "Trust in courts and public administration",
+      "definition": "Trust or distrust explicitly expressed toward courts, the civil service, or public administration as institutions. Identify the target and voice. Exclude trust solely in incumbent political leaders, news media, firms, or other people.",
+      "low": "Explicit profound distrust of the named public institution.",
+      "high": "Explicit strong trust in the named public institution."
+    }
+  ],
+  "parent_config": {
+    "id": "governance-concept-pilot",
+    "version": "1.2.0"
+  }
+}

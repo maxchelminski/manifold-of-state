@@ -89,6 +89,74 @@ class EmbeddingPilotTests(unittest.TestCase):
         _, limits = pilot.embedding_execution_config(pilot.DEFAULT_MODEL, {**self.env(), "GEMINI_EMBEDDING_RPD": "10"})
         self.assertEqual((limits.rpm, limits.rpd, limits.tpm), (6, 10, 10000))
 
+    def test_local_embedding_caps_do_not_borrow_generation_allowances(self):
+        environ = {"GEMINI_API_KEY": "unit-test-not-real-key", "GEMINI_FREE_TIER_CONFIRMED": "true",
+                   "GEMINI_LIMITS_MODEL": "gemini-3.5-flash-lite", "GEMINI_PROJECT_RPM": "1",
+                   "GEMINI_PROJECT_RPD": "1", "GEMINI_PROJECT_TPM": "100"}
+        original = dict(environ)
+        _, limits = pilot.embedding_execution_config(pilot.DEFAULT_MODEL, environ, 999, 9999, 999999,
+                                                    local_pilot=True)
+        self.assertEqual((limits.rpm, limits.rpd, limits.tpm), (2, 32, 50000))
+        self.assertEqual(limits.project, "local-pilot-unresolved-project")
+        self.assertEqual(environ, original)
+        # Its own lower allowance still applies, without substituting the
+        # generation model's unrelated or missing quota fields.
+        embedding_limits = {**environ, "GEMINI_EMBEDDING_LIMITS_MODEL": pilot.DEFAULT_MODEL,
+                            "GEMINI_EMBEDDING_RPM": "1", "GEMINI_EMBEDDING_RPD": "5",
+                            "GEMINI_EMBEDDING_TPM": "4000"}
+        _, limits = pilot.embedding_execution_config(pilot.DEFAULT_MODEL, embedding_limits, 999, 9999, 999999,
+                                                    local_pilot=True)
+        self.assertEqual((limits.rpm, limits.rpd, limits.tpm), (1, 5, 4000))
+
+    def test_local_embedding_still_requires_key_assertion_and_requested_model(self):
+        transport = Mock(side_effect=AssertionError("network forbidden"))
+        minimal = {"GEMINI_API_KEY": "fixture", "GEMINI_FREE_TIER_CONFIRMED": "true"}
+        for environ in ({}, {**minimal, "GEMINI_API_KEY": ""},
+                        {**minimal, "GEMINI_FREE_TIER_CONFIRMED": "false"}):
+            with self.subTest(environ_keys=list(environ)):
+                with self.assertRaises(pilot.PilotError):
+                    pilot.run(self.args("--execute", "--local-pilot-budget"), environ, transport)
+        with self.assertRaises(pilot.PilotError):
+            pilot.run(self.args("--execute", "--local-pilot-budget", "--model", "unrequested-model"), minimal, transport)
+        transport.assert_not_called()
+
+    def test_local_embedding_result_is_honest_about_unverified_provider_limits(self):
+        environ = {"GEMINI_API_KEY": "unit-test-not-real-key", "GEMINI_FREE_TIER_CONFIRMED": "true"}
+        transport = Mock(return_value=self.response())
+        result = pilot.run(self.args("--execute", "--local-pilot-budget", "--rpm", "999",
+                                     "--rpd", "9999", "--tpm", "999999"), environ, transport)
+        transport.assert_called_once()
+        self.assertEqual(result["local_limits"], {"rpm": 2, "rpd": 32, "tpm": 50000})
+        self.assertIn("provider quotas unverified", result["quota_basis"])
+        self.assertIn("not verified", result["billing_basis"])
+        self.assertEqual(result["local_scope"], "local-pilot-unresolved-project")
+        ledger = json.loads((self.directory / "cache/text-request-ledger.json").read_text(encoding="utf-8"))
+        self.assertEqual(ledger[0]["project"], result["local_scope"])
+        self.assertEqual(ledger[0]["model"], pilot.DEFAULT_MODEL)
+        self.assertNotIn(environ["GEMINI_API_KEY"], json.dumps(result) + json.dumps(ledger))
+
+    def test_normal_embedding_gates_remain_after_local_mode_is_added(self):
+        transport = Mock(side_effect=AssertionError("network forbidden"))
+        for missing in ("GEMINI_PROJECT_ID", "GEMINI_EMBEDDING_LIMITS_MODEL", "GEMINI_EMBEDDING_RPM",
+                        "GEMINI_EMBEDDING_RPD", "GEMINI_EMBEDDING_TPM"):
+            environ = self.env()
+            del environ[missing]
+            with self.subTest(missing=missing):
+                with self.assertRaises(pilot.PilotError):
+                    pilot.run(self.args("--execute"), environ, transport)
+        transport.assert_not_called()
+
+    def test_local_to_normal_embedding_transition_does_not_reset_daily_allowance(self):
+        minimal = {"GEMINI_API_KEY": "unit-test-not-real-key", "GEMINI_FREE_TIER_CONFIRMED": "true"}
+        transport = Mock(return_value=self.response())
+        first = pilot.run(self.args("--execute", "--local-pilot-budget", "--rpd", "1"), minimal, transport)
+        self.assertEqual(first["api_calls_this_run"], 1)
+        self.write_documents([fixture_document("new-document")])
+        second = pilot.run(self.args("--execute", "--rpd", "1"), self.env(), transport)
+        self.assertEqual(second["api_calls_this_run"], 0)
+        self.assertIn("daily", second["stop_reason"])
+        transport.assert_called_once()
+
     def test_vector_validation_rejects_wrong_shape_nonfinite_bool_zero_and_truncation(self):
         self.assertAlmostEqual(math.hypot(*pilot.normalize_vector([3.0, 4.0], 2)), 1.0)
         self.assertEqual(pilot.normalize_vector([3.0, 4.0], 2), [0.6, 0.8])
@@ -193,6 +261,59 @@ class EmbeddingPilotTests(unittest.TestCase):
         transport.assert_not_called()
         result = pilot.run(self.args("--execute", "--retry-failed"), self.env(), transport)
         self.assertEqual(result["api_calls_this_run"], 1)
+        history = [json.loads(line) for line in (args.cache_dir / "embedding-checkpoint-history.jsonl").read_text(encoding="utf-8").splitlines()]
+        self.assertEqual(len(history), 1)
+        self.assertEqual(history[0]["request_identity"], identity)
+        self.assertEqual(history[0]["checkpoint"], {"status": "reserved"})
+
+    def test_failed_then_interrupted_retries_preserve_flat_append_only_history(self):
+        args = self.args("--execute")
+        checkpoint_path = args.cache_dir / "embedding-checkpoints.json"
+        history_path = args.cache_dir / "embedding-checkpoint-history.jsonl"
+        pilot.run(args, self.env(), Mock(side_effect=pilot.ProviderError(503)))
+        original = json.loads(checkpoint_path.read_text(encoding="utf-8"))
+        identity = next(iter(original))
+        original[identity]["review_audit"] = {"note": "Preserve prior failure metadata."}
+        pilot.atomic_json(checkpoint_path, original)
+
+        def crash_after_archive(*_):
+            history = [json.loads(line) for line in history_path.read_text(encoding="utf-8").splitlines()]
+            self.assertEqual(history[0]["checkpoint"], original[identity])
+            active = json.loads(checkpoint_path.read_text(encoding="utf-8"))[identity]
+            self.assertEqual(active["status"], "reserved")
+            raise KeyboardInterrupt("synthetic interruption after reservation")
+
+        with self.assertRaises(KeyboardInterrupt):
+            pilot.run(self.args("--execute", "--retry-failed"), self.env(), Mock(side_effect=crash_after_archive))
+        interrupted = json.loads(checkpoint_path.read_text(encoding="utf-8"))[identity]
+        first_bytes = history_path.read_bytes()
+        transport = Mock(return_value=self.response())
+        result = pilot.run(self.args("--execute", "--retry-failed"), self.env(), transport)
+        self.assertEqual(result["api_calls_this_run"], 1)
+        self.assertTrue(history_path.read_bytes().startswith(first_bytes))
+        history = [json.loads(line) for line in history_path.read_text(encoding="utf-8").splitlines()]
+        self.assertEqual([entry["checkpoint"] for entry in history], [original[identity], interrupted])
+        self.assertEqual([entry["checkpoint"]["status"] for entry in history], ["failed", "reserved"])
+        self.assertTrue(all(entry["request_identity"] == identity for entry in history))
+        self.assertTrue(all("history" not in entry["checkpoint"] for entry in history))
+        current = json.loads(checkpoint_path.read_text(encoding="utf-8"))[identity]
+        self.assertEqual(current["status"], "success")
+        self.assertNotIn("history", current)
+        self.assertFalse((args.cache_dir / "text-checkpoint-history.jsonl").exists())
+
+    def test_retry_archive_failure_prevents_embedding_transport_and_replacement(self):
+        args = self.args("--execute", "--retry-failed")
+        doc = pilot.read_documents(self.input)[0]
+        identity = pilot.request_identity(doc, pilot.DEFAULT_MODEL, 768)
+        original = {identity: {"status": "failed", "error": "Original failure"}}
+        checkpoint_path = args.cache_dir / "embedding-checkpoints.json"
+        pilot.atomic_json(checkpoint_path, original)
+        transport = Mock(side_effect=AssertionError("network forbidden"))
+        with patch.object(pilot, "archive_checkpoint", side_effect=OSError("synthetic write failure")):
+            with self.assertRaises(OSError):
+                pilot.run(args, self.env(), transport)
+        self.assertEqual(json.loads(checkpoint_path.read_text(encoding="utf-8")), original)
+        transport.assert_not_called()
 
     def test_invalid_cached_vector_is_rejected_before_new_calls(self):
         args = self.args("--execute")

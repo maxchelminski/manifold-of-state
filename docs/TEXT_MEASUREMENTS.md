@@ -64,6 +64,8 @@ Review attribution, concept definitions, model instructions, sampling exclusions
 
 ## Explicit free-tier execution configuration
 
+**Bounded initial calibration:** `--execute --local-pilot-budget` allows the prepared Flash Lite model under the existing user-declared free-account configuration without claiming knowledge of provider quotas. It imposes hard local ceilings of 2 RPM, 32 RPD per model, and 50,000 estimated token units/minute; lower explicit settings apply. Unknown project identity uses a stable, explicitly local ledger alias. Normal execution still uses the complete configuration below. See [PILOT_SETUP.md](PILOT_SETUP.md). No mode changes provider billing or verifies the account's tier.
+
 The execution path requires all of the following:
 
 1. The CLI flag `--execute`.
@@ -84,19 +86,23 @@ Requests are sequential. A persistent ledger reserves quota **before** transport
 
 HTTP 429 stops immediately without automatic retries, model switches, or billing changes. Other HTTP failures also stop. The default per-run cap is 12 provider requests; two concepts/request and 31 concepts imply 16 requests per complete governance document. The conservative default can therefore leave a document partially measured; remaining batches stay pending and later opt-in runs resume checkpoints. `--max-documents`, `--source-cap`, `--batch-size`, `--max-requests`, `--max-output-tokens`, `--rpm`, `--rpd`, and `--tpm` make those bounds explicit.
 
+An explicit retry first appends the complete earlier checkpoint to `.cache/text-checkpoint-history.jsonl`, flushed before replacement or transport. Failed responses, errors and audit metadata remain available across repeated retries. An uncertain reserved checkpoint is also archived. Archive failure prevents replacement and transport; an interrupted retry may leave a duplicate history record, but must not erase evidence. Embeddings use their own `embedding-checkpoint-history.jsonl` with the same behavior.
+
 After deliberate configuration and review, an execution command is:
 
 ```powershell
 .venv\Scripts\python scripts/text_pilot.py --input data/private/corpus.jsonl --execute
 ```
 
-The default is [`gemini-3.5-flash-lite`](https://ai.google.dev/gemini-api/docs/models/gemini-3.5-flash-lite). `--model` can select another Gemini ID with matching project-limit configuration. The documented Gemma API IDs are `gemma-4-31b-it` and `gemma-4-26b-a4b-it`; see [Google's Gemma API guide](https://ai.google.dev/gemma/docs/core/gemma_on_gemini_api). The adapter uses `v1beta/models/{model}:generateContent`. Gemini receives a JSON output schema; Gemma omits provider JSON-schema options and must still pass the same strict local validator. This REST path has offline contract tests; successful execution on a real account is not claimed without an actual opt-in run. [Generate-content reference](https://ai.google.dev/api/generate-content).
+The default is [`gemini-3.5-flash-lite`](https://ai.google.dev/gemini-api/docs/models/gemini-3.5-flash-lite). `--model` can select another Gemini ID with matching project-limit configuration. The documented Gemma API IDs are `gemma-4-31b-it` and `gemma-4-26b-a4b-it`; see [Google's Gemma API guide](https://ai.google.dev/gemma/docs/core/gemma_on_gemini_api). The adapter uses `v1beta/models/{model}:generateContent`. Gemini receives a JSON output schema; Gemma omits provider JSON-schema options and must still pass the same strict local validator. The Flash Lite path has offline contract tests and an [authorized live calibration run](PILOT_RUN_2026-10-28.md); Gemma has not been run in this project. [Generate-content reference](https://ai.google.dev/api/generate-content).
 
 Provider terms for free services and data use also apply. Check the [current pricing/data-use table](https://ai.google.dev/gemini-api/docs/pricing) before sending material; do not assume the free service has the same data handling as a paid project. This pilot does not upload files automatically or collect private account data.
 
 ## Observation validity and resume rules
 
 Every requested concept must appear exactly once with a `score` in `[0,1]` or `null`, evidence quotes, a reason, and `model_self_assessment`. Every numeric value—including zero—requires short exact substrings of the input text. Missing concepts, unexpected fields, duplicate JSON keys, invalid JSON, NaN/infinity, out-of-range values, invented/altered quotations, and truncated or blocked responses fail validation. Failed requests are not converted to zeros.
+
+Validator `literal-evidence-v2` permits one narrow presentation normalization: a single enclosing pair of typographic or straight double quotation marks may be removed **only if the complete interior already occurs verbatim in the source**. Words, internal punctuation, whitespace, and omissions are never repaired. The returned and accepted excerpts are retained in the private normalization audit. Literal quotation marks already present in the source are preserved. A reviewed response may be revalidated without making a new provider call; its previous failure and revalidation timestamp remain recorded. Prompt v2 explicitly requires `insufficient` for a null score, rather than treating confidence in a topic's absence as confidence in a numeric measurement.
 
 `null` means insufficient, unaddressed, ambiguous, or missing evidence. Zero is a substantive low-end observation and cannot replace silence. Model self-assessment is a low/medium/high/insufficient judgment; it is **not calibrated confidence**, and it is not used as an aggregation weight. Exact-quote checks establish textual traceability, not whether the quote supports the score, whether the document is accurate, or whether the concept measures what we intend. Those require human review and evaluation.
 

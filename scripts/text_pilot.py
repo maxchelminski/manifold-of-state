@@ -20,8 +20,10 @@ import urllib.request
 from zoneinfo import ZoneInfo
 
 ROOT = Path(__file__).resolve().parents[1]
-PROMPT_VERSION = "country-text-observation-v1"
+PROMPT_VERSION = "country-text-observation-v2"
+VALIDATOR_VERSION = "literal-evidence-v2"
 DEFAULT_MODEL = "gemini-3.5-flash-lite"
+UNRESOLVED_PROJECT = "local-pilot-unresolved-project"
 CHANNELS = ("news", "official", "social", "culture")
 GEMMA_MODELS = {"gemma-4-31b-it", "gemma-4-26b-a4b-it"}
 ASSESSMENTS = {"low", "medium", "high", "insufficient"}
@@ -54,6 +56,30 @@ def atomic_json(path: Path, value) -> None:
     temporary = path.with_suffix(path.suffix + ".part")
     temporary.write_text(json.dumps(value, indent=2, ensure_ascii=False, allow_nan=False), encoding="utf-8")
     temporary.replace(path)
+
+
+def archive_checkpoint(path: Path, identity: str, checkpoint: dict) -> None:
+    """Append a full prior attempt before replacement, under the shared ledger lock.
+
+    History stays separate from the active checkpoint so repeated retries never
+    nest earlier histories. If writing fails, the caller must not replace the
+    checkpoint or start transport. A crash after this append may leave a duplicate
+    archive entry on the next retry; preserving evidence takes priority.
+    """
+    record = {"request_identity": identity,
+              "archived_at": datetime.now(timezone.utc).isoformat(),
+              "checkpoint": checkpoint}
+    line = (canonical(record) + "\n").encode("utf-8")
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.open("a+b") as handle:
+        handle.seek(0, os.SEEK_END)
+        if handle.tell():
+            handle.seek(-1, os.SEEK_END)
+            if handle.read(1) != b"\n":
+                raise PilotError("Incomplete checkpoint history; review it before retrying")
+        handle.write(line)
+        handle.flush()
+        os.fsync(handle.fileno())
 
 
 def load_env(path: Path, environ: dict | None = None) -> None:
@@ -182,7 +208,8 @@ def response_schema(concepts: list[dict]) -> dict:
         "properties": {
             "score": {"type": ["number", "null"], "minimum": 0, "maximum": 1},
             "evidence": {"type": "array", "items": {"type": "string"}, "maxItems": 3},
-            "model_self_assessment": {"type": "string", "enum": sorted(ASSESSMENTS)},
+            "model_self_assessment": {"type": "string", "enum": sorted(ASSESSMENTS),
+                                      "description": "Use insufficient whenever score is null. For a numeric score use low, medium, or high. This assesses support for a numeric measurement, not confidence that a topic is absent."},
             "reason": {"type": "string"},
         },
         "required": ["score", "evidence", "model_self_assessment", "reason"],
@@ -212,6 +239,8 @@ def build_prompt(doc: dict, config: dict, concepts: list[dict]) -> str:
         "quotes copied from the supplied text (maximum 240 characters per quote). Null needs a reason; "
         "missing, unaddressed or insufficient evidence is null, never an invented zero. "
         "model_self_assessment is low/medium/high/insufficient: a subjective model judgment, not calibrated confidence. "
+        "When score is null, model_self_assessment MUST be insufficient, even if you are certain the topic is absent. "
+        "When score is numeric, model_self_assessment MUST be low, medium, or high, never insufficient. "
         "Keep reason under 500 characters and perspective under 1000. Output only valid JSON, without fences.\n"
     )
     metadata = {key: doc.get(key) for key in ("id", "country", "year", "source", "source_group", "url", "published_at", "channel", "language", "translation_provenance")}
@@ -235,7 +264,7 @@ def provider_body(prompt: str, concepts: list[dict], model: str, max_output: int
     return {"contents": [{"role": "user", "parts": [{"text": prompt}]}], "generationConfig": generation}
 
 
-def validate_response(raw: str, text: str, concepts: list[dict]) -> dict:
+def validate_response(raw: str, text: str, concepts: list[dict], normalizations: list | None = None) -> dict:
     def bad_constant(value):
         raise PilotError("Non-finite JSON value")
     def unique_keys(items):
@@ -257,7 +286,7 @@ def validate_response(raw: str, text: str, concepts: list[dict]) -> dict:
     observed = parsed["concepts"]
     if not isinstance(observed, dict) or set(observed) != {c["id"] for c in concepts}:
         raise PilotError("Missing or extra concepts; no defaults are inferred")
-    for item in observed.values():
+    for concept_id, item in observed.items():
         if not isinstance(item, dict) or set(item) != {"score", "evidence", "model_self_assessment", "reason"}:
             raise PilotError("Invalid concept structure")
         score = item["score"]
@@ -266,7 +295,17 @@ def validate_response(raw: str, text: str, concepts: list[dict]) -> dict:
         evidence = item["evidence"]
         if not isinstance(evidence, list) or len(evidence) > 3:
             raise PilotError("Invalid evidence list")
-        for quote in evidence:
+        for index, quote in enumerate(evidence):
+            # Models sometimes decorate a literal excerpt with quotation marks.
+            # Remove exactly one enclosing pair only when its interior already
+            # occurs verbatim in the document. Never repair words/punctuation.
+            if isinstance(quote, str) and quote not in text and len(quote) > 2:
+                if (quote[0], quote[-1]) in {('"', '"'), ('“', '”'), ('‘', '’')} and quote[1:-1] in text:
+                    if normalizations is not None:
+                        normalizations.append({"concept": concept_id, "kind": "decorative_quote_wrapper",
+                                               "returned": quote, "verbatim": quote[1:-1]})
+                    quote = quote[1:-1]
+                    evidence[index] = quote
             if not isinstance(quote, str) or not quote.strip() or len(quote) > 240 or quote not in text:
                 raise PilotError("Evidence must be a short exact quote from the supplied text")
         if score is not None and not evidence:
@@ -293,12 +332,37 @@ class Limits:
     tpm: int
 
 
-def execution_config(model: str, environ: dict, rpm: int = 6, rpd: int = 450, tpm: int = 10000) -> tuple[str, Limits]:
+def execution_config(model: str, environ: dict, rpm: int = 6, rpd: int = 450, tpm: int = 10000,
+                     local_pilot: bool = False) -> tuple[str, Limits]:
     key = environ.get("GEMINI_API_KEY", "").strip()
     if not key:
         raise PilotError("Execution disabled: GEMINI_API_KEY is not configured")
     if environ.get("GEMINI_FREE_TIER_CONFIRMED", "").lower() != "true":
         raise PilotError("Execution disabled: explicitly confirm the API project is on the free tier")
+    if not re.fullmatch(r"[a-zA-Z0-9._-]+", model):
+        raise PilotError("Invalid model identifier")
+    if local_pilot:
+        if model not in {DEFAULT_MODEL, "gemini-embedding-2"}:
+            raise PilotError("Bounded pilot supports only the prepared Flash Lite and embedding models; no fallback")
+        # A bounded first experiment does not require knowledge of provider
+        # entitlements. These are LOCAL ceilings, never claimed account quotas.
+        if any(type(v) is not int or v <= 0 for v in (rpm, rpd, tpm)):
+            raise PilotError("Local pilot budgets must be positive integers")
+        project = environ.get("GEMINI_PROJECT_ID", "").strip() or UNRESOLVED_PROJECT
+        caps = [min(rpm, 2), min(rpd, 32), min(tpm, 50000)]
+        # Honor any lower explicitly configured allowance for this exact model.
+        if environ.get("GEMINI_LIMITS_MODEL") == model:
+            for i, unit in enumerate(("RPM", "RPD", "TPM")):
+                value = environ.get("GEMINI_PROJECT_" + unit, "").strip()
+                if value:
+                    try:
+                        actual = int(value)
+                    except ValueError as error:
+                        raise PilotError("Invalid configured provider limit") from error
+                    if actual <= 0:
+                        raise PilotError("Configured provider limits must be positive")
+                    caps[i] = min(caps[i], actual)
+        return key, Limits(project, model, *caps)
     project = environ.get("GEMINI_PROJECT_ID", "").strip()
     if not project or environ.get("GEMINI_LIMITS_MODEL") != model:
         raise PilotError("Configure GEMINI_PROJECT_ID and matching GEMINI_LIMITS_MODEL")
@@ -354,6 +418,15 @@ def ledger_lock(path: Path):
 
 
 class RequestLedger:
+    """Conservative local accounting, including unresolved project history.
+
+    Unresolved reservations count against every resolved project for their model;
+    unresolved execution counts all same-model reservations in this cache. This
+    prevents adding/removing a project ID from resetting minute or daily limits,
+    including when switching to normal execution. Because a key's project cannot
+    be inferred here, unrelated keys/projects sharing a cache may be overcounted.
+    """
+
     def __init__(self, path: Path, limits: Limits, now=time.time, sleep=time.sleep):
         self.path, self.limits, self.now, self.sleep = path, limits, now, sleep
         self.entries = json.loads(path.read_text(encoding="utf-8")) if path.exists() else []
@@ -365,7 +438,10 @@ class RequestLedger:
             raise QuotaStop("One request exceeds the local token budget; shorten the input/batch or review configured limits")
         while True:
             now = self.now()
-            own = [e for e in self.entries if e["project"] == self.limits.project and e["model"] == self.limits.model]
+            own = [e for e in self.entries if e["model"] == self.limits.model
+                   and (e["project"] == self.limits.project
+                        or e["project"] == UNRESOLVED_PROJECT
+                        or self.limits.project == UNRESOLVED_PROJECT)]
             if sum(e["day"] == pacific_day(now) for e in own) >= self.limits.rpd:
                 raise QuotaStop("Local daily request budget exhausted; Pacific-midnight reset, no automatic wait")
             recent = [e for e in own if e["at"] > now - 60]
@@ -498,12 +574,21 @@ def run(args, environ=None, transport=request_provider) -> dict:
     if not args.execute:
         return {"mode": "offline preview", "api_calls": 0, "requests_previewed": len(tasks), "selection": selection}
     # Validate all gates before opening a provider connection or reserving a request.
-    key, limits = execution_config(args.model, environ, args.rpm, args.rpd, args.tpm)
+    key, limits = execution_config(args.model, environ, args.rpm, args.rpd, args.tpm,
+                                   local_pilot=args.local_pilot_budget)
     checkpoints_path = args.cache_dir / "text-checkpoints.json"
     with ledger_lock(args.cache_dir / "text-ledger.lock"):
         checkpoints = json.loads(checkpoints_path.read_text(encoding="utf-8")) if checkpoints_path.exists() else {}
         if not isinstance(checkpoints, dict):
             raise PilotError("Invalid checkpoints; refusing to discard existing state")
+        by_id = {d["id"]: d for d in docs}
+        for task in tasks:
+            cached = checkpoints.get(task["identity"])
+            if cached is not None:
+                if not isinstance(cached, dict) or cached.get("status") not in {"success", "failed", "reserved"}:
+                    raise PilotError("Invalid text checkpoint status")
+                if cached["status"] == "success":
+                    validate_response(canonical(cached["result"]), by_id[task["document_id"]]["text"], task["concepts"])
         ledger = RequestLedger(args.cache_dir / "text-request-ledger.json", limits)
         by_id = {d["id"]: d for d in docs}
         attempted, stop_reason = 0, None
@@ -521,26 +606,32 @@ def run(args, environ=None, transport=request_provider) -> dict:
                 stop_reason = str(error)
                 break
             attempted += 1
+            if cached is not None:
+                archive_checkpoint(args.cache_dir / "text-checkpoint-history.jsonl", identity, cached)
+            checkpoints[identity] = {"status": "reserved", "document_id": task["document_id"],
+                                     "model": args.model, "prompt_version": PROMPT_VERSION}
+            atomic_json(checkpoints_path, checkpoints)
             usage = {}
             raw = None
             try:
                 response = transport(args.model, key, task["body"])
                 raw, usage, version = extract_response(response)
-                parsed = validate_response(raw, by_id[task["document_id"]]["text"], task["concepts"])
+                normalizations = []
+                parsed = validate_response(raw, by_id[task["document_id"]]["text"], task["concepts"], normalizations)
                 checkpoints[identity] = {"status": "success", "document_id": task["document_id"],
                                          "content_hash": task["content_hash"], "model": args.model,
                                          "model_version": version, "prompt_version": PROMPT_VERSION,
+                                         "validator_version": VALIDATOR_VERSION, "evidence_normalizations": normalizations,
                                          "config_hash": digest(config), "result": parsed,
                                          "completed_at": datetime.now(timezone.utc).isoformat()}
                 ledger.finish(reservation, "success", usage)
-            except (PilotError, TypeError, KeyError) as error:
+            except (PilotError, TypeError, KeyError, OSError) as error:
                 failure = str(error) if isinstance(error, PilotError) else "Invalid provider response structure"
                 checkpoints[identity] = {"status": "failed", "document_id": task["document_id"],
                                          "error": failure, "model": args.model, "prompt_version": PROMPT_VERSION,
                                          "raw_output": raw}
                 ledger.finish(reservation, "failed", usage)
-                if isinstance(error, ProviderError):
-                    stop_reason = failure
+                stop_reason = failure  # Inspect the first provider/validation failure before continuing.
             atomic_json(checkpoints_path, checkpoints)
             if stop_reason:
                 break
@@ -557,6 +648,9 @@ def run(args, environ=None, transport=request_provider) -> dict:
             observation["concepts"].update(parsed["concepts"])
             observation["perspectives_by_batch"].append(parsed["document_perspective"])
         result = {"mode": "private pilot", "api_calls_this_run": attempted, "model": args.model,
+                  "quota_basis": "local calibration ceilings; provider quotas unverified" if args.local_pilot_budget else "configured project quotas",
+                  "billing_basis": "User-declared free account; billing state is not verified by this program",
+                  "local_scope": limits.project, "local_limits": {"rpm": limits.rpm, "rpd": limits.rpd, "tpm": limits.tpm},
                   "config_id": config["id"], "config_version": config["version"],
                   "prompt_version": PROMPT_VERSION, "request_statuses": dict(statuses),
                   "selection": selection, "stop_reason": stop_reason,
@@ -576,6 +670,7 @@ def parser() -> argparse.ArgumentParser:
     result.add_argument("--cache-dir", type=Path, default=ROOT / ".cache")
     result.add_argument("--env-file", type=Path, default=ROOT / ".env")
     result.add_argument("--execute", action="store_true", help="Explicit opt-in to provider calls; requires free-tier/project configuration")
+    result.add_argument("--local-pilot-budget", action="store_true", help="Use explicit local ceilings (2 RPM, 32 RPD, 50k estimated TPM), without claiming verified provider quotas")
     result.add_argument("--retry-failed", action="store_true", help="Explicitly retry failed requests, counting each attempt against quotas")
     for option, default in (("rpm", 6), ("rpd", 450), ("tpm", 10000), ("source-cap", 5), ("max-documents", 12),
                             ("max-requests", 12), ("batch-size", 2), ("max-output-tokens", 1536)):

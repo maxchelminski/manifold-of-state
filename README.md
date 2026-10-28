@@ -63,11 +63,11 @@ Ingestion verifies pinned source SHA-256 checksums. `scripts/ingest.py --offline
 
 The intended representation combines a large, expandable set of **named LLM-scored concepts** with learned document embeddings and other measured evidence. One integrated national profile will retain source contributions underneath. Domestic news, official documents, social discourse, and cultural expression are candidate channels; publication volume must not determine a country's position.
 
-The first country-text comparison will focus on **China, Rwanda, Ukraine, and India**. Source channels stay separate during calibration; their eventual weights have not been selected.
+The first country-text comparison focuses on **China, Rwanda, Ukraine, and India**. Source channels stay separate during calibration; their eventual weights have not been selected.
 
 The confirmed scale is thousands of total features: many named concepts complemented by large learned embeddings. Material outcomes, adaptation, policy implementation capacity, and trust are central interests. The institutional baseline is not the limit of that representation.
 
-The implementation includes a **31-concept starter dictionary** and a separate **3,072-dimensional document embedding adapter**. Both are offline by default. The embedding adapter preserves separate source-balanced channel centroids; it does not impose a combined national vector or joint distance while channel weights remain unselected. Its eight-document preview also made zero API calls. See [EMBEDDINGS.md](docs/EMBEDDINGS.md) for configuration and validation.
+The implementation includes a **31-concept starter dictionary** and a separate **3,072-dimensional document embedding adapter**. Both are offline by default. The first authorized live run on 28 October 2026 produced embeddings for eight Columbia calibration articles and twelve country excerpts. The country concept run used an eight-concept subset to test material conditions, implementation, adaptation and trust. The embedding adapter preserves separate source-balanced channel centroids; it does not impose a combined national vector or joint distance while channel weights remain unselected. See the [pilot run and calibration findings](docs/PILOT_RUN_2026-10-28.md) and [embedding protocol](docs/EMBEDDINGS.md).
 
 ```powershell
 .venv\Scripts\python scripts/embedding_pilot.py --input .cache/columbia-pilot.jsonl
@@ -75,7 +75,7 @@ The implementation includes a **31-concept starter dictionary** and a separate *
 
 This approach is inspired by the author's Columbia media-framing project: language-model ratings on explicit semantic axes, followed by aggregation and geometric analysis. The new text pilot adds source balancing, evidence validation, explicit unknowns, prompt/model versioning, and resumable execution. Its outputs remain separate from the atlas until calibration supports their use.
 
-The local Columbia calibration preview contains eight deduplicated articles from eight publishers and 24 proposed concept-batch requests. Preparing it made **zero API calls**. The articles have no inferred national attribution and cannot populate country profiles. The supplied article texts and earlier scores stay in ignored local storage.
+The local Columbia calibration contains eight deduplicated articles from eight publishers. Its initial offline preview made zero API calls; the later authorized live run is recorded separately. The articles have no inferred national attribution and cannot populate country profiles. Source texts, quotations, model responses and vectors stay in ignored local storage. The site's Evidence view shows only an aggregate processing snapshot.
 
 ```powershell
 .venv\Scripts\python scripts/text_pilot.py --input .cache/columbia-pilot.jsonl --config config/columbia_frames.json
@@ -97,7 +97,7 @@ The [outcome and trust source plan](docs/OUTCOME_SOURCES.md) records verified co
 
 ## Verification
 
-The first release passes **46 offline tests** covering temporal evaluation, missingness, source balancing, request quotas, resumability, evidence validation, and embedding contracts. The production site builds successfully. Browser checks covered historical identities, timeline playback, PCA/UMAP switching, camera orbit/zoom, whitespace deselection, excluded records, and the forecast/evidence views, with no console errors observed. Provider execution has not been tested on a live account; no API calls were made.
+Offline tests cover temporal evaluation, missingness, source balancing, request quotas, resumability, evidence validation, embedding contracts and private-to-public status export. The production site builds successfully. Initial-release browser checks covered historical identities, timeline playback, PCA/UMAP switching, camera orbit/zoom, whitespace deselection, excluded records, and the forecast/evidence views, with no console errors observed. Live concept and embedding requests have now run on the user's declared free account. Passing response checks does not establish measurement validity: review found unsupported inferences from proposed policies to delivered outcomes, documented in the [pilot report](docs/PILOT_RUN_2026-10-28.md).
 
 ![The forecast lab reports the first experiment's negative result](docs/images/forecast-lab.png)
 

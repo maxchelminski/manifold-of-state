@@ -7,7 +7,7 @@ from pathlib import Path
 import sys
 import tempfile
 import unittest
-from unittest.mock import Mock
+from unittest.mock import Mock, patch
 
 ROOT = Path(__file__).resolve().parents[1]
 SPEC = importlib.util.spec_from_file_location("text_pilot", ROOT / "scripts/text_pilot.py")
@@ -73,6 +73,80 @@ class TextPilotTests(unittest.TestCase):
         self.assertEqual((limits.rpm, limits.rpd, limits.tpm), (6, 450, 10000))
         _, limits = pilot.execution_config(pilot.DEFAULT_MODEL, {**self.env(), "GEMINI_PROJECT_RPD": "20"})
         self.assertEqual(limits.rpd, 20)
+
+    def test_local_pilot_caps_unverified_configuration_without_inventing_quotas(self):
+        environ = {"GEMINI_API_KEY": "unit-test-only-key", "GEMINI_FREE_TIER_CONFIRMED": "true"}
+        original = dict(environ)
+        _, limits = pilot.execution_config(pilot.DEFAULT_MODEL, environ, rpm=999, rpd=9999, tpm=999999,
+                                          local_pilot=True)
+        self.assertEqual((limits.rpm, limits.rpd, limits.tpm), (2, 32, 50000))
+        self.assertEqual(limits.project, "local-pilot-unresolved-project")
+        self.assertEqual(environ, original)
+        # The fallback scope remains stable across restarts/key rotation; it is
+        # deliberately not presented as a discovered provider project ID.
+        _, resumed = pilot.execution_config(pilot.DEFAULT_MODEL, {**environ, "GEMINI_API_KEY": "another-fixture"},
+                                            local_pilot=True)
+        self.assertEqual(resumed.project, limits.project)
+        _, named = pilot.execution_config(pilot.DEFAULT_MODEL, {**environ, "GEMINI_PROJECT_ID": "known-project"},
+                                          local_pilot=True)
+        self.assertEqual(named.project, "known-project")
+
+    def test_local_mode_still_requires_key_free_assertion_and_prepared_model(self):
+        transport = Mock(side_effect=AssertionError("network forbidden"))
+        minimal = {"GEMINI_API_KEY": "fixture", "GEMINI_FREE_TIER_CONFIRMED": "true"}
+        for environ in ({}, {**minimal, "GEMINI_API_KEY": ""},
+                        {**minimal, "GEMINI_FREE_TIER_CONFIRMED": "false"}):
+            with self.subTest(environ_keys=list(environ)):
+                with self.assertRaises(pilot.PilotError):
+                    pilot.run(self.args("--execute", "--local-pilot-budget"), environ, transport)
+        for model in ("unrequested-model", "../invalid-model"):
+            with self.subTest(model=model):
+                with self.assertRaises(pilot.PilotError):
+                    pilot.run(self.args("--execute", "--local-pilot-budget", "--model", model), minimal, transport)
+        transport.assert_not_called()
+
+    def test_normal_mode_does_not_inherit_local_mode_exceptions(self):
+        transport = Mock(side_effect=AssertionError("network forbidden"))
+        for missing in ("GEMINI_PROJECT_ID", "GEMINI_LIMITS_MODEL", "GEMINI_PROJECT_RPM",
+                        "GEMINI_PROJECT_RPD", "GEMINI_PROJECT_TPM"):
+            environ = self.env()
+            del environ[missing]
+            with self.subTest(missing=missing):
+                with self.assertRaises(pilot.PilotError):
+                    pilot.run(self.args("--execute"), environ, transport)
+        transport.assert_not_called()
+
+    def test_local_mode_honors_lower_same_model_allowances_only(self):
+        environ = {**self.env(), "GEMINI_PROJECT_RPM": "1", "GEMINI_PROJECT_RPD": "7",
+                   "GEMINI_PROJECT_TPM": "4000"}
+        _, limits = pilot.execution_config(pilot.DEFAULT_MODEL, environ, 999, 9999, 999999, local_pilot=True)
+        self.assertEqual((limits.rpm, limits.rpd, limits.tpm), (1, 7, 4000))
+        _, limits = pilot.execution_config(pilot.DEFAULT_MODEL, {**environ, "GEMINI_LIMITS_MODEL": "another-model"},
+                                          999, 9999, 999999, local_pilot=True)
+        self.assertEqual((limits.rpm, limits.rpd, limits.tpm), (2, 32, 50000))
+        for invalid in ("0", "-1", "not-a-limit"):
+            with self.subTest(invalid=invalid):
+                with self.assertRaises(pilot.PilotError):
+                    pilot.execution_config(pilot.DEFAULT_MODEL, {**environ, "GEMINI_PROJECT_RPD": invalid},
+                                           local_pilot=True)
+
+    def test_local_result_labels_caps_and_billing_as_unverified(self):
+        config = {**self.config, "concepts": self.concepts}
+        config_path = self.directory / "config.json"
+        config_path.write_text(json.dumps(config), encoding="utf-8")
+        transport = Mock(return_value={"candidates": [{"finishReason": "STOP", "content": {
+            "parts": [{"text": json.dumps(fixture_response(self.concepts))}]}}]})
+        environ = {"GEMINI_API_KEY": "unit-test-only-key", "GEMINI_FREE_TIER_CONFIRMED": "true"}
+        result = pilot.run(self.args("--execute", "--local-pilot-budget", "--config", str(config_path),
+                                     "--rpm", "999", "--rpd", "9999", "--tpm", "999999"), environ, transport)
+        self.assertEqual(result["api_calls_this_run"], 1)
+        self.assertEqual(result["local_limits"], {"rpm": 2, "rpd": 32, "tpm": 50000})
+        self.assertIn("provider quotas unverified", result["quota_basis"])
+        self.assertIn("not verified", result["billing_basis"])
+        self.assertEqual(result["local_scope"], "local-pilot-unresolved-project")
+        ledger = json.loads((self.directory / "cache/text-request-ledger.json").read_text(encoding="utf-8"))
+        self.assertEqual(ledger[0]["project"], result["local_scope"])
+        self.assertNotIn(environ["GEMINI_API_KEY"], json.dumps(result) + json.dumps(ledger))
 
     def test_strict_json_range_and_exact_quotes(self):
         valid = fixture_response(self.concepts)
@@ -208,6 +282,45 @@ class TextPilotTests(unittest.TestCase):
         with self.assertRaises(pilot.QuotaStop):
             ledger.reserve("too-big", 1001)
 
+    def test_resolving_project_preserves_daily_budget_in_local_and_normal_modes(self):
+        minimal = {"GEMINI_API_KEY": "fixture", "GEMINI_FREE_TIER_CONFIRMED": "true"}
+        _, unresolved = pilot.execution_config(pilot.DEFAULT_MODEL, minimal, rpd=1, local_pilot=True)
+        for local_mode in (False, True):
+            with self.subTest(local_mode=local_mode):
+                _, resolved = pilot.execution_config(pilot.DEFAULT_MODEL, self.env(), rpd=1, local_pilot=local_mode)
+                path = self.directory / f"transition-{local_mode}.json"
+                pilot.RequestLedger(path, unresolved, now=lambda: 1700000000).reserve("before-project-id", 100)
+                ledger = pilot.RequestLedger(path, resolved, now=lambda: 1700000000)
+                with self.assertRaises(pilot.QuotaStop):
+                    ledger.reserve("after-project-id", 100)
+                self.assertEqual(len(json.loads(path.read_text(encoding="utf-8"))), 1)
+
+    def test_unresolved_mode_counts_known_projects_but_keeps_models_separate(self):
+        path = self.directory / "reverse-transition.json"
+        known = pilot.Limits("known-project", "model-a", 2, 1, 1000)
+        pilot.RequestLedger(path, known, now=lambda: 1700000000).reserve("known", 100)
+        unresolved = pilot.Limits(pilot.UNRESOLVED_PROJECT, "model-a", 2, 1, 1000)
+        with self.assertRaises(pilot.QuotaStop):
+            pilot.RequestLedger(path, unresolved, now=lambda: 1700000000).reserve("unknown", 100)
+        other_model = pilot.Limits(pilot.UNRESOLVED_PROJECT, "model-b", 2, 1, 1000)
+        pilot.RequestLedger(path, other_model, now=lambda: 1700000000).reserve("other-model", 100)
+        self.assertEqual(len(json.loads(path.read_text(encoding="utf-8"))), 2)
+
+    def test_resolving_project_preserves_minute_request_and_token_budgets(self):
+        for rpm, tokens in ((1, 100), (10, 600)):
+            with self.subTest(rpm=rpm, tokens=tokens):
+                current, waits = [1700000000.0], []
+                def sleep(seconds):
+                    waits.append(seconds)
+                    current[0] += seconds
+                path = self.directory / f"minute-transition-{rpm}.json"
+                unknown = pilot.Limits(pilot.UNRESOLVED_PROJECT, "model", rpm, 10, 1000)
+                known = pilot.Limits("known-project", "model", rpm, 10, 1000)
+                pilot.RequestLedger(path, unknown, now=lambda: current[0], sleep=sleep).reserve("first", tokens)
+                pilot.RequestLedger(path, known, now=lambda: current[0], sleep=sleep).reserve("second", tokens)
+                self.assertGreaterEqual(sum(waits), 60)
+                self.assertTrue(all(wait <= 59 for wait in waits))
+
     def test_successful_checkpoints_resume_without_new_calls(self):
         config = {**self.config, "concepts": self.concepts}
         config_path = self.directory / "config.json"; config_path.write_text(json.dumps(config), encoding="utf-8")
@@ -231,6 +344,140 @@ class TextPilotTests(unittest.TestCase):
         stored = json.loads((self.directory / "cache/text-pilot-results.json").read_text(encoding="utf-8"))
         for concept in stored["profiles"][0]["concepts"].values():
             self.assertIsNone(concept["score"])
+
+    def test_crash_after_reservation_is_not_retried_without_explicit_opt_in(self):
+        config = {**self.config, "concepts": self.concepts}
+        config_path = self.directory / "config.json"
+        config_path.write_text(json.dumps(config), encoding="utf-8")
+        options = ("--execute", "--config", str(config_path), "--tpm", "50000")
+        args = self.args(*options)
+
+        def crash_after_inspecting_reservation(*_):
+            checkpoints = json.loads((args.cache_dir / "text-checkpoints.json").read_text(encoding="utf-8"))
+            ledger = json.loads((args.cache_dir / "text-request-ledger.json").read_text(encoding="utf-8"))
+            self.assertEqual([item["status"] for item in checkpoints.values()], ["reserved"])
+            self.assertEqual([item["status"] for item in ledger], ["reserved"])
+            raise KeyboardInterrupt("synthetic interruption after reservation")
+
+        with self.assertRaises(KeyboardInterrupt):
+            pilot.run(args, self.env(), Mock(side_effect=crash_after_inspecting_reservation))
+        original = json.loads((args.cache_dir / "text-checkpoints.json").read_text(encoding="utf-8"))
+        transport = Mock(return_value={"candidates": [{"finishReason": "STOP", "content": {
+            "parts": [{"text": json.dumps(fixture_response(self.concepts))}]}}]})
+        resumed = pilot.run(args, self.env(), transport)
+        self.assertEqual(resumed["api_calls_this_run"], 0)
+        self.assertEqual(resumed["request_statuses"], {"reserved": 1})
+        transport.assert_not_called()
+        retried = pilot.run(self.args(*options, "--retry-failed"), self.env(), transport)
+        self.assertEqual(retried["api_calls_this_run"], 1)
+        ledger = json.loads((args.cache_dir / "text-request-ledger.json").read_text(encoding="utf-8"))
+        self.assertEqual([item["status"] for item in ledger], ["reserved", "success"])
+        history = [json.loads(line) for line in (args.cache_dir / "text-checkpoint-history.jsonl").read_text(encoding="utf-8").splitlines()]
+        self.assertEqual(len(history), 1)
+        self.assertEqual(history[0]["checkpoint"], next(iter(original.values())))
+        self.assertEqual(history[0]["request_identity"], next(iter(original)))
+
+    def test_two_retries_archive_full_failures_without_nesting_or_rewriting_history(self):
+        config_path = self.directory / "small-config.json"
+        config_path.write_text(json.dumps({**self.config, "concepts": self.concepts}), encoding="utf-8")
+        options = ("--execute", "--config", str(config_path), "--tpm", "50000")
+        args = self.args(*options)
+        checkpoint_path = args.cache_dir / "text-checkpoints.json"
+        history_path = args.cache_dir / "text-checkpoint-history.jsonl"
+        outputs = []
+        for quote in ("First invented quote.", "Second invented quote."):
+            result = fixture_response(self.concepts)
+            result["concepts"][self.concepts[0]["id"]]["evidence"] = [quote]
+            outputs.append(json.dumps(result))
+        outputs.append(json.dumps(fixture_response(self.concepts)))
+        calls = []
+        def transport(*_):
+            index = len(calls)
+            if index:
+                archived = [json.loads(line) for line in history_path.read_text(encoding="utf-8").splitlines()]
+                self.assertEqual(len(archived), index)  # Archived before transport.
+            calls.append(index)
+            return {"candidates": [{"finishReason": "STOP", "content": {"parts": [{"text": outputs[index]}]}}]}
+
+        pilot.run(args, self.env(), transport)
+        original = json.loads(checkpoint_path.read_text(encoding="utf-8"))
+        identity = next(iter(original))
+        original[identity]["review_audit"] = {"note": "Preserve all existing checkpoint fields."}
+        pilot.atomic_json(checkpoint_path, original)
+        pilot.run(self.args(*options, "--retry-failed"), self.env(), transport)
+        first_bytes = history_path.read_bytes()
+        second = json.loads(checkpoint_path.read_text(encoding="utf-8"))
+        pilot.run(self.args(*options, "--retry-failed"), self.env(), transport)
+        self.assertTrue(history_path.read_bytes().startswith(first_bytes))
+        history = [json.loads(line) for line in history_path.read_text(encoding="utf-8").splitlines()]
+        self.assertEqual([entry["checkpoint"] for entry in history], [original[identity], second[identity]])
+        self.assertEqual([entry["checkpoint"]["raw_output"] for entry in history], outputs[:2])
+        self.assertTrue(all(entry["request_identity"] == identity for entry in history))
+        current = json.loads(checkpoint_path.read_text(encoding="utf-8"))[identity]
+        self.assertEqual(current["status"], "success")
+        self.assertNotIn("history", current)
+        self.assertTrue(all("history" not in entry["checkpoint"] for entry in history))
+
+    def test_unwritable_or_incomplete_retry_history_blocks_transport_and_replacement(self):
+        config_path = self.directory / "small-config.json"
+        config = {**self.config, "concepts": self.concepts}
+        config_path.write_text(json.dumps(config), encoding="utf-8")
+        args = self.args("--execute", "--retry-failed", "--config", str(config_path), "--tpm", "50000")
+        doc = pilot.read_documents(self.input)[0]
+        identity = pilot.request_identity(doc, config, self.concepts, args.model, args.max_output_tokens)
+        original = {identity: {"status": "failed", "error": "Original failure", "raw_output": "Original raw output"}}
+        checkpoint_path = args.cache_dir / "text-checkpoints.json"
+        pilot.atomic_json(checkpoint_path, original)
+        transport = Mock(side_effect=AssertionError("network forbidden"))
+        with patch.object(pilot, "archive_checkpoint", side_effect=OSError("synthetic write failure")):
+            with self.assertRaises(OSError):
+                pilot.run(args, self.env(), transport)
+        self.assertEqual(json.loads(checkpoint_path.read_text(encoding="utf-8")), original)
+        history_path = args.cache_dir / "text-checkpoint-history.jsonl"
+        fragment = b'{"incomplete":'
+        history_path.write_bytes(fragment)
+        with self.assertRaisesRegex(pilot.PilotError, "Incomplete checkpoint history"):
+            pilot.run(args, self.env(), transport)
+        self.assertEqual(history_path.read_bytes(), fragment)
+        self.assertEqual(json.loads(checkpoint_path.read_text(encoding="utf-8")), original)
+        transport.assert_not_called()
+
+    def test_validation_failure_stops_before_later_requests(self):
+        invalid = fixture_response(self.concepts)
+        invalid["concepts"][self.concepts[0]["id"]]["evidence"] = ["Invented evidence not in the source."]
+        transport = Mock(return_value={"candidates": [{"finishReason": "STOP", "content": {
+            "parts": [{"text": json.dumps(invalid)}]}}]})
+        result = pilot.run(self.args("--execute", "--tpm", "50000"), self.env(), transport)
+        transport.assert_called_once()
+        self.assertIn("Evidence", result["stop_reason"])
+        self.assertEqual(result["request_statuses"]["failed"], 1)
+        self.assertGreater(result["request_statuses"]["pending"], 0)
+        ledger = json.loads((self.directory / "cache/text-request-ledger.json").read_text(encoding="utf-8"))
+        self.assertEqual(len(ledger), 1)
+        self.assertEqual(ledger[0]["status"], "failed")
+
+    def test_transport_timeout_stops_before_later_requests(self):
+        transport = Mock(side_effect=TimeoutError("synthetic timeout"))
+        result = pilot.run(self.args("--execute", "--tpm", "50000"), self.env(), transport)
+        transport.assert_called_once()
+        self.assertIsNotNone(result["stop_reason"])
+        self.assertEqual(result["request_statuses"]["failed"], 1)
+        self.assertGreater(result["request_statuses"]["pending"], 0)
+
+    def test_invalid_later_cached_success_blocks_all_new_requests(self):
+        args = self.args("--execute", "--tpm", "50000")
+        doc = pilot.read_documents(self.input)[0]
+        last_offset = ((len(self.config["concepts"]) - 1) // args.batch_size) * args.batch_size
+        last_concepts = self.config["concepts"][last_offset:]
+        identity = pilot.request_identity(doc, self.config, last_concepts, args.model, args.max_output_tokens)
+        invalid = fixture_response(last_concepts)
+        invalid["concepts"][last_concepts[0]["id"]]["evidence"] = ["This was never in the supplied text."]
+        pilot.atomic_json(args.cache_dir / "text-checkpoints.json", {identity: {"status": "success", "result": invalid}})
+        transport = Mock(side_effect=AssertionError("network forbidden"))
+        with self.assertRaises(pilot.PilotError):
+            pilot.run(args, self.env(), transport)
+        transport.assert_not_called()
+        self.assertFalse((args.cache_dir / "text-request-ledger.json").exists())
 
     def test_env_loader_does_not_override_or_execute(self):
         path = self.directory / ".env"

@@ -1,0 +1,69 @@
+{
+  "id": "governance-first-country-calibration",
+  "version": "1.0.0",
+  "purpose": "Eight-concept calibration subset of governance-concept-pilot v1.2.0 for twelve reviewed 2025 excerpts across China, Rwanda, Ukraine and India. This bounded run does not replace the full expandable dictionary. Source channels remain separate and national representativeness is not claimed.",
+  "measurement": "Score only explicit positions or conditions represented in the document, using each concept's endpoints. Distinguish narrator, quoted actor, government claim, and fictional voice in document_perspective. Null is required when the concept is unaddressed, unclear, contradictory without a dominant perspective, or unsupported. Zero requires evidence for the low endpoint; silence is not zero. Cultural expression describes a work or voice, not its audience's beliefs.",
+  "channel_weights": null,
+  "concepts": [
+    {
+      "id": "policy_delivery_capacity",
+      "label": "Claimed policy delivery capacity",
+      "definition": "Explicitly described ability of public bodies to translate an adopted policy into implemented action, including delivery against concrete commitments. Announcements or aspirations alone are insufficient evidence.",
+      "low": "Explicit failure or inability to implement adopted commitments.",
+      "high": "Explicit effective implementation of adopted commitments."
+    },
+    {
+      "id": "institutional_adaptability",
+      "label": "Claimed institutional adaptability",
+      "definition": "Explicitly described ability to adjust institutional procedures or responsibilities when conditions change while maintaining core functions. Distinguish adaptive changes from simple turnover or collapse.",
+      "low": "Explicit institutional rigidity or breakdown when conditions change.",
+      "high": "Explicit effective institutional adjustment while sustaining core functions."
+    },
+    {
+      "id": "policy_learning",
+      "label": "Claimed learning from policy evidence",
+      "definition": "Explicit evidence that authorities assess outcomes or failures and use that feedback to revise policy design or implementation. Mere policy change or claims of novelty are insufficient.",
+      "low": "Explicit refusal or inability to learn from documented policy feedback.",
+      "high": "Explicit systematic use of evaluated outcomes to improve policy."
+    },
+    {
+      "id": "public_service_reliability",
+      "label": "Claimed public service reliability",
+      "definition": "Explicitly described continuity and dependability of public services for the people discussed. Identify the service and affected group; this is delivered service performance rather than a policy announcement.",
+      "low": "Explicit recurrent failure or absence of the named service.",
+      "high": "Explicit dependable and sustained delivery of the named service."
+    },
+    {
+      "id": "household_financial_security",
+      "label": "Claimed household financial security",
+      "definition": "Explicitly described ability of households to meet financial obligations and absorb routine shocks, including income stability, debt burden, or savings. Keep the discussed population and time period explicit.",
+      "low": "Explicit inability to meet routine obligations or absorb small financial shocks.",
+      "high": "Explicit reliable capacity to meet obligations and absorb routine financial shocks."
+    },
+    {
+      "id": "healthcare_access",
+      "label": "Claimed access to healthcare",
+      "definition": "Explicitly described ability of people to obtain needed healthcare without prohibitive financial, geographic, or administrative barriers. Spending totals alone do not establish access.",
+      "low": "Explicit severe inability to obtain needed healthcare.",
+      "high": "Explicit reliable access to needed healthcare with minimal barriers."
+    },
+    {
+      "id": "government_trust",
+      "label": "Trust in incumbent government",
+      "definition": "Trust or distrust explicitly expressed toward the incumbent executive government or its political leadership. Distinguish this target from courts, civil servants, policy agreement, and satisfaction with one outcome.",
+      "low": "Explicit profound distrust of the incumbent government.",
+      "high": "Explicit strong trust in the incumbent government."
+    },
+    {
+      "id": "institutional_trust",
+      "label": "Trust in courts and public administration",
+      "definition": "Trust or distrust explicitly expressed toward courts, the civil service, or public administration as institutions. Identify the target and voice. Exclude trust solely in incumbent political leaders, news media, firms, or other people.",
+      "low": "Explicit profound distrust of the named public institution.",
+      "high": "Explicit strong trust in the named public institution."
+    }
+  ],
+  "parent_config": {
+    "id": "governance-concept-pilot",
+    "version": "1.2.0"
+  }
+}

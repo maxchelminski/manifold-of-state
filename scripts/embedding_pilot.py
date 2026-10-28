@@ -16,7 +16,7 @@ import urllib.request
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from text_pilot import (  # noqa: E402
     CHANNELS, ROOT, NoRedirect, PilotError, ProviderError, QuotaStop,
-    RequestLedger, atomic_json, canonical, digest, execution_config,
+    RequestLedger, archive_checkpoint, atomic_json, canonical, digest, execution_config,
     ledger_lock, load_env, read_documents, select_documents,
 )
 
@@ -45,17 +45,17 @@ def request_identity(doc: dict, model: str, dimensions: int, prefix: str = PREFI
                    "prefix": prefix, "protocol_version": PROTOCOL_VERSION})
 
 
-def embedding_execution_config(model: str, environ: dict, rpm=6, rpd=450, tpm=10000):
+def embedding_execution_config(model: str, environ: dict, rpm=6, rpd=450, tpm=10000, local_pilot=False):
     """Do not borrow Flash-Lite's quotas: require embedding-specific project values."""
     mapped = dict(environ)
     required = ["GEMINI_EMBEDDING_LIMITS_MODEL", "GEMINI_EMBEDDING_RPM",
                 "GEMINI_EMBEDDING_RPD", "GEMINI_EMBEDDING_TPM"]
-    if any(not str(environ.get(name, "")).strip() for name in required):
+    if not local_pilot and any(not str(environ.get(name, "")).strip() for name in required):
         raise PilotError("Execution disabled: configure GEMINI_EMBEDDING_LIMITS_MODEL and GEMINI_EMBEDDING_RPM/RPD/TPM from this project's embedding quotas")
-    mapped["GEMINI_LIMITS_MODEL"] = environ["GEMINI_EMBEDDING_LIMITS_MODEL"]
+    mapped["GEMINI_LIMITS_MODEL"] = environ.get("GEMINI_EMBEDDING_LIMITS_MODEL", "")
     for unit in ("RPM", "RPD", "TPM"):
-        mapped[f"GEMINI_PROJECT_{unit}"] = environ[f"GEMINI_EMBEDDING_{unit}"]
-    return execution_config(model, mapped, rpm, rpd, tpm)
+        mapped[f"GEMINI_PROJECT_{unit}"] = environ.get(f"GEMINI_EMBEDDING_{unit}", "")
+    return execution_config(model, mapped, rpm, rpd, tpm, local_pilot=local_pilot)
 
 
 def normalize_vector(values, dimensions: int) -> list[float]:
@@ -178,7 +178,8 @@ def run(args, environ=None, transport=request_provider) -> dict:
         return {"mode": "offline preview", "api_calls": 0, "requests_previewed": len(tasks),
                 "blocked_inputs": sum(task["preflight"] != "ready_for_review" for task in tasks),
                 "model": args.model, "dimensions": args.dimensions, "selection": selection}
-    key, limits = embedding_execution_config(args.model, environ, args.rpm, args.rpd, args.tpm)
+    key, limits = embedding_execution_config(args.model, environ, args.rpm, args.rpd, args.tpm,
+                                             local_pilot=args.local_pilot_budget)
     if any(task["preflight"] != "ready_for_review" for task in tasks):
         raise PilotError("Input exceeds the conservative 8192-byte preflight guard; choose and document a shorter excerpt, never silent truncation")
     checkpoints_path = args.cache_dir / "embedding-checkpoints.json"
@@ -210,6 +211,8 @@ def run(args, environ=None, transport=request_provider) -> dict:
                 stop_reason = str(error)
                 break
             attempted += 1
+            if cached is not None:
+                archive_checkpoint(args.cache_dir / "embedding-checkpoint-history.jsonl", identity, cached)
             record = {"status": "reserved", "model": args.model, "dimensions": args.dimensions,
                       "protocol_version": PROTOCOL_VERSION, "prefix": PREFIX, "content_hash": task["content_hash"]}
             checkpoints[identity] = record
@@ -243,6 +246,9 @@ def run(args, environ=None, transport=request_provider) -> dict:
                                           "country", "year", "channel", "source", "source_group", "url",
                                           "published_at", "language", "translation_provenance", "content_hash")}}
         result = {"mode": "private embedding calibration", "api_calls_this_run": attempted,
+                  "quota_basis": "local calibration ceilings; provider quotas unverified" if args.local_pilot_budget else "configured project quotas",
+                  "billing_basis": "User-declared free account; billing state is not verified by this program",
+                  "local_scope": limits.project, "local_limits": {"rpm": limits.rpm, "rpd": limits.rpd, "tpm": limits.tpm},
                   "model": args.model, "dimensions": args.dimensions, "prefix": PREFIX,
                   "protocol_version": PROTOCOL_VERSION, "request_statuses": dict(statuses),
                   "selection": selection, "stop_reason": stop_reason, "channel_weights": None,
@@ -260,6 +266,7 @@ def parser() -> argparse.ArgumentParser:
     result.add_argument("--cache-dir", type=Path, default=ROOT / ".cache")
     result.add_argument("--env-file", type=Path, default=ROOT / ".env")
     result.add_argument("--execute", action="store_true")
+    result.add_argument("--local-pilot-budget", action="store_true", help="Use bounded local ceilings when provider quotas are unknown; free-tier confirmation is still required")
     result.add_argument("--retry-failed", action="store_true", help="Explicitly retry failed or uncertain requests; every attempt counts")
     for name, default in (("rpm", 6), ("rpd", 450), ("tpm", 10000), ("source-cap", 5),
                           ("max-documents", 12), ("max-requests", 12)):

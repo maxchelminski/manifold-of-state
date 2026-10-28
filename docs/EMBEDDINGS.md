@@ -2,7 +2,7 @@
 
 The intended state representation combines many named concepts with learned coordinates. This adapter prepares the learned-representation side without pretending that thousands of coordinates are thousands of independently interpretable social attributes. The current atlas remains the institutional baseline; **no document embeddings have been added to it**.
 
-`scripts/embedding_pilot.py` reads the same provenance-bearing JSONL as the [concept pilot](TEXT_MEASUREMENTS.md). The default operation is offline, even when a key is configured. It produces complete request previews, not synthetic vectors. The provider path has offline contract tests using explicitly synthetic test fixtures; a successful live embedding call is not claimed.
+`scripts/embedding_pilot.py` reads the same provenance-bearing JSONL as the [concept pilot](TEXT_MEASUREMENTS.md). The default operation is offline, even when a key is configured. It produces complete request previews, not synthetic vectors. The provider path has offline contract tests using explicitly synthetic test fixtures. An authorized live run on 28 October 2026 returned 20 validated 3,072-dimensional document vectors; see the [run report](PILOT_RUN_2026-10-28.md) for corpus and interpretation limits.
 
 ## Model and request contract
 
@@ -26,6 +26,8 @@ Vectors must have exactly the requested length, contain only finite numbers, and
 The private preview is `.cache/embedding-preview.json`. It contains source text inside request bodies and should remain ignored. The Columbia corpus has `country: "UNASSIGNED"`; document representations can be reviewed, but it cannot silently become evidence for a national profile.
 
 ## Separate model quota configuration
+
+For an initial bounded calibration, `--execute --local-pilot-budget` uses explicit local ceilings instead of claiming verified provider quotas. It still requires the key and the user-declared free-account assertion. The hard limits are 2 RPM, 32 RPD per model, and 50,000 estimated token units/minute, with lower settings honored; the existing twelve-request run cap also remains. Unknown project identity has a stable local ledger alias. Normal execution requires the complete embedding-specific settings below. See [PILOT_SETUP.md](PILOT_SETUP.md).
 
 Future execution requires `--execute` plus all of these local settings:
 
