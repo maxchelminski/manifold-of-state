@@ -1,10 +1,10 @@
-# State Space
+# Manifold of State
 
 **An experimental atlas of societal states and historical trajectories.**
 
-State Space explores the governance-manifold idea: represent a country at a particular time through many measured features, inspect its position among other societies, follow its path through history, and test whether past trajectories help predict political transitions.
+Manifold of State explores the governance-manifold idea through **State Space**, its interactive atlas: represent a country at a particular time through many measured features, inspect its position among other societies, follow its path through history, and test whether past trajectories help predict political transitions.
 
-This is a new, local research repository, separate from Eigenpolitics. The global view uses 258 recorded indicators from the pinned V-Dem country-year package, with a reproducible Python pipeline and an interactive Three.js atlas spanning 1945–2025. A separate **Text space** view uses actual 3,072-dimensional document embeddings for four country cases in 2025. Neither view is a comprehensive representation of national culture; named-concept scores remain under calibration.
+The repository is [maxchelminski/manifold-of-state](https://github.com/maxchelminski/manifold-of-state). This research project is separate from Eigenpolitics. The global view uses 258 recorded indicators from the pinned V-Dem country-year package, with a reproducible Python pipeline and an interactive Three.js atlas spanning 1945–2025. A separate **Text space** view uses actual 3,072-dimensional document embeddings for four country cases in 2025. Neither view is a comprehensive representation of national culture; named-concept scores remain under calibration.
 
 ![Actual text-embedding geometry for news and official texts, with shared axes](docs/images/text-space.png)
 
@@ -112,7 +112,7 @@ All **101 offline tests pass**, covering temporal evaluation, missingness, sourc
 
 The institutional screenshot shows the initial interface and its earlier 184-feature dataset. Current numerical outputs are the expanded release described above.
 
-The included GitHub Actions workflow runs offline tests and a static build when this repository is eventually pushed. It has not been run remotely, and this repository has not been published or given a GitHub remote.
+The included [GitHub Actions workflow](.github/workflows/check.yml) runs offline tests and a static build on pushes and pull requests. Check [the repository's Actions page](https://github.com/maxchelminski/manifold-of-state/actions) for remote run results. The workflow does not deploy a hosted website or make provider API calls.
 
 ## Attribution and rights
 
