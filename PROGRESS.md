@@ -24,5 +24,11 @@ Branch: `research/ica-manifold-trajectories` (origin: `https://github.com/maxche
 - [x] **Phase 7 — US Pre-Election Forecaster (`--as-of YYYY`)**:
   - `manifold/us_preelection.py` + `tests/test_us_preelection.py`: Student-t margin ensemble (`2008–2024 AUC 1.000, RMSE 4.28 pp`; `1996–2024 ρ=+0.621, p=0.013, perm_p_rmse=0.009`; `2026`: `-7.52 pp, P(loss)=0.833`).
 - [x] **Phase 8 — Publication Figures & Paper Draft**:
-  - All 6 crisp 300-DPI figures (`docs/figures/fig1..6.png`) generated and visually verified.
+  - All 7 crisp 300-DPI figures (`docs/figures/fig1..7.png`) generated and visually verified.
   - Full manuscript: `docs/PAPER_DRAFT_2026.md`.
+- [x] **Phase 9 — Orthogonal Cultural Manifold & Overcoming the Cliodynamics Critique**:
+  - Fixed GitHub Actions CI (`huggingface-hub==1.9.0`, `safetensors==0.7.0` in `requirements.txt`, `pytest` step in `.github/workflows/check.yml`; verified green on run `51813328187`).
+  - `manifold/cultural_manifold.py` + `tests/test_cultural_manifold.py` (Ruff 0, Pyright 0, 4/4 tests) + Hofstede/WVS 101-country cultural ground truth (98 UNGD overlap).
+  - **Orthogonal cultural recovery beyond 15 quantitative metrics (1 row/country):** `MAS ΔR² = +0.310 [+0.053, +0.550]`, `UAI +0.254 [+0.137, +0.366]`, `LTO +0.193 [+0.076, +0.317]`, `IVR +0.182 [+0.091, +0.262]`; Central Bank `IDV +0.407 [+0.135, +0.715]`.
+  - **RTX 5070 GPU audit of top 6 orthogonal non-entity neurons:** `ica_0047` (`7.080×` KL, `UAI r=-0.662`), `ica_0450` (`8.326×` archaic/formal register), `ica_1469` (`3.115×` procedural/epoch), `ica_1492` (`1.285×` 9/11 shock), plus honest non-causal `ica_0400`/`ica_0154`.
+  - **Bidirectional two-way FE lead–lag (`k=1..5`):** Institutions precede diplomatic UN rhetoric (`p < 0.001` at `k=3, 5`); reverse null on rhetoric; regime-change error explanation honest null (`ΔBrier = -0.00028`); 6 landmark turning points (`IRN, VEN, TUR, RUS, ZAF, POL`) plotted in `docs/figures/fig7_orthogonal_cultural_manifold.png`.
