@@ -511,6 +511,10 @@ def _build_country_circuit_table(
     return Ok((ctry, elig_idx, elig_cols, len(ica_cols)))
 
 
+build_country_circuit_table = _build_country_circuit_table
+eval_dimension_circuits = _eval_dimension_circuits
+
+
 def run_phase11_circuits(cache_dir: Path) -> Result[dict[str, object]]:
     """Run Phase 11: 16-dimension cultural atlas & sparse multi-neuron circuits."""
     atlas_res = fetch_expanded_culture_atlas(cache_dir)

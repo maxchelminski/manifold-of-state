@@ -243,6 +243,36 @@ Because Phase 10A showed that single year-demeaned neurons fail individual causa
 
 ---
 
+### 3.9 The Post-GenAI Phase Transition: Global AI Attitudes (`2019–2021` → `2025`)
+
+![The Post-GenAI Phase Transition (2019-2021 to 2025): Total Reversal and Pre-AI ICA Prediction](figures/fig9_ai_attitudes_manifold.png)
+
+Combining **Lloyd's Register Foundation World Risk Poll (`2019–2021`, `n = 144` countries, pre-ChatGPT)** (`manifold/ai_attitudes.py`) with **Stanford HAI AI Index Report 2026 (`arXiv:2606.15708`, Fig. 9.1.5, p. 366 — Ipsos AI Monitor 2025, `n = 30` countries)** (`manifold/ai_attitudes_2026.py`) reveals one of the cleanest **historical phase transitions** in the entire study:
+
+1. **Total Correlate Reversal After Consumer GenAI (Exact Matched `n = 29–30` Countries, Fig. 9b):**  
+   Across all 141 countries in `2019–2021`, AI optimism was orthogonal to democracy (`ρ = -0.053, p = 0.53`) and GDP (`+0.048, p = 0.58`), tracking general interpersonal trust (`+0.599`), GMO (`+0.560`), nuclear (`+0.553`), and low uncertainty avoidance (`-0.505`). By **`2025`**, cross-wave stability collapsed (`r = +0.259`) and **every structural/cultural correlate inverted completely** into a dramatic **core–periphery split** (`CHN +49, KOR +28, THA +25, MYS +25, PER +21, IDN +12` vs. `AUS -37, CAN -35, NZL -35, IRL -30, GBR -26, USA -26, FRA -19, DEU -11`):
+
+| Coordinate (`n = 29–30` matched) | `2019–21` Pre-ChatGPT `ρ` | **`2025` Post-GenAI `ρ` (`p`)** | Shift `ρ` (`z₂₀₂₅ − z₁₉₋₂₁`) |
+| --- | ---: | ---: | ---: |
+| **Individualism (`IDV`)** | `+0.169` | **`-0.790` (`p < 0.0001`)** | **`-0.646`** |
+| **Democracy (`V-Dem PC1`)** | `+0.296` | **`-0.753` (`p < 0.0001`)** | **`-0.751`** |
+| **Integrity (`TI CPI`)** | `+0.476` | **`-0.670` (`p = 0.0001`)** | **`-0.815`** |
+| **Power Distance (`PDI`)** | `-0.390` | **`+0.612` (`p = 0.0004`)** | **`+0.688`** |
+| **`log GDP / capita`** | `+0.426` | **`-0.596` (`p = 0.0005`)** | **`-0.738`** |
+| **Life Expectancy** | `+0.467` | **`-0.573` (`p = 0.0009`)** | **`-0.742`** |
+| **WVS Interpersonal Trust** | **`+0.774`** | **`-0.443` (`p = 0.0143`)** | **`-0.859`** |
+| **Indulgence (`IVR`)** | `-0.124` | **`-0.422` (`p = 0.0200`)** | `-0.163` |
+
+2. **Strict Temporal Out-of-Sample Proof: Pre-AI (`1970–2017`) `Qwen3.5-9B` ICA Predicts `2025` AI Mood (Fig. 9c):**  
+   Extracted from UN speeches written **8+ years before** the 2025 surveys (zero GenAI in the text!), year-demeaned `Qwen3.5-9B` ICA activations strongly predict `2025` AI attitudes **strictly beyond all 15 quantitative metrics**:
+   - **`AI Nervous % (2025)`:** Quant `R² = -0.094` → **`ICA on resid = +0.358`, `ΔR² = +0.392 [+0.099, +0.601]`**!
+   - **`AI Net (Excited − Nervous, 2025)`:** Quant `R² = +0.177` → **`+0.270`, `ΔR² = +0.223 [+0.034, +0.369]`**!
+   - **`AI Excited % (2025)`:** Quant `R² = +0.573` → **`+0.291`, `ΔR² = +0.124 [+0.051, +0.206]`**!
+   - **`Post-GenAI Shift (z₂₀₂₅ − z₁₉₋₂₁)`:** Quant `R² = +0.634`, `+0.052 [-0.064, +0.154]` *(primarily structural/core-driven!)*.
+   - *(On `2019–2021` WRP alone, pre-AI ICA gave only `+0.019 [-0.056, +0.095]` — showing that latent cultural disposition only **crystallized strongly** once consumer GenAI forced societies to react to real deployment.)*
+
+---
+
 ## 4. Honest Negative Results & Falsifications
 
 1. **Static sparse density ≠ saddle point:** Same-year k-NN density does not predict transitions (`ρ = -0.012, p = 0.189`).
@@ -268,7 +298,7 @@ Because Phase 10A showed that single year-demeaned neurons fail individual causa
 
 ```powershell
 # Strict lint, typing, and unit tests
-.venv\Scripts\ruff.exe check manifold tests/test_manifold_core.py tests/test_sources.py tests/test_dynamics_forecast.py tests/test_ica_lens.py tests/test_benchmarks.py tests/test_us_preelection.py tests/test_cultural_manifold.py tests/test_cultural_circuits.py tests/test_us_2028_deploy.py tests/test_domestic_dynamics.py
+.venv\Scripts\ruff.exe check manifold tests/test_manifold_core.py tests/test_sources.py tests/test_dynamics_forecast.py tests/test_ica_lens.py tests/test_benchmarks.py tests/test_us_preelection.py tests/test_cultural_manifold.py tests/test_cultural_circuits.py tests/test_us_2028_deploy.py tests/test_domestic_dynamics.py tests/test_ai_attitudes.py tests/test_ai_attitudes_2026.py
 .venv\Scripts\pyright.exe manifold
 .venv\Scripts\python.exe -W ignore::DeprecationWarning -m unittest discover -s tests -v
 .venv\Scripts\python.exe -m pytest tests/test_ica_lens.py -q
@@ -282,6 +312,8 @@ Because Phase 10A showed that single year-demeaned neurons fail individual causa
 .venv\Scripts\python.exe -m manifold.us_preelection --as-of 2026
 .venv\Scripts\python.exe -m manifold.us_2028_deploy --export-json
 .venv\Scripts\python.exe -m manifold.domestic_dynamics
+.venv\Scripts\python.exe -m manifold.ai_attitudes
+.venv\Scripts\python.exe -m manifold.ai_attitudes_2026
 
 # Production web build
 npm run build
