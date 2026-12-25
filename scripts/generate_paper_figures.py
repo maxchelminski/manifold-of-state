@@ -1,11 +1,10 @@
-"""Generate 5 publication-ready figures (300 DPI) in docs/figures/ from real cached data.
+"""Generate 4 publication-ready figures (300 DPI) in docs/figures/ from real cached data.
 
 Figures produced:
   1. docs/figures/fig1_kinetic_brier_ci.png
   2. docs/figures/fig2_domain_first_movers.png
   3. docs/figures/fig3_twonn_compression.png
   4. docs/figures/fig4_kuznets_institutional_residual.png
-  5. docs/figures/fig5_us_2026_material_attitude.png
 
 Usage:
   .venv\\Scripts\\python.exe scripts/generate_paper_figures.py
@@ -635,175 +634,6 @@ def fig4_kuznets_institutional_residual() -> None:
     print(f"Saved {out} ({out.stat().st_size / 1024:.1f} KB)")
 
 
-def fig5_us_2026_material_attitude() -> None:
-    fred = pd.read_parquet(SOURCES_DIR / "fred_us.parquet").sort_values("year").reset_index(drop=True)
-    elec = pd.read_parquet(SOURCES_DIR / "us_elections.parquet")
-    pres = elec[elec["kind"].str.contains("pres", case=False, na=False)].copy()
-    pres = pres.merge(fred[["year", "umcsent", "unrate", "uempmean"]], on="year", how="left")
-    pres = pres.dropna(subset=["umcsent", "incumbent_vote_margin"]).sort_values("year").reset_index(drop=True)
-
-    f = fred[(fred["year"] >= 1972) & (fred["year"] <= 2026)].copy().reset_index(drop=True)
-    # Z-score each series over 1972-2024 baseline so 2025-2026 stands out cleanly against historical norms
-    base = f[f["year"] <= 2024]
-    def z(col: str) -> np.ndarray:
-        return (f[col].to_numpy(dtype=np.float64) - float(base[col].mean())) / float(base[col].std())
-
-    z_sent = z("umcsent")
-    z_unr = z("unrate")
-    z_dur = z("uempmean")
-    yrs = f["year"].to_numpy(dtype=int)
-
-    rho, pval = spearmanr(pres["umcsent"], pres["incumbent_vote_margin"])
-    row_2026 = f[f["year"] == 2026].iloc[0]
-    print(
-        f"US summary: pres n={len(pres)}, rho={rho:.4f}, p={pval:.4f}; "
-        f"2026 UMCSENT={row_2026['umcsent']:.2f}, UNRATE={row_2026['unrate']:.2f}%, "
-        f"uempmean={row_2026['uempmean']:.2f} wks, prod_vs_wage_gap={row_2026['prod_vs_wage_gap']:.2f}"
-    )
-
-    fig, (ax_a, ax_b) = plt.subplots(
-        1, 2, figsize=(14.0, 5.6), gridspec_kw={"width_ratios": [1.22, 1.0]}
-    )
-    fig.subplots_adjust(wspace=0.26, left=0.065, right=0.97, top=0.83, bottom=0.14)
-
-    # Panel (a): Normalized timeline (1972-2026)
-    ax_a.axhline(0.0, color=OI_SLATE, linestyle=":", linewidth=1.0, zorder=1)
-    # Highlight key divergence / election years
-    key_years = [2008, 2016, 2020, 2024]
-    for ky in key_years:
-        ax_a.axvline(ky, color=OI_SLATE, linestyle="--", linewidth=0.8, alpha=0.55, zorder=1)
-        ax_a.text(ky, 3.05, str(ky), ha="center", va="bottom", fontsize=7.9, color=OI_SLATE)
-
-    # Shaded 2025-2026 divergence window
-    ax_a.axvspan(2024.5, 2026.5, color=OI_VERMILION, alpha=0.10, zorder=0)
-
-    ax_a.plot(yrs, z_sent, color=OI_BLUE, linewidth=2.3, label="Consumer Sentiment (UMCSENT, z)", zorder=4)
-    ax_a.plot(yrs, z_unr, color=OI_TEAL, linewidth=1.8, linestyle="-", alpha=0.9, label="Headline Unemployment (UNRATE, z)", zorder=3)
-    ax_a.plot(yrs, z_dur, color=OI_VERMILION, linewidth=2.0, linestyle="--", label="Mean Duration (uempmean wks, z)", zorder=3)
-
-    # Mark 2026 endpoints
-    ax_a.scatter([2026], [z_sent[-1]], color=OI_BLUE, s=68, edgecolor="white", linewidth=1.0, zorder=5)
-    ax_a.scatter([2026], [z_unr[-1]], color=OI_TEAL, s=56, edgecolor="white", linewidth=1.0, zorder=5)
-    ax_a.scatter([2026], [z_dur[-1]], color=OI_VERMILION, s=58, marker="D", edgecolor="white", linewidth=1.0, zorder=5)
-
-    ax_a.annotate(
-        f"2026 divergence\nUMCSENT: {row_2026['umcsent']:.1f}\nUNRATE: {row_2026['unrate']:.2f}%\nDuration: {row_2026['uempmean']:.1f} wks\nProd/Wage: {row_2026['prod_vs_wage_gap']:.2f}",
-        xy=(2026, z_sent[-1]),
-        xytext=(2004.2, -2.72),
-        fontsize=8.0,
-        color=OI_BLACK,
-        bbox=dict(boxstyle="round,pad=0.28", facecolor="white", edgecolor=OI_VERMILION, linewidth=1.0, alpha=0.96),
-        arrowprops=dict(arrowstyle="->", color=OI_VERMILION, linewidth=1.1, connectionstyle="arc3,rad=0.12"),
-        zorder=6,
-    )
-
-    ax_a.set_xlim(1971, 2027.8)
-    ax_a.set_ylim(-3.1, 3.45)
-    ax_a.set_xlabel("Year")
-    ax_a.set_ylabel("Standardized Score (z vs. 1972–2024 mean)")
-    ax_a.set_title("(a) US Material Reality vs. Sentiment (1972–2026)", loc="left", pad=10)
-    ax_a.legend(loc="upper left", fontsize=8.4)
-
-    # Panel (b): UMCSENT vs Presidential Incumbent Vote Margin
-    x = pres["umcsent"].to_numpy(dtype=np.float64)
-    y = pres["incumbent_vote_margin"].to_numpy(dtype=np.float64)
-    p_yrs = pres["year"].to_numpy(dtype=int)
-
-    # OLS fit + 95% CI band
-    slope, intercept = np.polyfit(x, y, 1)
-    xg = np.linspace(48.0, 108.0, 200)
-    yg = slope * xg + intercept
-    n = len(x)
-    s_err = np.sqrt(np.sum((y - (slope * x + intercept)) ** 2) / (n - 2))
-    t_crit = 2.1788  # t_{0.975, df=12}
-    se_band = t_crit * s_err * np.sqrt(1.0 / n + ((xg - x.mean()) ** 2) / np.sum((x - x.mean()) ** 2))
-
-    ax_b.fill_between(xg, yg - se_band, yg + se_band, color=OI_BLUE, alpha=0.14, linewidth=0, label="95% OLS fit band")
-    ax_b.plot(xg, yg, color=OI_BLUE, linewidth=2.1, label="OLS trend")
-    ax_b.axhline(0, color=OI_SLATE, linestyle=":", linewidth=1.0, zorder=1)
-    ax_b.axvline(float(row_2026["umcsent"]), color=OI_VERMILION, linestyle="--", linewidth=1.5, zorder=2)
-    ax_b.text(
-        float(row_2026["umcsent"]) + 1.1,
-        15.2,
-        f"2026\nUMCSENT\n= {row_2026['umcsent']:.1f}",
-        fontsize=8.1,
-        fontweight="bold",
-        color=OI_VERMILION,
-        va="center",
-        ha="left",
-        bbox=dict(boxstyle="round,pad=0.22", facecolor="white", edgecolor=OI_VERMILION, linewidth=0.8, alpha=0.94),
-    )
-
-    # Color points by whether incumbent party won or lost
-    lost = pres["incumbent_lost"].to_numpy(dtype=int)
-    ax_b.scatter(
-        x[lost == 0], y[lost == 0], s=68, color=OI_TEAL, edgecolor="white", linewidth=0.9, zorder=4, label="Incumbent won"
-    )
-    ax_b.scatter(
-        x[lost == 1], y[lost == 1], s=72, marker="D", color=OI_VERMILION, edgecolor="white", linewidth=0.9, zorder=4, label="Incumbent lost"
-    )
-
-    # Carefully placed non-overlapping year labels
-    offsets: dict[int, tuple[int, int, str]] = {
-        1972: (-8, 6, "right"),
-        1976: (7, -3, "left"),
-        1980: (7, -3, "left"),
-        1984: (7, 4, "left"),
-        1988: (8, 2, "left"),
-        1992: (7, -10, "left"),
-        1996: (-8, 9, "right"),
-        2000: (6, 4, "left"),
-        2004: (6, -8, "left"),
-        2008: (7, -3, "left"),
-        2012: (-8, 7, "right"),
-        2016: (-8, -8, "right"),
-        2020: (-2, 11, "center"),
-        2024: (-8, 8, "right"),
-    }
-    for xi, yi, yr in zip(x, y, p_yrs):
-        dx, dy, ha = offsets.get(int(yr), (6, 5, "left"))
-        ax_b.annotate(
-            str(yr),
-            xy=(xi, yi),
-            xytext=(dx, dy),
-            textcoords="offset points",
-            fontsize=8.2,
-            ha=ha,
-            va="center",
-            color=OI_BLACK,
-            fontweight="bold" if yr in (2008, 2016, 2020, 2024) else "normal",
-        )
-
-    ax_b.text(
-        0.96,
-        0.05,
-        f"Spearman ρ = {rho:+.3f}\np = {pval:.3f}  (n = {n})\n(vs. unrate ρ = −0.200, n.s.)",
-        transform=ax_b.transAxes,
-        ha="right",
-        va="bottom",
-        fontsize=8.8,
-        bbox=dict(boxstyle="round,pad=0.30", facecolor="white", edgecolor=OI_BLUE, linewidth=0.95, alpha=0.95),
-    )
-
-    ax_b.set_xlim(49.0, 111.0)
-    ax_b.set_ylim(-14.5, 26.5)
-    ax_b.set_xlabel("Election-Year Consumer Sentiment (UMCSENT)")
-    ax_b.set_ylabel("Incumbent Popular-Vote Margin (pp)")
-    ax_b.set_title("(b) Attitude Predicts Presidential Margins (1972–2024)", loc="left", pad=10)
-    ax_b.legend(loc="upper left", fontsize=8.2, bbox_to_anchor=(0.07, 0.99))
-
-    fig.suptitle(
-        "Attitude Mediates Reality: US Consumer Sentiment, Labor Duration, and Elections",
-        fontsize=13.5,
-        fontweight="bold",
-        y=0.95,
-    )
-    out = OUT_DIR / "fig5_us_2026_material_attitude.png"
-    fig.savefig(out, dpi=300, bbox_inches="tight", pad_inches=0.18)
-    plt.close(fig)
-    print(f"Saved {out} ({out.stat().st_size / 1024:.1f} KB)")
-
-
 def main() -> None:
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     apply_journal_style()
@@ -811,8 +641,7 @@ def main() -> None:
     fig2_domain_first_movers()
     fig3_twonn_compression()
     fig4_kuznets_institutional_residual()
-    fig5_us_2026_material_attitude()
-    print("All 5 figures generated successfully.")
+    print("All 4 figures generated successfully.")
 
 
 if __name__ == "__main__":
