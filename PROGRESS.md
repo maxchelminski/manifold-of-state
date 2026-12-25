@@ -6,19 +6,27 @@ Branch: `research/ica-manifold-trajectories` (origin: `https://github.com/maxche
 
 ## Milestones
 - [x] **Phase 1**: Branch setup, non-interactive git auth (`GCM_INTERACTIVE=never`), strict `pyproject.toml` (Ruff + Pyright strict, 0 errors/warnings), RTX 5070 CUDA 12.8 verified, core `manifold/` package (`types.py`, `panel.py`, `atlas.py`), CI updated, exact frozen V-Dem baseline reproduced (`n=5,761`, `Brier 0.12034 / 0.12536 / 0.12875`).
-- [x] **Phase 2**: Multi-channel official data (`manifold/sources.py`):
-  - World Bank WDI bulk CSV ZIP: **14,903 rows** (1970–2025, 268 economies, 8 indicators incl. Gini & long-term unemployment)
-  - Official UMich Consumer Sentiment + BLS Public Data API v1: **57 rows (1970–2026)**
+- [x] **Phase 2**: Multi-channel official + non-governmental data (`manifold/sources.py` + cached parquets):
+  - World Bank WDI bulk CSV ZIP: **14,903 rows** (1970–2025, 268 economies, 8 indicators)
+  - Official UMich Consumer Sentiment + BLS API v1: **57 rows (1970–2026)**
   - US Presidential/Midterm Incumbent Outcomes: **27 cycles (1972–2024)**
   - UN General Debate Corpus (`aflueckiger/ungdc`): **7,897 speeches (1970–2017, 202 countries)**
-- [x] **Phase 2.5 — Verified Novel Scientific Discoveries (Pre-ICA)**:
-  - **Scalar Manifold Speed ("Kinetic Energy")**: Static same-year k-NN basin density does *not* predict transitions (`ρ = -0.012, p = 0.19`), but trailing 1-yr scalar speed `‖x(t) - x(t-1)‖₂` predicts 3-yr regime transitions at **`ρ = +0.1909, p = 4.45×10⁻¹⁰³`** (`3.45×` rate in top vs. bottom quartile). On the exact frozen `n=5,761` benchmark (1,000× country-clustered bootstrap):
-    - `state_C005`: `Brier 0.11656, AUC 0.69040` (vs. RR CI `[-0.00148, +0.00866]`)
-    - `state_speed_C005`: **`Brier 0.11408, AP 0.28532, AUC 0.71297`** (beats RR `[+0.00099, +0.01111]` AND beats `state_C005` `[+0.00120, +0.00393]`!)
-    - `speed_only_regime` (6 params): **`Brier 0.11581, AUC 0.66439`** (beats RR `[+0.00255, +0.00646]`)
-  - **Kuznets Curve & Institutional Residual**: World Bank inverted-U (`n=2,241`) peaks at **`$3,752` PPP** (`R²=0.2018`). Unsupervised 10-D V-Dem PCA recovers `log_gdp` (`CV R²=0.776`), `gini` (`0.479`), and **`gini_kuznets_residual` (`0.350`)**.
-  - **Intrinsic Dimension Artifact & Compression**: Pooled TwoNN = `1.73` (1D time-autocorrelation artifact!). Fixed-core (122 ≥98%-observed features, `n=130 × 10` bootstraps): true dimension is **`~12–18`**, compressing from **`17.95 ± 0.88` (1970)** to **`12.18 ± 1.03` (2005)**.
-  - **US Historical Materialism (1972–2026)**: Headline `unrate`/`cpi_yoy`/`gas_yoy`/`prod_vs_wage_gap` fail significance vs. incumbent vote margin; **consumer attitude (`UMCSENT`)** is significant for both all (`ρ=+0.401, p=0.038`) and presidential cycles (`ρ=+0.653, p=0.011`). In **2026**, `unrate=4.21%` while mean job-search duration is `25.55 wks` (`+2.04 σ`), `prod_vs_wage_gap=1.79` (all-time high), `gas_yoy=+23.25%`, and `UMCSENT=51.78` (below 2008's `63.75`).
-  - **Cone of Possible Paths (10-D PCA, `n=7,179`)**: Ridge local vector field beats Random Walk & VAR(1) on 1–2 yr RMSE `(0.3718, 0.5799, 0.7485)` with `88.2%` conformal 90% coverage.
-- [ ] **Phase 3**: `ICA Lens Engineer` extracting `Qwen/Qwen3.5-9B` + `neuronpedia/icalens-qwen3.5-9b-pt` on RTX 5070 + causal steering validation.
-- [ ] **Phase 4**: Combined V-Dem + Material + ICA Lens ablation, `public/data/trajectory-cones.json`, Three.js cone toggle, `docs/RESEARCH_REPORT_2026.md`.
+  - OWID citizen attitudes: Gallup `cantril_ladder` (`2,089`), WVS `interpersonal_trust` (`424`), TI `ti_cpi` (`2,299`)
+  - Independent Wikimedia civic chronicles: **324 country-years (13 focus countries, 2000–2025)**
+  - US State of the Union transcripts: **60 speeches (1970–2018)**
+- [x] **Phase 3**: GPU-native `Qwen/Qwen3.5-9B-Base` + `neuronpedia/icalens-qwen3.5-9b-pt` (Layer 15):
+  - 4-bit NF4 vs. BF16 fidelity: **0.9980** activation cosine, **0.9855** ICA score cosine, **7.78 GB** peak VRAM
+  - Pass 1: **915 docs** (900 UNGD + 15 targeted China 5th Plenum / Xi / U.S. Management Agenda / pilot passages), **2,019,914 tokens** at **2,599 tok/s**
+  - Pass 2: **324 Wikimedia civic chronicles** + **60 US SOTU speeches** in **245.8s**
+  - Split-half stability (`n=50`): cosine **`0.8160 ± 0.0459`**, Spearman **`0.7577 ± 0.0484`**
+  - Causal steering vs. random orthogonal null: **`5.214×` KL ratio** (top-variance), **`3.29×` KL ratio** on TWFE `ica_1631` (multilingual `effects/impact/эффект` tokens), **`3.49×` KL ratio** on `ica_236`
+- [x] **Phase 4**: Verified discoveries, 3D UI toggle, and final report (`docs/RESEARCH_REPORT_2026.md`):
+  - **Scalar kinetic speed** (`n=12,519, p=4.45×10⁻¹⁰³`) beats `0.12034` base rate & 225-feature model on frozen `n=5,761` (**`Brier 0.11408, AUC 0.71297`**), unseen countries, and unseen continents; `Regime support` & `Civil liberties` move FIRST, `Elections` LAST.
+  - **Fixed-core TwoNN** reveals naive pooled `1.73` artifact; true dimension `~12–18`, compressing from `17.95 ± 0.88` (1970) to `12.18 ± 1.03` (2005).
+  - **Kuznets residual**: WB peak `$3,752` PPP (`R²=0.202`); 10-D V-Dem PCA recovers `gini_kuznets_residual` (`CV R²=+0.350`).
+  - **Unseen-country `Qwen3.5-9B` ICA recovery** (`GroupKFold(5)`): `vdem_pc1` `+0.6185`, `ti_cpi` `+0.6043`, `life_expectancy` `+0.5202`, `log_gdp_pcap` `+0.4607`.
+  - **Universal TWFE ICA neurons** (country + year demeaned, `CHN` removed): `ica_3206` (`r=-0.343`), `ica_0897` (`r=+0.283`), `ica_1631` (`r=+0.261`), `ica_3015` (`r=-0.199`). Caught `ica_0194` as China entity artifact!
+  - **Multi-channel chronological forecast** (`n=386, 31 events`): `V-Dem + Kinetic + ICA (15 PCs)` achieves **`Brier 0.07037, AUC 0.76502`**.
+  - **US historical materialism (1972–2026)**: `UMCSENT` significant (`ρ=+0.401` all, `+0.653` presidential); SOTU ICA recovers `UMCSENT` (`R²=+0.480`); 2026 shows `unrate=4.21%` vs `25.55 wk` duration & `UMCSENT=51.78`.
+  - **3D Trajectory Cone toggle**: `public/data/trajectory-cones.json` (182 countries, `cov90=0.887`) wired into Three.js atlas (`+122/-7` LOC).
+  - **Report**: `docs/RESEARCH_REPORT_2026.md`.
