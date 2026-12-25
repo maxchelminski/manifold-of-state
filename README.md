@@ -1,119 +1,112 @@
 # Manifold of State
 
-**An experimental atlas of societal states and historical trajectories.**
+*Can we model historical societies as points along a high-dimensional manifold, and can modern LLM interpretability allow us to quantify social and cultural formations that standard indicators do not directly speak to?*
 
-Manifold of State explores the governance-manifold idea through **State Space**, its interactive atlas: represent a country at a particular time through many measured features, inspect its position among other societies, follow its path through history, and test whether past trajectories help predict political transitions.
+I came to this project from a background in economics and quantitative social science, after spending a lot of time wondering how far relatively simple mathematics can actually take us when studying complex human systems. Critics of cliodynamics make a serious objection: the social formations of the past cannot, and should not, be reduced to quantifiable points in phase space, because doing so flattens each society's particular circumstances, cultural norms, and internal dynamics. That skepticism deserves an honest empirical test rather than a hand-wave.
 
-The repository is [maxchelminski/manifold-of-state](https://github.com/maxchelminski/manifold-of-state). This research project is separate from Eigenpolitics. The global view uses 258 recorded indicators from the pinned V-Dem country-year package, with a reproducible Python pipeline and an interactive Three.js atlas spanning 1945–2025. A separate **Text space** view uses actual 3,072-dimensional document embeddings for four country cases in 2025. Neither view is a comprehensive representation of national culture; named-concept scores remain under calibration.
+My working hypothesis is that there exists a probabilistic order governing how states evolve — one where societies occupy a high-dimensional manifold with basins of attraction pulling them toward stable equilibria, saddle points hosting periods of transition, and familiar economic regularities like the Kuznets curve appearing as low-dimensional slices of that deeper geometry. To test this with statistical rigor, I combined institutional and macroeconomic panels (`13,380` country-years, `1945–2025`) with a late-2026 mechanistic interpretability method, **ICA Lens**, applied to **`Qwen/Qwen3.5-9B-Base`** across thousands of diplomatic, central bank, and parliamentary texts.
 
-![Actual text-embedding geometry for news and official texts, with shared axes](docs/images/text-space.png)
+---
 
-The figure uses the same fitted coordinates as the interactive Text space tab.
+## Core findings
 
-## Explore locally
+Every claim below was evaluated strictly out of sample (`GroupKFold(5)` by country or chronological folds with `outcome_end <= train_end`), with `1,000×` country-clustered bootstrap intervals. Every scaler, imputer, PCA, TF-IDF vectorizer, and selector is fitted inside the training fold only.
 
-Requirements: Node.js 22.12+ (or a supported newer release) and a modern browser with WebGL2. The included generated JSON lets you explore without running the scientific pipeline or configuring an API key.
+### 1. Kinetic instability beats static position
+My original intuition was that transitions happen in sparse, empty regions of the state space — "saddle points." Testing that directly refuted it (`ρ = −0.012, p = 0.189`). What *does* predict three-year regime transitions is rotationally invariant **scalar manifold speed**, `s_k(t) = log(1 + ‖x(t) − x(t − k)‖₂)`:
+
+- Across `5,761` held-out country-year origins (`805` transitions, 7 chronological folds `1989–2019`), scalar speed strongly correlates with upcoming change (**`ρ = +0.1909, p = 4.45×10⁻¹⁰³`**; top-quartile rate `23.8%` vs. bottom-quartile `6.9%`, **`3.45×`**), symmetrically across democratization (`AUC = 0.638`) and backsliding (`AUC = 0.649`).
+- Adding just **two scalar speeds** strictly improves both Brier score and ROC AUC inside every model family we tested — linear, Platt-calibrated linear, and `HistGradientBoosting` (**`Brier 0.11221, AUC 0.72321`** vs. `0.12034` regime base rate).
+- A 6-parameter speed-only model beats both the base rate and a 225-feature model on **wholly unseen countries and continents**, and transfers to an independent non-V-Dem target: World Bank high-inflation crisis onset (`>20%`, `n = 4,137`, **`AUC 0.720 → 0.753`**, `ΔBrier = +0.00183 [+0.00087, +0.00288]`).
+- Breaking speed down by institutional domain shows a consistent first-mover ordering: **regime support** (`AUC = 0.621`) and **civil liberties** (`0.616`) destabilize first, executive/judicial/legislative constraints lean strongly toward backsliding, and formal **voting institutions** (`0.570`) and **education/ideology** (`0.569`) move last.
+
+### 2. Intrinsic compression and the Kuznets residual
+Naive pooled TwoNN estimates suggest the governance manifold is only `~1.7–2.2` dimensions, which turned out to be an autocorrelation artifact (each country's nearest neighbors are its own adjacent years). Restricting to **122 fixed indicators (`≥98%` observed, `1955–2025`)** with cross-sectional annual slices reveals a real **`~12–18` dimensional manifold** that compressed substantially after the Cold War (`~18` dims in 1970 → `~12–14` in 2005–2025). On World Bank data (`n = 2,241`), the Kuznets inverted-U peaks at **`$3,752` PPP GDP/capita** (`R² = 0.202`), and 10-D institutional PCA recovers **`35%–44%` of the unexplained Kuznets Gini residual**.
+
+### 3. Quantifying cultural formations *beyond* GDP and V-Dem via ICA Lens
+Demonstrating that LLM activations recover existing metrics like GDP or V-Dem would not answer the cliodynamics critique. Instead, I asked whether **Layer-15 activations of `Qwen/Qwen3.5-9B-Base`** projected through pretrained **`neuronpedia/icalens-qwen3.5-9b-pt`** capture cultural values that **15 quantitative macro and institutional indicators** (V-Dem PC1–10, regime, GDP, life expectancy, Gini, CPI) miss.
+
+Using **`7,897` UN General Debate speeches (`1970–2017`, `202` countries, `12.03M` tokens)**, **`620` Central Bank communications (`1995–2026`, `25` countries)**, and **`267` multilingual `ParlaSent` parliamentary debates (`1995–2022`, `7` countries)**:
+
+- **Unseen-country recovery:** On held-out countries from UN speeches alone, ICA Lens recovers `V-Dem PC1` (`R² = +0.717`), `life expectancy` (`+0.702`), `TI CPI` (`+0.695`), `log GDP/capita` (`+0.650`), `regime` (`+0.593`), and `Cantril life satisfaction` (`+0.528`), decisively beating TF-IDF and SVD baselines across both UN and Central Bank corpora.
+- **Zero-shot cross-lingual transfer:** On unseen European/Balkan parliamentary debates, ICA Lens separates `opposition` from `coalition` speakers zero-shot at **`AUC = 0.807` (`75.3%` accuracy)** vs. TF-IDF `0.599` (`60.9%`).
+- **Orthogonal cultural circuits (16-dimension atlas):** Strictly orthogonalized against all 15 quantitative indicators (one row per country, out-of-fold), **8 of 16 cultural dimensions pass a 95% bootstrap CI `> 0`**: `Uncertainty Avoidance` (`UAI`, **`ΔR² = +0.304`**), `Long-Term Orientation` (`LTO`, **`+0.242`**), `Individualism` (`IDV`, **`+0.226`**), `Indulgence vs. Restraint` (`IVR`, **`+0.188`**), `WVS Social Trust` (`+0.184`), `Wellcome Science Trust` (`n = 138`, **`+0.133`**), `TI CPI` (`+0.023`), and `WVS Moral Traditionalism` (`+0.022`). Deep culture is not encoded in single toggle neurons — it lives in **nearly disjoint multi-neuron circuits** (mean pairwise top-25 Jaccard overlap **`0.008`**, median **`0.000`**), and weighted `K = 15` circuit steering beats single-neuron steering on **`7/8` axes (`p = 0.035`)**.
+- **Material base → elite discourse:** Bidirectional two-way fixed-effects lead–lag tests across both UN speeches and Central Bank communications show the same asymmetry: **institutional and inflation shifts precede elite rhetorical shifts** (`p < 0.001`), while the reverse direction is null.
+
+![16-dimension orthogonal cultural atlas and multi-neuron circuit steering](docs/figures/fig8_cultural_circuits.png)
+
+### 4. The post-GenAI phase transition in global AI attitudes (`2019–2021` → `2025`)
+Pairing the pre-ChatGPT **Lloyd's Register Foundation World Risk Poll (`2019–2021`, `n = 144`)** with the **Stanford HAI AI Index Report 2026** (`arXiv:2606.15708`, Fig. 9.1.5 — **Ipsos AI Monitor 2025**, `n = 30`, the latest open country-level wave available) reveals a dramatic structural inversion:
+
+- Before consumer GenAI (`2019–2021`), AI optimism was orthogonal to democracy (`ρ = −0.053`) and GDP (`+0.048`), tracking general trust in people and technology.
+- By `2025`, **every structural correlate flipped sign** into a sharp core–periphery divide: `Individualism` (`+0.169 → −0.790`), `Democracy / V-Dem` (`+0.296 → −0.753`), `Integrity / CPI` (`+0.476 → −0.670`), `Power Distance` (`−0.390 → +0.612`), `log GDP/capita` (`+0.426 → −0.596`), `Life Expectancy` (`+0.467 → −0.573`), and `WVS Social Trust` (`+0.774 → −0.443`).
+- Most strikingly, **pre-AI (`1970–2017`) `Qwen3.5-9B` ICA activations** — extracted from UN speeches written **8+ years before** the 2025 survey — predict **`2025` AI nervousness strictly beyond all 15 quantitative metrics** (`Quant R² = −0.094` → `Quant + Pre-AI ICA R² = +0.358`, **`ΔR² = +0.392 [+0.099, +0.601]`**).
+
+![Post-GenAI phase transition (2019-2021 to 2025) and pre-AI ICA prediction](docs/figures/fig9_ai_attitudes_manifold.png)
+
+---
+
+## What did not hold
+
+As I audited the pipeline, several tempting ideas failed under control checks. I keep them here because the positive findings only matter relative to what did *not* survive:
+
+1. **Static sparse density is not a saddle point:** same-year k-NN density does not predict transitions (`ρ = −0.012, p = 0.189`).
+2. **Signed 225-D change vectors hurt forecasting:** `Brier 0.12536 → 0.12875` (`95% CI [−0.00684, −0.00003]`).
+3. **Pooled TwoNN collapses to `1.73–2.23`:** pure within-country temporal autocorrelation, not manifold dimension.
+4. **Entity artifact neuron caught:** `ica_0194` collapsed from `r = +0.379` to `+0.058 (p = 0.19)` when China was removed; logit-lens revealed Chinese surnames.
+5. **Wikimedia civic velocity confound:** raw cosine velocity (`AUC = 0.736`) matched article-length delta (`0.738`); length-residualized within-country velocity vanished to null (`ρ = +0.0001, p = 0.999`).
+6. **Kinetic speed boundary on armed conflict:** on UCDP/PRIO v25.1 conflict onset, static V-Dem levels are strong (`AUC = 0.842 / 0.858`), while scalar kinetic speed adds zero.
+7. **Diplomatic rhetoric lags institutions:** orthogonal UNGD cultural axes do not improve short-horizon regime-change (`ΔBrier = −0.00028`), inflation (`−0.00003`), or conflict (`−0.00094`) onset prediction, and single year-demeaned cultural neurons steer weakly on their own despite strong leave-one-topic-out correlations.
+
+---
+
+## Explore the interactive atlas
+
+The included generated JSON lets you inspect the 3D **State Space** explorer (`1945–2025`, PCA vs. UMAP, historical trails, nearest neighbors, and separate **Text space** view) locally without running the Python pipeline or setting any API keys.
+
+Requirements: Node.js 22.12+ and a browser with WebGL2.
 
 ```powershell
 npm ci
 npm run dev
 ```
 
-Open **http://127.0.0.1:4175/**. The development server binds to loopback. `npm run build` creates a static `dist/` site; `npm run preview` previews that build.
+Open **http://127.0.0.1:4175/**. Run `npm run build` for a static production bundle.
 
-In the atlas:
+---
 
-- Orbit and zoom through an actual 3D projection; reset the camera at any time.
-- Move the year slider or play the history, with a shared coordinate frame across years.
-- Select a country to inspect its historical trail, source coverage, raw measurements, and nearest countries in the full analysis space.
-- Compare PCA with a nonlinear UMAP projection and inspect projection quality.
-- Switch to **Text space** to compare China, India, Rwanda and Ukraine through news or official-text embeddings, with shared axes and full-dimensional cosine neighbors.
-- Open the forecast experiment to compare simple baselines with current-state and historical-change models on withheld future years.
+## Reproduce and verify
 
-The keyboard-accessible country list also supports selection. Empty-space clicks clear the selected country. Gaps in observations break trails.
-
-## First measured release
-
-The expanded artifact contains **13,380 country-year states**, **182 source-defined country units**, and **258 recorded indicators across 17 domains** over 1945–2025. It restores newer modules and adds reviewed measures of state capacity, legal and institutional arrangements, health and demography. The visual atlas now admits features present in at least 30% of source rows and states with at least 50% of retained features present, uniformly across countries. Another 28 source rows remain outside that rule.
-
-China is plotted for all 81 source years, including 2025: **194/258 reference measures are present (75.2%)**, or **194/209 source-active measures that year (92.8%)**. Forty-nine measures stop globally before 2024. The inspector distinguishes source-wide inactivity, observed values and median-filled modeling inputs; missing raw values stay null.
-
-The three PCA coordinates retain **48.88%** of variance in the expanded transformed feature space. Both projections have diagnostics: PCA has higher sampled trustworthiness, while UMAP has slightly higher nearest-neighbor overlap. Similarity lists use the full feature space regardless of the visible projection.
-
-The forecasting experiment retains the original 225 candidate inputs and training-only 70% coverage gates. Its predictions and metrics are unchanged by the visual expansion: 5,761 held-out country-year origins across seven chronological folds, including 805 three-year regime-change outcomes:
-
-| Model | Brier score, lower is better | ROC AUC |
-| --- | ---: | ---: |
-| Regime base rate | 0.12034 | 0.57451 |
-| Current-state logistic model | 0.12536 | 0.69120 |
-| State plus trailing-change model | 0.12875 | 0.68964 |
-
-**Adding the chosen trajectory features did not improve prediction.** The richer models rank events better than the regime baseline but make worse probability estimates by Brier score. These results support further measurement work, not a claim of validated governance forecasting. Details, per-fold results, and uncertainty limits are in [METHODOLOGY.md](docs/METHODOLOGY.md) and the site's Forecast lab.
-
-## Rebuild the research outputs
-
-Python 3.11+ is recommended; this prototype was built and checked with Python 3.13. Downloaded source data and intermediate artifacts stay in ignored `.cache/`.
+Python 3.11+ is recommended (checked with Python 3.13). Raw corpora, model weights, and intermediate artifacts stay in ignored `.cache/`.
 
 ```powershell
 python -m venv .venv
 .venv\Scripts\python -m pip install -r requirements.txt
+
+# Strict lint, typing, and offline tests
+.venv\Scripts\ruff check manifold tests/test_manifold_core.py tests/test_sources.py tests/test_dynamics_forecast.py tests/test_ica_lens.py tests/test_benchmarks.py tests/test_cultural_manifold.py tests/test_cultural_circuits.py tests/test_domestic_dynamics.py tests/test_ai_attitudes.py tests/test_ai_attitudes_2026.py
+.venv\Scripts\pyright manifold
+.venv\Scripts\python -W ignore::DeprecationWarning -m unittest discover -s tests -v
+.venv\Scripts\python -m pytest tests/test_ica_lens.py -q
+
+# Rebuild core institutional atlas & analysis modules
 .venv\Scripts\python scripts/ingest.py
 .venv\Scripts\python scripts/build_atlas.py
-.venv\Scripts\python -m unittest discover -s tests -v
+.venv\Scripts\python -m manifold.cultural_manifold
+.venv\Scripts\python -m manifold.cultural_circuits
+.venv\Scripts\python -m manifold.domestic_dynamics
+.venv\Scripts\python -m manifold.ai_attitudes
+.venv\Scripts\python -m manifold.ai_attitudes_2026
 ```
 
-Ingestion verifies pinned source SHA-256 checksums. `scripts/ingest.py --offline` reuses a verified existing cache. Building the atlas fits the retrospective projections separately from the training-only transformations used for prediction. The first UMAP run may take longer while numerical kernels compile.
+The GitHub Actions workflow in [.github/workflows/check.yml](.github/workflows/check.yml) runs `ruff`, `pyright`, unit tests, `pytest`, and `npm run build` on every push and pull request.
 
-## The richer text direction
+---
 
-The intended representation combines a large, expandable set of **named LLM-scored concepts** with learned document embeddings and other measured evidence. One integrated national profile will retain source contributions underneath. Domestic news, official documents, social discourse, and cultural expression are candidate channels; publication volume must not determine a country's position.
+## Documentation & attribution
 
-The first country-text comparison focuses on **China, Rwanda, Ukraine, and India**. Source channels stay separate during calibration; their eventual weights have not been selected.
-
-The confirmed scale is thousands of total features: many named concepts complemented by large learned embeddings. Material outcomes, adaptation, policy implementation capacity, and trust are central interests. The institutional baseline is not the limit of that representation.
-
-The implementation includes a **31-concept starter dictionary** and a separate **3,072-dimensional document embedding adapter**. Provider adapters are offline by default. The first authorized live run on 28 October 2026 produced embeddings for eight Columbia calibration articles and twelve country excerpts. The country concept run used an eight-concept subset to test material conditions, implementation, adaptation and trust. The **Text space** view now projects the twelve country embeddings into a shared PCA frame, retaining **54.61% of document-reference variance**. It preserves separate publisher-balanced news and official centroids and uses all 3,072 coordinates for neighbor distances. There is no combined national text vector or joint institutional/text distance while channel weights remain unselected. See [how the text map works](docs/TEXT_ATLAS.md), the [pilot findings](docs/PILOT_RUN_2026-10-28.md) and the [embedding protocol](docs/EMBEDDINGS.md).
-
-```powershell
-.venv\Scripts\python scripts/embedding_pilot.py --input .cache/columbia-pilot.jsonl
-```
-
-This approach is inspired by the author's Columbia media-framing project: language-model ratings on explicit semantic axes, followed by aggregation and geometric analysis. The new text pilot adds source balancing, evidence validation, explicit unknowns, prompt/model versioning, and resumable execution. Named-concept scores remain outside both maps during calibration. Document embeddings are inspectable in their own experimental view and do not alter the global institutional coordinates.
-
-To regenerate the text geometry from the already-computed private embeddings, run `.venv\Scripts\python scripts/build_text_atlas.py`. This makes no API calls and exports derived coordinates and aggregate counts without source text or full vectors.
-
-The local Columbia calibration contains eight deduplicated articles from eight publishers. Its initial offline preview made zero API calls; the later authorized live run is recorded separately. The articles have no inferred national attribution and cannot populate country profiles. Source texts, quotations, model responses and vectors stay in ignored local storage. The site's Evidence view shows only an aggregate processing snapshot.
-
-```powershell
-.venv\Scripts\python scripts/text_pilot.py --input .cache/columbia-pilot.jsonl --config config/columbia_frames.json
-```
-
-That command previews an already prepared local subset. To prepare your own subset from the original project, run `scripts/prepare_columbia_pilot.py --input PATH_TO_PARQUET`; repeat `--input` to combine files. The original files are not distributed here. See the [Columbia inspiration audit](docs/COLUMBIA_INSPIRATION.md) for what carries over and what changes.
-
-See [TEXT_MEASUREMENTS.md](docs/TEXT_MEASUREMENTS.md) for the local pilot format, preview and execution commands, free-tier configuration, and its limits. API keys belong only in the ignored local `.env` file or the Python process environment. No API key is required or sent by the website. No paid API usage is authorized; execution requires explicit confirmation of a free-tier project.
-
-## What the picture means
-
-The 3D scene is a projection of selected measurements, not a demonstration that societies literally occupy a three-dimensional manifold. Its neighbors, coverage, feature values, and diagnostics make that projection inspectable. The institutional baseline reflects a particular expert-coded source and does not encompass a country's culture or all perspectives within it.
-
-The event experiment uses V-Dem's regime categories and retrospective revised data. It is an evaluation of a specific measurable target, not a general revolution detector, a causal model of history, or a validated policy simulator. Past and future records are separated in model fitting, but historical source revisions still limit claims about what would have been knowable at the time.
-
-Read the [research vision](docs/VISION.md), [source audit](docs/DATA_SOURCES.md), [methodology](docs/METHODOLOGY.md), and [browser data contract](docs/DATA_CONTRACT.md). These distinguish implemented behavior from research questions and future integrations.
-
-The [outcome and trust source plan](docs/OUTCOME_SOURCES.md) records verified coverage for the four-country comparison, including publicly accessible material outcomes and the limits of Edelman, WVS, and other survey sources. Those additional datasets have not yet been integrated into the map.
-
-## Verification
-
-All **101 offline tests pass**, covering temporal evaluation, missingness, source balancing, request quotas, resumability, evidence validation, embedding contracts, reviewed feature selection and derived-geometry exports. The production site builds successfully. Initial-release browser checks covered historical identities, timeline playback, PCA/UMAP switching, camera orbit/zoom, whitespace deselection, excluded records, and the forecast/evidence views, with no console errors observed. The new Text space interaction/layout has not been browser-verified: app approval timed out before input. Its actual numerical geometry was independently rendered and inspected in the documentation figure. Live concept and embedding requests have run on the user's declared free account; this expansion reused those vectors without additional API calls. Passing response checks does not establish measurement validity: review found unsupported inferences from proposed policies to delivered outcomes, documented in the [pilot report](docs/PILOT_RUN_2026-10-28.md).
-
-![The forecast lab reports the first experiment's negative result](docs/images/forecast-lab.png)
-
-![Initial atlas interface, before the expansion to 258 indicators](docs/images/atlas-desktop.png)
-
-The institutional screenshot shows the initial interface and its earlier 184-feature dataset. Current numerical outputs are the expanded release described above.
-
-The included [GitHub Actions workflow](.github/workflows/check.yml) runs offline tests and a static build on pushes and pull requests. Check [the repository's Actions page](https://github.com/maxchelminski/manifold-of-state/actions) for remote run results. The workflow does not deploy a hosted website or make provider API calls.
-
-## Attribution and rights
-
-V-Dem-derived atlas data is **CC BY-SA 4.0**; see [DATA_LICENSE.md](DATA_LICENSE.md) for attribution, transformations, and scope. Software licensing for this new repository has not yet been selected. The Columbia source files and Eigenpolitics thesis are not copied into this repository.
+- [docs/PAPER_DRAFT_2026.md](docs/PAPER_DRAFT_2026.md) — full draft paper with tables, methods, and limitations
+- [docs/METHODOLOGY.md](docs/METHODOLOGY.md) — modeling protocol, coverage gates, and chronological splits
+- [docs/VISION.md](docs/VISION.md) — original project design and open research questions
+- [docs/DATA_SOURCES.md](docs/DATA_SOURCES.md) — source audit and checksum verification
+- [DATA_LICENSE.md](DATA_LICENSE.md) — V-Dem-derived atlas data is **CC BY-SA 4.0**; transformations and scope are documented there

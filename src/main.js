@@ -9,7 +9,7 @@ const pct = number => Number.isFinite(number) ? `${fmt(number * 100, 1)}%` : '�
 const safeUrl = value => { try { const url = new URL(value); return ['https:', 'http:'].includes(url.protocol) ? esc(url.href) : '#'; } catch { return '#'; } };
 const palette = ['#a7ceb8', '#e7b685', '#97b5df', '#ccabd5', '#e0cf81', '#8fcbd0', '#d8989f', '#8f9c5b', '#c0c7cb', '#db7c66'];
 let data, scene, timer, selected = null, year, embedding = 'pca', mode = 'atlas', trails = true, search = '';
-let pilotStatus = null, textSearch = '';
+let pilotStatus = null, textSearch = '', trajectoryCones = null, showCone = false;
 let countryMap = new Map(), yearMap = new Map(), observationMap = new Map(), excludedMap = new Map(), regionColors = new Map();
 const colorFor = region => regionColors.get(region) || '#aeb9c6';
 const countryName = id => countryMap.get(id)?.name || id;
@@ -37,7 +37,7 @@ app.innerHTML = `
     <main class="main-panel">
       <section id="atlas-view" class="atlas-view" aria-label="State space explorer">
         <div class="chart-heading"><div><span class="eyebrow">GLOBAL STATE SPACE</span><h2 id="chart-title">A world of political systems</h2></div><div class="projection-control"><label for="projection">PROJECTION</label><select id="projection" aria-label="Projection"><option value="pca">PCA · linear</option></select></div></div>
-        <div class="scene-wrap"><div id="scene" class="scene"></div><div class="chart-watermark" id="year-watermark">—</div><div class="chart-meta"><span class="status-dot"></span><span id="visible-count">Loading observations</span></div><div id="scene-status" class="scene-status" role="status"><span class="loader"></span><strong>Opening the atlas</strong><p>Loading recorded observations and fitted projections.</p></div><div class="chart-toolbar" aria-label="Chart controls"><button id="zoom-in" title="Zoom in" aria-label="Zoom in">+</button><button id="zoom-out" title="Zoom out" aria-label="Zoom out">−</button><span></span><button id="reset-view" title="Reset camera" aria-label="Reset camera">↺</button></div><div class="chart-caption"><span>DRAG TO ORBIT <i>·</i> SCROLL TO ZOOM</span><button id="trail-toggle" aria-pressed="true"><i></i> Historical trail</button></div><div id="tooltip" class="tooltip" role="status" hidden></div></div>
+        <div class="scene-wrap"><div id="scene" class="scene"></div><div class="chart-watermark" id="year-watermark">—</div><div class="chart-meta"><span class="status-dot"></span><span id="visible-count">Loading observations</span></div><div id="scene-status" class="scene-status" role="status"><span class="loader"></span><strong>Opening the atlas</strong><p>Loading recorded observations and fitted projections.</p></div><div class="chart-toolbar" aria-label="Chart controls"><button id="zoom-in" title="Zoom in" aria-label="Zoom in">+</button><button id="zoom-out" title="Zoom out" aria-label="Zoom out">−</button><span></span><button id="reset-view" title="Reset camera" aria-label="Reset camera">↺</button></div><div class="chart-caption"><span>DRAG TO ORBIT <i>·</i> SCROLL TO ZOOM</span><div class="caption-toggles"><button id="cone-toggle" aria-pressed="false" disabled title="Trajectory cones unavailable"><i></i> Trajectory cone</button><button id="trail-toggle" aria-pressed="true"><i></i> Historical trail</button></div></div><div id="tooltip" class="tooltip" role="status" hidden></div></div>
         <div class="legend" id="legend" aria-label="Region legend"></div>
         <div class="timeline"><div class="timeline-top"><div><span class="eyebrow">TIME TRAVEL</span><span class="year-value" id="year-label">—</span></div><p id="year-summary">One bubble. One country. One year.</p><button id="play" aria-label="Play timeline" aria-pressed="false"><span>▶</span> Play</button></div><input id="year-slider" type="range" min="1945" max="2025" value="2025" aria-label="Observation year" disabled/><div class="timeline-ticks" id="timeline-ticks"></div></div>
         <div class="atlas-footnote"><span id="dataset-summary">Preparing data</span><button data-open="methods">Projection notes ↗</button></div>
@@ -90,15 +90,39 @@ function renderInspector() {
   const history = data.observations.filter(o => o.country === selected).map(o => o.year);
   const trailCoverage = data.observations.filter(o => o.country === selected && o.year <= year).map(o => o.coverage);
   const coverageVaries = trailCoverage.length > 1 && Math.max(...trailCoverage) - Math.min(...trailCoverage) >= 0.1;
+  const coneEntry = embedding === 'pca' ? trajectoryCones?.cones?.[selected] : null;
+  const coneMeta = coneEntry ? `<div class="cone-meta"><span>PCA cone · ${coneEntry.origin_year}</span><strong>1 yr speed ${fmt(coneEntry.kinetic_speed_1yr, 2)}</strong></div>` : '';
   $('#inspector').innerHTML = `<div class="inspector-top"><span class="eyebrow">COUNTRY LENS</span><button id="clear-selection" aria-label="Clear country selection">×</button></div><div class="country-title"><span class="country-code" style="--region:${colorFor(country.region)}">${esc(countryCode(country))}</span><h2>${esc(country.name)}</h2><p>${esc(country.region)} <span>·</span> ${year}</p>${observation?.historical_name && observation.historical_name !== country.name ? `<p class="historical-name">Recorded as <strong>${esc(observation.historical_name)}</strong> in this year.</p>` : ''}</div>${!observation ? unavailableRecord(country, history) : `
-    <div class="regime-block"><span class="eyebrow">SOURCE-DEFINED REGIME</span><strong>${esc(observation.regime?.label || 'Not classified')}</strong><span class="muted">Recorded category, not inferred from the map.</span></div>
+    <div class="regime-block"><span class="eyebrow">SOURCE-DEFINED REGIME</span><strong>${esc(observation.regime?.label || 'Not classified')}</strong><span class="muted">Recorded category, not inferred from the map.</span>${coneMeta}</div>
     <div class="coverage-block"><div><span>All retained-feature coverage</span><strong>${pct(observation.coverage)}</strong></div><div class="coverage-track"><span style="width:${Math.max(0, Math.min(1, observation.coverage || 0)) * 100}%"></span></div><p>${observation.observed_features ?? observation.values.filter(Number.isFinite).length} of ${observation.feature_count ?? data.features.length} retained measurements observed. ${fmt(observation.imputed_features ?? data.features.length - observation.values.filter(Number.isFinite).length, 0)} filled with reference medians.</p>${coverageDetail(observation)}${coverageVaries ? `<p>Coverage along this trail ranges from ${pct(Math.min(...trailCoverage))} to ${pct(Math.max(...trailCoverage))}. Some apparent movement may reflect missing measurements filled with reference medians.</p>` : ''}</div>
     <div class="inspector-section"><div class="section-title"><h3>Closest measured profiles</h3><span>↔</span></div><p class="microcopy">Same-year neighbors in the high-dimensional analysis space.</p><div class="neighbors">${(observation.neighbors || []).slice(0, 5).map((n, i) => `<button data-country="${esc(n.country)}"><span class="rank">0${i + 1}</span><span>${esc(countryName(n.country))}</span><small>${fmt(n.distance)}</small></button>`).join('') || '<p class="muted">No neighbors provided.</p>'}</div><span class="microcopy">Lower distance means more similar measured profiles.</span></div>
     <details class="feature-details"><summary>Inspect raw measurements <span>${data.features.length}</span></summary><div class="feature-values">${data.features.map((f, i) => `<div><span>${esc(f.label)}<small>${esc(f.group)} · ${esc(f.unit || f.source)}</small></span><strong>${Number.isFinite(observation.values[i]) ? fmt(observation.values[i], 3) : '<span class="missing">missing</span>'}</strong></div>`).join('')}</div></details>
     <div class="inspector-note"><span class="note-mark">↳</span><p>Profiles follow source country identity conventions. A continuous identifier does not imply unchanged borders or uninterrupted state identity. Similarity describes recorded indicators, not societal quality.</p></div>`}`;
 }
+function updateConeControl() {
+  const btn = $('#cone-toggle');
+  if (!btn) return;
+  if (!trajectoryCones) {
+    btn.disabled = true;
+    btn.setAttribute('aria-pressed', 'false');
+    btn.title = 'Trajectory cones unavailable';
+    return;
+  }
+  const isPca = embedding === 'pca';
+  const entry = selected ? trajectoryCones.cones[selected] : null;
+  btn.disabled = !isPca;
+  btn.setAttribute('aria-pressed', String(showCone && isPca));
+  btn.title = !isPca
+    ? 'Trajectory cones use the shared 3D PCA frame (switch projection to PCA)'
+    : entry
+      ? `1–3 yr PCA cone · origin ${entry.origin_year} · 1 yr speed ${fmt(entry.kinetic_speed_1yr, 2)}`
+      : selected
+        ? 'No trajectory cone available for selected country'
+        : 'Show 1–3 yr forward trajectory cone (PCA only)';
+}
 function updateScene() {
-  scene?.update({ data, embedding, activeYear: year, selectedCountry: selected, trails });
+  scene?.update({ data, embedding, activeYear: year, selectedCountry: selected, trails, trajectoryCones, showTrajectoryCone: showCone });
+  updateConeControl();
   const count = observationsAtYear().filter(o => o.positions?.[embedding]).length;
   $('#visible-count').textContent = `${count} country states · ${year}`;
   $('#year-watermark').textContent = year;
@@ -186,6 +210,17 @@ async function loadPilotStatus() {
     if (data && mode === 'evidence') renderEvidence();
   } catch { /* Optional public summary is absent; retain the planned-pilot view. */ }
 }
+async function loadTrajectoryCones() {
+  try {
+    const response = await fetch(`${import.meta.env.BASE_URL}data/trajectory-cones.json`);
+    if (!response.ok) return;
+    const value = await response.json();
+    if (value.schema_version !== '1.0' || value.kind !== 'trajectory_cones' || !value.cones || typeof value.cones !== 'object') return;
+    trajectoryCones = value;
+    updateConeControl();
+    if (data) { renderInspector(); updateScene(); }
+  } catch { /* Optional trajectory-cone overlay is absent; keep toggle disabled. */ }
+}
 function renderEvidence() {
   const text = data.text_layer || {};
   $('#evidence-view').innerHTML = `
@@ -260,10 +295,11 @@ document.addEventListener('click', event => {
 });
 $('#country-search').addEventListener('input', event => { if (mode === 'text') textSearch = event.target.value.toLowerCase().trim(); else search = event.target.value.toLowerCase().trim(); renderCountries(); });
 $('#show-all').addEventListener('click', event => { showAll = !showAll; event.currentTarget.textContent = showAll ? 'Focus countries ↗' : 'All countries ↗'; event.currentTarget.setAttribute('aria-pressed', showAll); if (data) renderCountries(); });
-$('#projection').addEventListener('change', event => { embedding = event.target.value; updateScene(); renderMethods(); });
+$('#projection').addEventListener('change', event => { embedding = event.target.value; updateScene(); renderInspector(); renderMethods(); });
 $('#year-slider').addEventListener('input', event => { stopPlayback(); setYear(Number(event.target.value)); });
 $('#play').addEventListener('click', () => { if (!data) return; if (timer) return stopPlayback(); if (year === Math.max(...data.years)) setYear(Math.min(...data.years)); $('#play').innerHTML = '<span>Ⅱ</span> Pause'; $('#play').setAttribute('aria-label', 'Pause timeline'); $('#play').setAttribute('aria-pressed', 'true'); timer = setInterval(() => { const index = data.years.indexOf(year); if (index >= data.years.length - 1) stopPlayback(); else setYear(data.years[index + 1]); }, 750); });
 $('#trail-toggle').addEventListener('click', event => { trails = !trails; event.currentTarget.setAttribute('aria-pressed', trails); if (data) updateScene(); });
+$('#cone-toggle').addEventListener('click', () => { if (!trajectoryCones || embedding !== 'pca') return; showCone = !showCone; updateConeControl(); if (data) { renderInspector(); updateScene(); } });
 $('#zoom-in').addEventListener('click', () => scene?.zoom(0.8)); $('#zoom-out').addEventListener('click', () => scene?.zoom(1.25)); $('#reset-view').addEventListener('click', () => scene?.reset());
 $('#close-methods').addEventListener('click', () => $('#methods-dialog').close());
 $('#methods-dialog').addEventListener('click', event => { if (event.target === $('#methods-dialog')) { const rect = event.target.getBoundingClientRect(); if (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom) event.target.close(); } });
@@ -271,4 +307,5 @@ document.addEventListener('keydown', event => { if (event.key === '/' && !['INPU
 window.addEventListener('pagehide', () => { stopPlayback(); scene?.dispose(); textAtlas.dispose(); });
 load();
 loadPilotStatus();
+loadTrajectoryCones();
 textAtlas.load();

@@ -48,6 +48,8 @@ export function createAtlasScene(host, { onSelect, onHover, colorFor, pointRadiu
   scene.add(selection);
   let trail = new THREE.Group();
   scene.add(trail);
+  let cone = new THREE.Group();
+  scene.add(cone);
   const labelLayer = document.createElement('div');
   labelLayer.className = 'scene-labels';
   host.appendChild(labelLayer);
@@ -56,6 +58,7 @@ export function createAtlasScene(host, { onSelect, onHover, colorFor, pointRadiu
   const dummy = new THREE.Object3D();
   const temp = new THREE.Vector3();
   let atlas, projection = 'pca', year, selected, scale = 1, visible = [], labels = [], showTrails = true;
+  let coneData = null, showCone = false;
   let down, hoverEvent, frame, destroyed = false, running = true;
 
   function size() {
@@ -87,6 +90,75 @@ export function createAtlasScene(host, { onSelect, onHover, colorFor, pointRadiu
     const waypointPoints = history.filter((o, i) => o.year % 10 === 0 || i === 0).map(position);
     if (waypointPoints.length) trail.add(new THREE.Points(new THREE.BufferGeometry().setFromPoints(waypointPoints), new THREE.PointsMaterial({ color: 0xf0f3dd, size: 0.075, sizeAttenuation: true, transparent: true, opacity: 0.9 })));
   }
+  function clearCone() {
+    scene.remove(cone);
+    cone.traverse(child => { child.geometry?.dispose(); if (Array.isArray(child.material)) child.material.forEach(m => m.dispose()); else child.material?.dispose(); });
+    cone = new THREE.Group(); scene.add(cone);
+  }
+  function buildCone() {
+    clearCone();
+    if (!showCone || projection !== 'pca' || !selected || !coneData?.cones) return;
+    const entry = coneData.cones[selected];
+    if (!entry || !Array.isArray(entry.origin) || !Array.isArray(entry.median_path) || !entry.median_path.length) return;
+    const toVec = coords => new THREE.Vector3(...coords).multiplyScalar(scale);
+    const originVec = toVec(entry.origin);
+    const medianVecs = entry.median_path.filter(p => Array.isArray(p) && p.length === 3).map(toVec);
+    if (!medianVecs.length) return;
+
+    // Subtle translucent sample trajectories branching from origin
+    if (Array.isArray(entry.sample_paths) && entry.sample_paths.length) {
+      const sampleSegments = [];
+      for (const path of entry.sample_paths) {
+        if (!Array.isArray(path) || !path.length) continue;
+        let prev = originVec;
+        for (const step of path) {
+          if (!Array.isArray(step) || step.length !== 3) continue;
+          const next = toVec(step);
+          sampleSegments.push(prev, next);
+          prev = next;
+        }
+      }
+      if (sampleSegments.length) {
+        cone.add(new THREE.LineSegments(
+          new THREE.BufferGeometry().setFromPoints(sampleSegments),
+          new THREE.LineBasicMaterial({ color: 0x6fd0ce, transparent: true, opacity: 0.22, depthWrite: false })
+        ));
+      }
+    }
+
+    // Bright cyan-amber median forward line (origin -> t+1 -> t+2 -> t+3)
+    const medianLine = new THREE.Line(
+      new THREE.BufferGeometry().setFromPoints([originVec, ...medianVecs]),
+      new THREE.LineBasicMaterial({ color: 0x66d6d2, transparent: true, opacity: 0.95 })
+    );
+    cone.add(medianLine);
+    cone.add(new THREE.Points(
+      new THREE.BufferGeometry().setFromPoints(medianVecs),
+      new THREE.PointsMaterial({ color: 0xf0b868, size: 0.09, sizeAttenuation: true, transparent: true, opacity: 0.95 })
+    ));
+
+    // Translucent 50% and 90% uncertainty spheres at each forward horizon
+    const r50 = Array.isArray(entry.radius_50) ? entry.radius_50 : [];
+    const r90 = Array.isArray(entry.radius_90) ? entry.radius_90 : [];
+    medianVecs.forEach((center, i) => {
+      if (Number.isFinite(r50[i]) && r50[i] > 0) {
+        const inner = new THREE.Mesh(
+          new THREE.SphereGeometry(r50[i] * scale, 18, 12),
+          new THREE.MeshBasicMaterial({ color: 0x66d6d2, transparent: true, opacity: 0.16, depthWrite: false })
+        );
+        inner.position.copy(center);
+        cone.add(inner);
+      }
+      if (Number.isFinite(r90[i]) && r90[i] > 0) {
+        const outer = new THREE.Mesh(
+          new THREE.SphereGeometry(r90[i] * scale, 18, 12),
+          new THREE.MeshBasicMaterial({ color: 0xf0b868, wireframe: true, transparent: true, opacity: 0.16, depthWrite: false })
+        );
+        outer.position.copy(center);
+        cone.add(outer);
+      }
+    });
+  }
   function rebuild() {
     if (!atlas) return;
     visible = atlas.observations.filter(o => o.year === year && Array.isArray(o.positions?.[projection]));
@@ -115,6 +187,7 @@ export function createAtlasScene(host, { onSelect, onHover, colorFor, pointRadiu
       labels.push({ el, position: new THREE.Vector3().setComponent(dimension, 9.2) });
     }
     buildTrail();
+    buildCone();
     onHover(null);
   }
   function hit(event) {
@@ -156,8 +229,10 @@ export function createAtlasScene(host, { onSelect, onHover, colorFor, pointRadiu
   }
   animate();
   return {
-    update({ data, embedding, activeYear, selectedCountry, trails }) {
+    update({ data, embedding, activeYear, selectedCountry, trails, trajectoryCones, showTrajectoryCone }) {
       atlas = data; projection = embedding; year = activeYear; selected = selectedCountry; showTrails = trails;
+      if (trajectoryCones !== undefined) coneData = trajectoryCones;
+      if (showTrajectoryCone !== undefined) showCone = Boolean(showTrajectoryCone);
       let extent = Number.isFinite(atlas.global_scale_extent) && atlas.global_scale_extent > 0 ? atlas.global_scale_extent : 1;
       for (const observation of atlas.observations) for (const coordinate of observation.positions?.[projection] || []) extent = Math.max(extent, Math.abs(coordinate));
       scale = 8 / extent;
@@ -171,7 +246,7 @@ export function createAtlasScene(host, { onSelect, onHover, colorFor, pointRadiu
       if (running) { size(); animate(); } else { cancelAnimationFrame(frame); hoverEvent = null; onHover(null); }
     },
     dispose() {
-      destroyed = true; cancelAnimationFrame(frame); resizeObserver.disconnect(); controls.dispose(); clearTrail();
+      destroyed = true; cancelAnimationFrame(frame); resizeObserver.disconnect(); controls.dispose(); clearTrail(); clearCone();
       renderer.domElement.removeEventListener('pointerdown', pointerDown); renderer.domElement.removeEventListener('pointerup', pointerUp);
       renderer.domElement.removeEventListener('pointermove', pointerMove); renderer.domElement.removeEventListener('pointerleave', pointerLeave);
       cloud?.dispose(); sphereGeometry.dispose(); sphereMaterial.dispose();
