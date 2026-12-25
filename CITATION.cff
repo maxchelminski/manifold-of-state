@@ -1,0 +1,37 @@
+cff-version: 1.2.0
+message: >-
+  Please cite this repository when referencing the Manifold of State research
+  or codebase. Cite V-Dem, World Bank WDI, UCDP/PRIO, UNGDC, and other source
+  datasets separately under their respective licenses.
+type: software
+license: MIT
+title: "Manifold of State"
+repository-code: "https://github.com/maxchelminski/manifold-of-state"
+authors:
+  - family-names: Chelminski
+    given-names: Maximilian
+abstract: >-
+  An empirical investigation and interactive 3D atlas testing whether historical
+  nation-states evolve along a high-dimensional dynamical manifold, and whether
+  language-model mechanistic interpretability (ICA Lens on Qwen3.5-9B-Base)
+  recovers orthogonal cultural formations beyond standard macroeconomic and
+  institutional indicators. Combines 80 years of V-Dem, World Bank, and UCDP
+  panels with kinetic instability forecasting, multi-neuron cultural circuits,
+  two-way fixed-effects lead-lag tests, and post-GenAI global AI attitude
+  analysis.
+keywords:
+  - cliodynamics
+  - dynamical systems
+  - mechanistic interpretability
+  - ICA Lens
+  - political science
+  - state capacity
+  - cultural dimensions
+preferred-citation:
+  type: unpublished
+  title: "Kinetic Instability and Cross-Lingual Political State Manifolds via Independent Component Analysis of Language Models"
+  authors:
+    - family-names: Chelminski
+      given-names: Maximilian
+  year: 2026
+  notes: "Working paper draft (docs/PAPER_DRAFT_2026.md)"

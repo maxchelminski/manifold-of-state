@@ -109,4 +109,6 @@ The GitHub Actions workflow in [.github/workflows/check.yml](.github/workflows/c
 - [docs/METHODOLOGY.md](docs/METHODOLOGY.md) — modeling protocol, coverage gates, and chronological splits
 - [docs/VISION.md](docs/VISION.md) — original project design and open research questions
 - [docs/DATA_SOURCES.md](docs/DATA_SOURCES.md) — source audit and checksum verification
-- [DATA_LICENSE.md](DATA_LICENSE.md) — V-Dem-derived atlas data is **CC BY-SA 4.0**; transformations and scope are documented there
+- [LICENSE](LICENSE) — original software and project documentation are licensed under the **MIT License** (`Copyright (c) 2026 Maximilian Chelminski`)
+- [CITATION.cff](CITATION.cff) — machine-readable citation metadata (adds GitHub's *Cite this repository* button)
+- [DATA_LICENSE.md](DATA_LICENSE.md) — V-Dem-derived atlas data is **CC BY-SA 4.0**; third-party datasets retain their respective licenses and attribution
