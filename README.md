@@ -1,12 +1,10 @@
 # Manifold of State
 
-*Can we model historical societies as points along a high-dimensional manifold — and can modern language-model interpretability measure the social and cultural formations that traditional indicators miss?*
+*Can we model historical societies as points along a high-dimensional manifold, and can modern LLM interpretability allow us to quantify social and cultural formations that standard indicators do not directly speak to?*
 
-I came to this project from a background in economics and quantitative social science, after spending a lot of time wondering how far relatively simple, disciplined mathematics can actually take us when studying complex human systems. Critics of cliodynamics make a serious objection: the social formations of the past cannot, and should not, be reduced to quantifiable points in phase space, because doing so flattens each society's particular circumstances, cultural norms, and internal dynamics. That skepticism deserves an honest empirical test rather than a hand-wave.
+I came to this project from a background in economics and quantitative social science, after spending a lot of time wondering how far relatively simple mathematics can actually take us when studying complex human systems. Critics of cliodynamics make a serious objection: the social formations of the past cannot, and should not, be reduced to quantifiable points in phase space, because doing so flattens each society's particular circumstances, cultural norms, and internal dynamics. That skepticism deserves an honest empirical test rather than a hand-wave.
 
 My working hypothesis is that there exists a probabilistic order governing how states evolve — one where societies occupy a high-dimensional manifold with basins of attraction pulling them toward stable equilibria, saddle points hosting periods of transition, and familiar economic regularities like the Kuznets curve appearing as low-dimensional slices of that deeper geometry. To test this with statistical rigor, I combined institutional and macroeconomic panels (`13,380` country-years, `1945–2025`) with a late-2026 mechanistic interpretability method, **ICA Lens**, applied to **`Qwen/Qwen3.5-9B-Base`** across thousands of diplomatic, central bank, and parliamentary texts.
-
-*(This repository is separate from [Eigen-Politics](https://maxchelminski.github.io/eigenpolitics/), my Columbia M.A. thesis on spectral graph theory and random walks in the US Senate.)*
 
 ---
 
