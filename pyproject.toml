@@ -1,0 +1,65 @@
+[build-system]
+requires = ["setuptools>=75.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "manifold-of-state"
+version = "0.2.0"
+description = "Strictly typed institutional, material, and ICA Lens interpretability manifold pipeline."
+requires-python = ">=3.11"
+dependencies = [
+    "numpy>=2.2.6",
+    "pandas>=2.2.3",
+    "scipy>=1.16.3",
+    "scikit-learn>=1.6.1",
+    "umap-learn>=0.5.11",
+    "pyarrow>=22.0.0",
+]
+
+[project.optional-dependencies]
+dev = ["ruff>=0.11.0", "pyright>=1.1.390"]
+
+[tool.setuptools.packages.find]
+include = ["manifold*"]
+
+[tool.ruff]
+target-version = "py313"
+line-length = 100
+src = ["manifold", "tests"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["manifold"]
+
+[tool.ruff.lint]
+select = [
+    "E",
+    "F",
+    "I",
+    "UP",
+    "B",
+    "SIM",
+    "ANN",
+    "BLE",
+    "C901",
+    "PLR0912",
+    "PLR0915",
+    "RUF",
+]
+ignore = ["ANN401"]
+
+[tool.ruff.lint.mccabe]
+max-complexity = 8
+
+[tool.ruff.lint.pylint]
+max-branches = 8
+max-statements = 35
+
+[tool.pyright]
+pythonVersion = "3.13"
+typeCheckingMode = "strict"
+include = ["manifold"]
+exclude = [".venv", ".cache", "node_modules", "dist", "scripts"]
+reportMissingTypeStubs = "none"
+reportUnknownMemberType = "none"
+reportUnknownVariableType = "none"
+reportUnknownArgumentType = "none"
