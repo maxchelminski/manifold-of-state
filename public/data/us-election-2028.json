@@ -1,0 +1,3847 @@
+{
+  "generated_at": "2026-12-25T17:43:47Z",
+  "target_cycle": 2028,
+  "incumbent_party": "R",
+  "data_as_of": "2026-10",
+  "months_remaining_to_oct_2028": 24,
+  "leakage_guard": "Strictly Jan-Oct (Q01-Q03); zero post-October data.",
+  "methodology": {
+    "national": "Equal-weight orthogonal Ridge ensemble (ch_attitude, ch_material, ch_news)",
+    "uncertainty": "Exact refit LOO Student-t scale + horizon inflation prior to Oct 2028",
+    "electoral_college": "10,000-draw hierarchical Student-t MC (rho_reg=0.35, sigma_state=2.8 pp, df=8)",
+    "prior_leans_year": 2024
+  },
+  "inputs_2028_latest": {
+    "umcsent_q3": 49.27,
+    "cpi_yoy_q3": 4.24,
+    "gas_yoy_q3": 32.88,
+    "duration_vs_headline_gap_q3": 2.096,
+    "news_sent_q3": 0.022,
+    "epu_q3": 266.21,
+    "is_midterm": 0.0,
+    "two_term_fatigue": 0.0
+  },
+  "forecast_2028": {
+    "n_sims": 10000,
+    "incumbent_party": "R",
+    "nat_margin_mean": -2.3,
+    "nat_sigma_eff": 8.65,
+    "nat_df": 19,
+    "p_inc_ec_win": 0.4226,
+    "p_inc_pop_win": 0.4009,
+    "p_split_pop_ec": 0.0519,
+    "p_tie": 0.0008,
+    "ev_median": 249,
+    "ev_p10": 126,
+    "ev_p90": 357,
+    "states": [
+      {
+        "state_po": "AK",
+        "ev": 3,
+        "region": "WE",
+        "lean_inc_pp": 12.3,
+        "expected_margin_inc_pp": 10.0,
+        "p_inc_win": 0.8558,
+        "is_swing": false
+      },
+      {
+        "state_po": "AL",
+        "ev": 9,
+        "region": "SO",
+        "lean_inc_pp": 29.38,
+        "expected_margin_inc_pp": 27.08,
+        "p_inc_win": 0.9959,
+        "is_swing": false
+      },
+      {
+        "state_po": "AR",
+        "ev": 6,
+        "region": "SO",
+        "lean_inc_pp": 29.84,
+        "expected_margin_inc_pp": 27.54,
+        "p_inc_win": 0.9968,
+        "is_swing": false
+      },
+      {
+        "state_po": "AZ",
+        "ev": 11,
+        "region": "WE",
+        "lean_inc_pp": 4.09,
+        "expected_margin_inc_pp": 1.79,
+        "p_inc_win": 0.571,
+        "is_swing": true
+      },
+      {
+        "state_po": "CA",
+        "ev": 54,
+        "region": "WE",
+        "lean_inc_pp": -22.3,
+        "expected_margin_inc_pp": -24.6,
+        "p_inc_win": 0.0058,
+        "is_swing": false
+      },
+      {
+        "state_po": "CO",
+        "ev": 10,
+        "region": "WE",
+        "lean_inc_pp": -12.8,
+        "expected_margin_inc_pp": -15.09,
+        "p_inc_win": 0.0572,
+        "is_swing": false
+      },
+      {
+        "state_po": "CT",
+        "ev": 7,
+        "region": "NE",
+        "lean_inc_pp": -16.26,
+        "expected_margin_inc_pp": -18.56,
+        "p_inc_win": 0.0241,
+        "is_swing": false
+      },
+      {
+        "state_po": "DC",
+        "ev": 3,
+        "region": "SO",
+        "lean_inc_pp": -88.13,
+        "expected_margin_inc_pp": -90.43,
+        "p_inc_win": 0.0,
+        "is_swing": false
+      },
+      {
+        "state_po": "DE",
+        "ev": 3,
+        "region": "SO",
+        "lean_inc_pp": -16.46,
+        "expected_margin_inc_pp": -18.76,
+        "p_inc_win": 0.0258,
+        "is_swing": false
+      },
+      {
+        "state_po": "FL",
+        "ev": 30,
+        "region": "SO",
+        "lean_inc_pp": 11.72,
+        "expected_margin_inc_pp": 9.42,
+        "p_inc_win": 0.8408,
+        "is_swing": false
+      },
+      {
+        "state_po": "GA",
+        "ev": 16,
+        "region": "SO",
+        "lean_inc_pp": 0.71,
+        "expected_margin_inc_pp": -1.59,
+        "p_inc_win": 0.4342,
+        "is_swing": true
+      },
+      {
+        "state_po": "HI",
+        "ev": 4,
+        "region": "WE",
+        "lean_inc_pp": -25.06,
+        "expected_margin_inc_pp": -27.36,
+        "p_inc_win": 0.0025,
+        "is_swing": false
+      },
+      {
+        "state_po": "IA",
+        "ev": 6,
+        "region": "MW",
+        "lean_inc_pp": 11.94,
+        "expected_margin_inc_pp": 9.65,
+        "p_inc_win": 0.844,
+        "is_swing": false
+      },
+      {
+        "state_po": "ID",
+        "ev": 4,
+        "region": "WE",
+        "lean_inc_pp": 36.02,
+        "expected_margin_inc_pp": 33.72,
+        "p_inc_win": 0.9992,
+        "is_swing": false
+      },
+      {
+        "state_po": "IL",
+        "ev": 19,
+        "region": "MW",
+        "lean_inc_pp": -12.64,
+        "expected_margin_inc_pp": -14.93,
+        "p_inc_win": 0.0567,
+        "is_swing": false
+      },
+      {
+        "state_po": "IN",
+        "ev": 11,
+        "region": "MW",
+        "lean_inc_pp": 17.8,
+        "expected_margin_inc_pp": 15.51,
+        "p_inc_win": 0.9497,
+        "is_swing": false
+      },
+      {
+        "state_po": "KS",
+        "ev": 6,
+        "region": "MW",
+        "lean_inc_pp": 14.91,
+        "expected_margin_inc_pp": 12.61,
+        "p_inc_win": 0.9087,
+        "is_swing": false
+      },
+      {
+        "state_po": "KY",
+        "ev": 8,
+        "region": "SO",
+        "lean_inc_pp": 29.53,
+        "expected_margin_inc_pp": 27.23,
+        "p_inc_win": 0.996,
+        "is_swing": false
+      },
+      {
+        "state_po": "LA",
+        "ev": 8,
+        "region": "SO",
+        "lean_inc_pp": 20.85,
+        "expected_margin_inc_pp": 18.56,
+        "p_inc_win": 0.9721,
+        "is_swing": false
+      },
+      {
+        "state_po": "MA",
+        "ev": 11,
+        "region": "NE",
+        "lean_inc_pp": -27.41,
+        "expected_margin_inc_pp": -29.71,
+        "p_inc_win": 0.0009,
+        "is_swing": false
+      },
+      {
+        "state_po": "MD",
+        "ev": 10,
+        "region": "SO",
+        "lean_inc_pp": -31.01,
+        "expected_margin_inc_pp": -33.31,
+        "p_inc_win": 0.0004,
+        "is_swing": false
+      },
+      {
+        "state_po": "ME",
+        "ev": 4,
+        "region": "NE",
+        "lean_inc_pp": -8.59,
+        "expected_margin_inc_pp": -10.89,
+        "p_inc_win": 0.1224,
+        "is_swing": false
+      },
+      {
+        "state_po": "MI",
+        "ev": 15,
+        "region": "MW",
+        "lean_inc_pp": -0.06,
+        "expected_margin_inc_pp": -2.36,
+        "p_inc_win": 0.3962,
+        "is_swing": true
+      },
+      {
+        "state_po": "MN",
+        "ev": 10,
+        "region": "MW",
+        "lean_inc_pp": -5.85,
+        "expected_margin_inc_pp": -8.14,
+        "p_inc_win": 0.1944,
+        "is_swing": false
+      },
+      {
+        "state_po": "MO",
+        "ev": 10,
+        "region": "MW",
+        "lean_inc_pp": 17.17,
+        "expected_margin_inc_pp": 14.88,
+        "p_inc_win": 0.9436,
+        "is_swing": false
+      },
+      {
+        "state_po": "MS",
+        "ev": 6,
+        "region": "SO",
+        "lean_inc_pp": 21.64,
+        "expected_margin_inc_pp": 19.35,
+        "p_inc_win": 0.9761,
+        "is_swing": false
+      },
+      {
+        "state_po": "MT",
+        "ev": 4,
+        "region": "WE",
+        "lean_inc_pp": 19.08,
+        "expected_margin_inc_pp": 16.78,
+        "p_inc_win": 0.9598,
+        "is_swing": false
+      },
+      {
+        "state_po": "NC",
+        "ev": 16,
+        "region": "SO",
+        "lean_inc_pp": 1.76,
+        "expected_margin_inc_pp": -0.54,
+        "p_inc_win": 0.4759,
+        "is_swing": true
+      },
+      {
+        "state_po": "ND",
+        "ev": 3,
+        "region": "MW",
+        "lean_inc_pp": 35.89,
+        "expected_margin_inc_pp": 33.59,
+        "p_inc_win": 0.9991,
+        "is_swing": false
+      },
+      {
+        "state_po": "NE",
+        "ev": 5,
+        "region": "MW",
+        "lean_inc_pp": 19.34,
+        "expected_margin_inc_pp": 17.04,
+        "p_inc_win": 0.9645,
+        "is_swing": false
+      },
+      {
+        "state_po": "NH",
+        "ev": 4,
+        "region": "NE",
+        "lean_inc_pp": -4.32,
+        "expected_margin_inc_pp": -6.61,
+        "p_inc_win": 0.2466,
+        "is_swing": false
+      },
+      {
+        "state_po": "NJ",
+        "ev": 14,
+        "region": "NE",
+        "lean_inc_pp": -7.53,
+        "expected_margin_inc_pp": -9.83,
+        "p_inc_win": 0.1503,
+        "is_swing": false
+      },
+      {
+        "state_po": "NM",
+        "ev": 5,
+        "region": "WE",
+        "lean_inc_pp": -7.64,
+        "expected_margin_inc_pp": -9.94,
+        "p_inc_win": 0.1446,
+        "is_swing": false
+      },
+      {
+        "state_po": "NV",
+        "ev": 6,
+        "region": "WE",
+        "lean_inc_pp": 1.66,
+        "expected_margin_inc_pp": -0.64,
+        "p_inc_win": 0.4749,
+        "is_swing": true
+      },
+      {
+        "state_po": "NY",
+        "ev": 28,
+        "region": "NE",
+        "lean_inc_pp": -14.19,
+        "expected_margin_inc_pp": -16.49,
+        "p_inc_win": 0.0423,
+        "is_swing": false
+      },
+      {
+        "state_po": "OH",
+        "ev": 17,
+        "region": "MW",
+        "lean_inc_pp": 9.81,
+        "expected_margin_inc_pp": 7.51,
+        "p_inc_win": 0.7844,
+        "is_swing": false
+      },
+      {
+        "state_po": "OK",
+        "ev": 7,
+        "region": "SO",
+        "lean_inc_pp": 33.44,
+        "expected_margin_inc_pp": 31.14,
+        "p_inc_win": 0.9985,
+        "is_swing": false
+      },
+      {
+        "state_po": "OR",
+        "ev": 8,
+        "region": "WE",
+        "lean_inc_pp": -16.35,
+        "expected_margin_inc_pp": -18.65,
+        "p_inc_win": 0.0254,
+        "is_swing": false
+      },
+      {
+        "state_po": "PA",
+        "ev": 19,
+        "region": "NE",
+        "lean_inc_pp": 0.22,
+        "expected_margin_inc_pp": -2.07,
+        "p_inc_win": 0.4182,
+        "is_swing": true
+      },
+      {
+        "state_po": "RI",
+        "ev": 4,
+        "region": "NE",
+        "lean_inc_pp": -15.66,
+        "expected_margin_inc_pp": -17.96,
+        "p_inc_win": 0.0305,
+        "is_swing": false
+      },
+      {
+        "state_po": "SC",
+        "ev": 9,
+        "region": "SO",
+        "lean_inc_pp": 16.62,
+        "expected_margin_inc_pp": 14.32,
+        "p_inc_win": 0.9347,
+        "is_swing": false
+      },
+      {
+        "state_po": "SD",
+        "ev": 3,
+        "region": "MW",
+        "lean_inc_pp": 28.39,
+        "expected_margin_inc_pp": 26.09,
+        "p_inc_win": 0.9947,
+        "is_swing": false
+      },
+      {
+        "state_po": "TN",
+        "ev": 11,
+        "region": "SO",
+        "lean_inc_pp": 28.62,
+        "expected_margin_inc_pp": 26.32,
+        "p_inc_win": 0.9959,
+        "is_swing": false
+      },
+      {
+        "state_po": "TX",
+        "ev": 40,
+        "region": "SO",
+        "lean_inc_pp": 12.38,
+        "expected_margin_inc_pp": 10.08,
+        "p_inc_win": 0.8568,
+        "is_swing": false
+      },
+      {
+        "state_po": "UT",
+        "ev": 6,
+        "region": "WE",
+        "lean_inc_pp": 20.71,
+        "expected_margin_inc_pp": 18.41,
+        "p_inc_win": 0.9715,
+        "is_swing": false
+      },
+      {
+        "state_po": "VA",
+        "ev": 13,
+        "region": "SO",
+        "lean_inc_pp": -7.4,
+        "expected_margin_inc_pp": -9.7,
+        "p_inc_win": 0.1524,
+        "is_swing": false
+      },
+      {
+        "state_po": "VT",
+        "ev": 3,
+        "region": "NE",
+        "lean_inc_pp": -34.27,
+        "expected_margin_inc_pp": -36.57,
+        "p_inc_win": 0.0001,
+        "is_swing": false
+      },
+      {
+        "state_po": "WA",
+        "ev": 12,
+        "region": "WE",
+        "lean_inc_pp": -20.43,
+        "expected_margin_inc_pp": -22.73,
+        "p_inc_win": 0.0091,
+        "is_swing": false
+      },
+      {
+        "state_po": "WI",
+        "ev": 10,
+        "region": "MW",
+        "lean_inc_pp": -0.63,
+        "expected_margin_inc_pp": -2.93,
+        "p_inc_win": 0.3715,
+        "is_swing": true
+      },
+      {
+        "state_po": "WV",
+        "ev": 4,
+        "region": "SO",
+        "lean_inc_pp": 41.19,
+        "expected_margin_inc_pp": 38.89,
+        "p_inc_win": 0.9999,
+        "is_swing": false
+      },
+      {
+        "state_po": "WY",
+        "ev": 3,
+        "region": "WE",
+        "lean_inc_pp": 45.46,
+        "expected_margin_inc_pp": 43.16,
+        "p_inc_win": 0.9999,
+        "is_swing": false
+      }
+    ],
+    "sigma_loo_oct": 6.85,
+    "channels": [
+      {
+        "channel": "ch_attitude",
+        "label": "Attitude (UMich Q3 + structural)",
+        "pred_margin": -5.19,
+        "sigma_loo": 7.35,
+        "contributions": [
+          {
+            "feature": "umcsent_q3",
+            "raw_value": 49.27,
+            "z_score": -2.5754176144992136,
+            "beta": 3.5091747673849976,
+            "contribution_pp": -9.037590508279504
+          },
+          {
+            "feature": "is_midterm",
+            "raw_value": 0.0,
+            "z_score": -0.9636241116594314,
+            "beta": -2.878706227172064,
+            "contribution_pp": 2.7739907308871534
+          },
+          {
+            "feature": "two_term_fatigue",
+            "raw_value": 0.0,
+            "z_score": -0.8944271909999157,
+            "beta": -2.698391643310839,
+            "contribution_pp": 2.4135148577441603
+          }
+        ]
+      },
+      {
+        "channel": "ch_material",
+        "label": "Material (CPI/gas YoY + duration gap + structural)",
+        "pred_margin": 0.79,
+        "sigma_loo": 8.13,
+        "contributions": [
+          {
+            "feature": "cpi_yoy_q3",
+            "raw_value": 4.24,
+            "z_score": 0.18973784475582844,
+            "beta": 0.7172396893091741,
+            "contribution_pp": 0.13608751282286272
+          },
+          {
+            "feature": "gas_yoy_q3",
+            "raw_value": 32.88,
+            "z_score": 1.9004511783342515,
+            "beta": -1.5822027863134434,
+            "contribution_pp": -3.0068991496131194
+          },
+          {
+            "feature": "duration_vs_headline_gap_q3",
+            "raw_value": 2.096,
+            "z_score": 0.8857557357752722,
+            "beta": 1.7449374205217822,
+            "contribution_pp": 1.5455883287960768
+          },
+          {
+            "feature": "is_midterm",
+            "raw_value": 0.0,
+            "z_score": -1.0,
+            "beta": -2.6744629248631817,
+            "contribution_pp": 2.6744629248631817
+          },
+          {
+            "feature": "two_term_fatigue",
+            "raw_value": 0.0,
+            "z_score": -0.8451542547285166,
+            "beta": -1.3293588075254896,
+            "contribution_pp": 1.1235132522409947
+          }
+        ]
+      },
+      {
+        "channel": "ch_news",
+        "label": "Non-gov News (FRBSF sentiment + BBD EPU + structural)",
+        "pred_margin": -2.49,
+        "sigma_loo": 5.08,
+        "contributions": [
+          {
+            "feature": "news_sent_q3",
+            "raw_value": 0.022,
+            "z_score": 0.2126712974434623,
+            "beta": 0.24490838882237836,
+            "contribution_pp": 0.05208498480564315
+          },
+          {
+            "feature": "epu_q3",
+            "raw_value": 266.21,
+            "z_score": 2.635547218142383,
+            "beta": -1.4953654979553594,
+            "contribution_pp": -3.941106378242347
+          },
+          {
+            "feature": "is_midterm",
+            "raw_value": 0.0,
+            "z_score": -1.0,
+            "beta": -2.4331377730682062,
+            "contribution_pp": 2.4331377730682062
+          },
+          {
+            "feature": "two_term_fatigue",
+            "raw_value": 0.0,
+            "z_score": -1.0,
+            "beta": -1.246909074712419,
+            "contribution_pp": 1.246909074712419
+          }
+        ]
+      }
+    ]
+  },
+  "js_model_weights": {
+    "ridge_alpha": 5.0,
+    "effective_p": 3,
+    "channels": {
+      "ch_attitude": {
+        "features": [
+          "umcsent_q3",
+          "is_midterm",
+          "two_term_fatigue"
+        ],
+        "means": [
+          83.40093,
+          0.48148,
+          0.44444
+        ],
+        "scales": [
+          13.25258,
+          0.49966,
+          0.4969
+        ],
+        "betas": [
+          3.50917,
+          -2.87871,
+          -2.69839
+        ],
+        "intercept": -1.34222
+      },
+      "ch_material": {
+        "features": [
+          "cpi_yoy_q3",
+          "gas_yoy_q3",
+          "duration_vs_headline_gap_q3",
+          "is_midterm",
+          "two_term_fatigue"
+        ],
+        "means": [
+          3.72255,
+          3.69929,
+          1.20868,
+          0.5,
+          0.41667
+        ],
+        "scales": [
+          2.72718,
+          15.35462,
+          1.00176,
+          0.5,
+          0.49301
+        ],
+        "betas": [
+          0.71724,
+          -1.5822,
+          1.74494,
+          -2.67446,
+          -1.32936
+        ],
+        "intercept": -1.68042
+      },
+      "ch_news": {
+        "features": [
+          "news_sent_q3",
+          "epu_q3",
+          "is_midterm",
+          "two_term_fatigue"
+        ],
+        "means": [
+          -0.01429,
+          118.51585,
+          0.5,
+          0.5
+        ],
+        "scales": [
+          0.17066,
+          56.03927,
+          0.5,
+          0.5
+        ],
+        "betas": [
+          0.24491,
+          -1.49537,
+          -2.43314,
+          -1.24691
+        ],
+        "intercept": -2.28
+      }
+    }
+  },
+  "ec_backtest_summary": {
+    "n_cycles": 8.0,
+    "ec_accuracy": 0.625,
+    "ec_brier": 0.2395,
+    "ev_mae": 59.2
+  },
+  "ec_backtest_1996_2024": [
+    {
+      "year": 1996,
+      "incumbent_party": "D",
+      "pred_nat_margin": 5.21,
+      "actual_nat_margin": 8.51,
+      "pred_ev_median": 319,
+      "actual_ev_inc": 379,
+      "ev_error": -60,
+      "p_inc_ec_win": 0.6042,
+      "p_split_pop_ec": 0.0602,
+      "actual_inc_ec_won": 1,
+      "correct_winner": true
+    },
+    {
+      "year": 2000,
+      "incumbent_party": "D",
+      "pred_nat_margin": 4.67,
+      "actual_nat_margin": 0.51,
+      "pred_ev_median": 320,
+      "actual_ev_inc": 266,
+      "ev_error": 54,
+      "p_inc_ec_win": 0.628,
+      "p_split_pop_ec": 0.0528,
+      "actual_inc_ec_won": 0,
+      "correct_winner": false
+    },
+    {
+      "year": 2004,
+      "incumbent_party": "R",
+      "pred_nat_margin": 6.71,
+      "actual_nat_margin": 2.46,
+      "pred_ev_median": 366,
+      "actual_ev_inc": 286,
+      "ev_error": 80,
+      "p_inc_ec_win": 0.8005,
+      "p_split_pop_ec": 0.0503,
+      "actual_inc_ec_won": 1,
+      "correct_winner": true
+    },
+    {
+      "year": 2008,
+      "incumbent_party": "R",
+      "pred_nat_margin": -3.5,
+      "actual_nat_margin": -7.27,
+      "pred_ev_median": 228,
+      "actual_ev_inc": 173,
+      "ev_error": 55,
+      "p_inc_ec_win": 0.346,
+      "p_split_pop_ec": 0.0508,
+      "actual_inc_ec_won": 0,
+      "correct_winner": true
+    },
+    {
+      "year": 2012,
+      "incumbent_party": "D",
+      "pred_nat_margin": 2.89,
+      "actual_nat_margin": 3.86,
+      "pred_ev_median": 292,
+      "actual_ev_inc": 332,
+      "ev_error": -40,
+      "p_inc_ec_win": 0.599,
+      "p_split_pop_ec": 0.0745,
+      "actual_inc_ec_won": 1,
+      "correct_winner": true
+    },
+    {
+      "year": 2016,
+      "incumbent_party": "D",
+      "pred_nat_margin": 1.26,
+      "actual_nat_margin": 2.1,
+      "pred_ev_median": 282,
+      "actual_ev_inc": 227,
+      "ev_error": 55,
+      "p_inc_ec_win": 0.5515,
+      "p_split_pop_ec": 0.066,
+      "actual_inc_ec_won": 0,
+      "correct_winner": false
+    },
+    {
+      "year": 2020,
+      "incumbent_party": "R",
+      "pred_nat_margin": 1.51,
+      "actual_nat_margin": -4.45,
+      "pred_ev_median": 330,
+      "actual_ev_inc": 232,
+      "ev_error": 98,
+      "p_inc_ec_win": 0.7323,
+      "p_split_pop_ec": 0.1468,
+      "actual_inc_ec_won": 0,
+      "correct_winner": false
+    },
+    {
+      "year": 2024,
+      "incumbent_party": "D",
+      "pred_nat_margin": 2.45,
+      "actual_nat_margin": -1.48,
+      "pred_ev_median": 258,
+      "actual_ev_inc": 226,
+      "ev_error": 32,
+      "p_inc_ec_win": 0.4523,
+      "p_split_pop_ec": 0.1937,
+      "actual_inc_ec_won": 0,
+      "correct_winner": true
+    }
+  ],
+  "popular_vote_benchmark_1996_2024": [
+    {
+      "model_id": "ch_structural",
+      "label": "Structural (midterm + two-term fatigue)",
+      "family": "structural",
+      "features": [
+        "is_midterm",
+        "two_term_fatigue"
+      ],
+      "note": "",
+      "n_eval": 15,
+      "hits": 9,
+      "accuracy": 0.6,
+      "brier": 0.23880546450842796,
+      "roc_auc": 0.66,
+      "margin_rmse": 5.281472883993755,
+      "margin_spearman": 0.4678571428571427,
+      "margin_spearman_p": 0.07863023115438061,
+      "coverage_50": 0.7333333333333333,
+      "coverage_90": 1.0,
+      "permutation": {
+        "n_permutations": 1000,
+        "seed": 42,
+        "perm_p_accuracy": 0.42157842157842157,
+        "perm_p_brier": 0.16983016983016982,
+        "perm_p_margin_rmse": 0.03796203796203796
+      },
+      "predictions": [
+        {
+          "year": 1996,
+          "kind": "presidential",
+          "incumbent_party": "D",
+          "actual_lost": 0,
+          "pred_lost": 0,
+          "hit": true,
+          "prob_lost": 0.3007553846470147,
+          "actual_margin": 8.51,
+          "pred_margin": 6.693235294117647,
+          "sigma_loo": 12.36753494978143,
+          "interval_50": [
+            -1.997705415814723,
+            15.384176004050017
+          ],
+          "interval_90": [
+            -15.9778529673725,
+            29.36432355560779
+          ],
+          "n_train": 12
+        },
+        {
+          "year": 1998,
+          "kind": "midterm",
+          "incumbent_party": "D",
+          "actual_lost": 0,
+          "pred_lost": 1,
+          "hit": false,
+          "prob_lost": 0.7689954336519035,
+          "actual_margin": -1.1,
+          "pred_margin": -8.788496371552977,
+          "sigma_loo": 11.4899629604352,
+          "interval_50": [
+            -16.829311035298595,
+            -0.7476817078073594
+          ],
+          "interval_90": [
+            -29.613607539877105,
+            12.036614796771143
+          ],
+          "n_train": 13
+        },
+        {
+          "year": 2000,
+          "kind": "presidential",
+          "incumbent_party": "D",
+          "actual_lost": 1,
+          "pred_lost": 0,
+          "hit": false,
+          "prob_lost": 0.4709393016453316,
+          "actual_margin": 0.51,
+          "pred_margin": 0.8475210084033593,
+          "sigma_loo": 11.362097869611722,
+          "interval_50": [
+            -7.07692106203541,
+            8.771963078842129
+          ],
+          "interval_90": [
+            -19.55749806425764,
+            21.25254008106435
+          ],
+          "n_train": 14
+        },
+        {
+          "year": 2002,
+          "kind": "midterm",
+          "incumbent_party": "R",
+          "actual_lost": 0,
+          "pred_lost": 1,
+          "hit": false,
+          "prob_lost": 0.5543338883832374,
+          "actual_margin": 4.7,
+          "pred_margin": -1.5172830188679247,
+          "sigma_loo": 10.872873754724008,
+          "interval_50": [
+            -9.079180414151333,
+            6.044614376415484
+          ],
+          "interval_90": [
+            -20.895870606056874,
+            17.86130456832102
+          ],
+          "n_train": 15
+        },
+        {
+          "year": 2004,
+          "kind": "presidential",
+          "incumbent_party": "R",
+          "actual_lost": 0,
+          "pred_lost": 0,
+          "hit": true,
+          "prob_lost": 0.25374578570762835,
+          "actual_margin": 2.46,
+          "pred_margin": 7.182738095238095,
+          "sigma_loo": 10.539015943396672,
+          "interval_50": [
+            -0.12954000409503497,
+            14.495016194571225
+          ],
+          "interval_90": [
+            -11.481157199760395,
+            25.846633390236576
+          ],
+          "n_train": 16
+        },
+        {
+          "year": 2006,
+          "kind": "midterm",
+          "incumbent_party": "R",
+          "actual_lost": 1,
+          "pred_lost": 1,
+          "hit": true,
+          "prob_lost": 0.7484641145825093,
+          "actual_margin": -8.0,
+          "pred_margin": -6.9996115225751305,
+          "sigma_loo": 10.183015906107133,
+          "interval_50": [
+            -14.050505555666579,
+            0.051282510516316826
+          ],
+          "interval_90": [
+            -24.935060650758206,
+            10.935837605607947
+          ],
+          "n_train": 17
+        },
+        {
+          "year": 2008,
+          "kind": "presidential",
+          "incumbent_party": "R",
+          "actual_lost": 1,
+          "pred_lost": 0,
+          "hit": false,
+          "prob_lost": 0.48883963260461005,
+          "actual_margin": -7.27,
+          "pred_margin": 0.2795238095238103,
+          "sigma_loo": 9.825507475229102,
+          "interval_50": [
+            -6.511836979323379,
+            7.0708845983709985
+          ],
+          "interval_90": [
+            -16.945085564786428,
+            17.504133183834043
+          ],
+          "n_train": 18
+        },
+        {
+          "year": 2010,
+          "kind": "midterm",
+          "incumbent_party": "D",
+          "actual_lost": 1,
+          "pred_lost": 1,
+          "hit": true,
+          "prob_lost": 0.5237031400232818,
+          "actual_margin": -6.8,
+          "pred_margin": -0.5858226073658737,
+          "sigma_loo": 9.700820861146113,
+          "interval_50": [
+            -7.280671972081146,
+            6.109026757349399
+          ],
+          "interval_90": [
+            -17.522327395320893,
+            16.350682180589143
+          ],
+          "n_train": 19
+        },
+        {
+          "year": 2012,
+          "kind": "presidential",
+          "incumbent_party": "D",
+          "actual_lost": 0,
+          "pred_lost": 0,
+          "hit": true,
+          "prob_lost": 0.27165898459980387,
+          "actual_margin": 3.86,
+          "pred_margin": 5.888700000000001,
+          "sigma_loo": 9.494048791401204,
+          "interval_50": [
+            -0.6545516703049161,
+            12.431951670304919
+          ],
+          "interval_90": [
+            -10.627211135206402,
+            22.404611135206395
+          ],
+          "n_train": 20
+        },
+        {
+          "year": 2014,
+          "kind": "midterm",
+          "incumbent_party": "D",
+          "actual_lost": 1,
+          "pred_lost": 1,
+          "hit": true,
+          "prob_lost": 0.7951287106329344,
+          "actual_margin": -5.7,
+          "pred_margin": -7.754801413314062,
+          "sigma_loo": 9.18807303788557,
+          "interval_50": [
+            -14.079538343762437,
+            -1.4300644828656877
+          ],
+          "interval_90": [
+            -23.687504483255253,
+            8.177901656627125
+          ],
+          "n_train": 21
+        },
+        {
+          "year": 2016,
+          "kind": "presidential",
+          "incumbent_party": "D",
+          "actual_lost": 1,
+          "pred_lost": 1,
+          "hit": true,
+          "prob_lost": 0.5228069982445246,
+          "actual_margin": 2.1,
+          "pred_margin": -0.5197999999999999,
+          "sigma_loo": 8.968308948431293,
+          "interval_50": [
+            -6.6866016946805695,
+            5.6470016946805695
+          ],
+          "interval_90": [
+            -16.02719726659324,
+            14.987597266593237
+          ],
+          "n_train": 22
+        },
+        {
+          "year": 2018,
+          "kind": "midterm",
+          "incumbent_party": "R",
+          "actual_lost": 1,
+          "pred_lost": 1,
+          "hit": true,
+          "prob_lost": 0.5658937292935753,
+          "actual_margin": -8.6,
+          "pred_margin": -1.4708417039372383,
+          "sigma_loo": 8.75112039529241,
+          "interval_50": [
+            -7.482463208448189,
+            4.540779800573712
+          ],
+          "interval_90": [
+            -16.56405869569422,
+            13.62237528781974
+          ],
+          "n_train": 23
+        },
+        {
+          "year": 2020,
+          "kind": "presidential",
+          "incumbent_party": "R",
+          "actual_lost": 1,
+          "pred_lost": 0,
+          "hit": false,
+          "prob_lost": 0.2690453572682631,
+          "actual_margin": -4.45,
+          "pred_margin": 5.415818965517241,
+          "sigma_loo": 8.652124832468289,
+          "interval_50": [
+            -0.52258413726548,
+            11.354222068299961
+          ],
+          "interval_90": [
+            -9.472263434194973,
+            20.303901365229454
+          ],
+          "n_train": 24
+        },
+        {
+          "year": 2022,
+          "kind": "midterm",
+          "incumbent_party": "D",
+          "actual_lost": 1,
+          "pred_lost": 1,
+          "hit": true,
+          "prob_lost": 0.6169911830716523,
+          "actual_margin": -2.8,
+          "pred_margin": -2.629849933500611,
+          "sigma_loo": 8.728438743616415,
+          "interval_50": [
+            -8.61585714294901,
+            3.356157275947787
+          ],
+          "interval_90": [
+            -17.61783941922409,
+            12.358139552222863
+          ],
+          "n_train": 25
+        },
+        {
+          "year": 2024,
+          "kind": "presidential",
+          "incumbent_party": "D",
+          "actual_lost": 1,
+          "pred_lost": 0,
+          "hit": false,
+          "prob_lost": 0.30404069545924656,
+          "actual_margin": -1.48,
+          "pred_margin": 4.429436370081531,
+          "sigma_loo": 8.519306242145596,
+          "interval_50": [
+            -1.4088976823876331,
+            10.267770422550694
+          ],
+          "interval_90": [
+            -10.171560034489502,
+            19.03043277465256
+          ],
+          "n_train": 26
+        }
+      ]
+    },
+    {
+      "model_id": "ch_attitude",
+      "label": "Attitude (UMich Q3 + structural)",
+      "family": "attitude",
+      "features": [
+        "umcsent_q3",
+        "is_midterm",
+        "two_term_fatigue"
+      ],
+      "note": "",
+      "n_eval": 15,
+      "hits": 9,
+      "accuracy": 0.6,
+      "brier": 0.19661555159685126,
+      "roc_auc": 0.78,
+      "margin_rmse": 5.343011698244097,
+      "margin_spearman": 0.475,
+      "margin_spearman_p": 0.07357086204591354,
+      "coverage_50": 0.6666666666666666,
+      "coverage_90": 0.9333333333333333,
+      "permutation": {
+        "n_permutations": 1000,
+        "seed": 43,
+        "perm_p_accuracy": 0.2827172827172827,
+        "perm_p_brier": 0.03596403596403597,
+        "perm_p_margin_rmse": 0.007992007992007992
+      },
+      "predictions": [
+        {
+          "year": 1996,
+          "kind": "presidential",
+          "incumbent_party": "D",
+          "actual_lost": 0,
+          "pred_lost": 0,
+          "hit": true,
+          "prob_lost": 0.1657151167268408,
+          "actual_margin": 8.51,
+          "pred_margin": 10.375579580005104,
+          "sigma_loo": 10.035549123473361,
+          "interval_50": [
+            3.28660202864412,
+            17.464557131366085
+          ],
+          "interval_90": [
+            -8.28600609801387,
+            29.037165258024075
+          ],
+          "n_train": 12
+        },
+        {
+          "year": 1998,
+          "kind": "midterm",
+          "incumbent_party": "D",
+          "actual_lost": 0,
+          "pred_lost": 0,
+          "hit": true,
+          "prob_lost": 0.48176329389965666,
+          "actual_margin": -1.1,
+          "pred_margin": 0.4426222466692253,
+          "sigma_loo": 9.414123542926724,
+          "interval_50": [
+            -6.1728908591983735,
+            7.058135352536825
+          ],
+          "interval_90": [
+            -16.8145293694688,
+            17.699773862807245
+          ],
+          "n_train": 13
+        },
+        {
+          "year": 2000,
+          "kind": "presidential",
+          "incumbent_party": "D",
+          "actual_lost": 1,
+          "pred_lost": 0,
+          "hit": false,
+          "prob_lost": 0.18314864243422346,
+          "actual_margin": 0.51,
+          "pred_margin": 8.404886287585233,
+          "sigma_loo": 8.881785783094724,
+          "interval_50": [
+            2.189305470582287,
+            14.62046710458818
+          ],
+          "interval_90": [
+            -7.693005145407044,
+            24.502777720577505
+          ],
+          "n_train": 14
+        },
+        {
+          "year": 2002,
+          "kind": "midterm",
+          "incumbent_party": "R",
+          "actual_lost": 0,
+          "pred_lost": 1,
+          "hit": false,
+          "prob_lost": 0.5151301398854062,
+          "actual_margin": 4.7,
+          "pred_margin": -0.34830314540980123,
+          "sigma_loo": 8.975295498832523,
+          "interval_50": [
+            -6.608081054539772,
+            5.91147476372017
+          ],
+          "interval_90": [
+            -16.466900075142508,
+            15.770293784322902
+          ],
+          "n_train": 15
+        },
+        {
+          "year": 2004,
+          "kind": "presidential",
+          "incumbent_party": "R",
+          "actual_lost": 0,
+          "pred_lost": 0,
+          "hit": true,
+          "prob_lost": 0.15345709332404778,
+          "actual_margin": 2.46,
+          "pred_margin": 9.227332100993022,
+          "sigma_loo": 8.646908890924472,
+          "interval_50": [
+            3.213555127713481,
+            15.241109074272565
+          ],
+          "interval_90": [
+            -6.183946010133738,
+            24.63861021211978
+          ],
+          "n_train": 16
+        },
+        {
+          "year": 2006,
+          "kind": "midterm",
+          "incumbent_party": "R",
+          "actual_lost": 1,
+          "pred_lost": 1,
+          "hit": true,
+          "prob_lost": 0.7652185145503414,
+          "actual_margin": -8.0,
+          "pred_margin": -6.348692680378729,
+          "sigma_loo": 8.522438797925297,
+          "interval_50": [
+            -12.261810461932363,
+            -0.43557489882509426
+          ],
+          "interval_90": [
+            -21.44136416287823,
+            8.743978802120768
+          ],
+          "n_train": 17
+        },
+        {
+          "year": 2008,
+          "kind": "presidential",
+          "incumbent_party": "R",
+          "actual_lost": 1,
+          "pred_lost": 1,
+          "hit": true,
+          "prob_lost": 0.8669942843855059,
+          "actual_margin": -7.27,
+          "pred_margin": -9.5197067636243,
+          "sigma_loo": 8.216742989896133,
+          "interval_50": [
+            -15.209119866098058,
+            -3.83029366115054
+          ],
+          "interval_90": [
+            -23.991939474785354,
+            4.952525947536756
+          ],
+          "n_train": 18
+        },
+        {
+          "year": 2010,
+          "kind": "midterm",
+          "incumbent_party": "D",
+          "actual_lost": 1,
+          "pred_lost": 1,
+          "hit": true,
+          "prob_lost": 0.758398471692026,
+          "actual_margin": -6.8,
+          "pred_margin": -5.752063197288963,
+          "sigma_loo": 8.000286107839077,
+          "interval_50": [
+            -11.281836545822323,
+            -0.22228984875560176
+          ],
+          "interval_90": [
+            -19.776967604278465,
+            8.272841209700537
+          ],
+          "n_train": 19
+        },
+        {
+          "year": 2012,
+          "kind": "presidential",
+          "incumbent_party": "D",
+          "actual_lost": 0,
+          "pred_lost": 0,
+          "hit": true,
+          "prob_lost": 0.3760871622128125,
+          "actual_margin": 3.86,
+          "pred_margin": 2.472863066514088,
+          "sigma_loo": 7.697470191081961,
+          "interval_50": [
+            -2.839409385096914,
+            7.78513551812509
+          ],
+          "interval_90": [
+            -10.966024488718862,
+            15.911750621747032
+          ],
+          "n_train": 20
+        },
+        {
+          "year": 2014,
+          "kind": "midterm",
+          "incumbent_party": "D",
+          "actual_lost": 1,
+          "pred_lost": 1,
+          "hit": true,
+          "prob_lost": 0.8341110494749899,
+          "actual_margin": -5.7,
+          "pred_margin": -7.418372891713094,
+          "sigma_loo": 7.425401434644253,
+          "interval_50": [
+            -12.535922991510908,
+            -2.300822791915281
+          ],
+          "interval_90": [
+            -20.335651171227695,
+            5.498905387801502
+          ],
+          "n_train": 21
+        },
+        {
+          "year": 2016,
+          "kind": "presidential",
+          "incumbent_party": "D",
+          "actual_lost": 1,
+          "pred_lost": 0,
+          "hit": false,
+          "prob_lost": 0.4931774383378549,
+          "actual_margin": 2.1,
+          "pred_margin": 0.1257420420718225,
+          "sigma_loo": 7.250890600772333,
+          "interval_50": [
+            -4.865508612145814,
+            5.116992696289459
+          ],
+          "interval_90": [
+            -12.447763464292642,
+            12.699247548436283
+          ],
+          "n_train": 22
+        },
+        {
+          "year": 2018,
+          "kind": "midterm",
+          "incumbent_party": "R",
+          "actual_lost": 1,
+          "pred_lost": 0,
+          "hit": false,
+          "prob_lost": 0.28798990276098196,
+          "actual_margin": -8.6,
+          "pred_margin": 4.024093789893836,
+          "sigma_loo": 7.071445767850456,
+          "interval_50": [
+            -0.8383840747486095,
+            8.886571654536283
+          ],
+          "interval_90": [
+            -8.2033751121903,
+            16.251562691977966
+          ],
+          "n_train": 23
+        },
+        {
+          "year": 2020,
+          "kind": "presidential",
+          "incumbent_party": "R",
+          "actual_lost": 1,
+          "pred_lost": 0,
+          "hit": false,
+          "prob_lost": 0.36499502245717985,
+          "actual_margin": -4.45,
+          "pred_margin": 2.620595466229884,
+          "sigma_loo": 7.487197264577103,
+          "interval_50": [
+            -2.522768360470537,
+            7.763959292930305
+          ],
+          "interval_90": [
+            -10.292710244332856,
+            15.533901176792618
+          ],
+          "n_train": 24
+        },
+        {
+          "year": 2022,
+          "kind": "midterm",
+          "incumbent_party": "D",
+          "actual_lost": 1,
+          "pred_lost": 1,
+          "hit": true,
+          "prob_lost": 0.9126877913204585,
+          "actual_margin": -2.8,
+          "pred_margin": -10.48237734056071,
+          "sigma_loo": 7.460450915627978,
+          "interval_50": [
+            -15.602872678222697,
+            -5.361882002898723
+          ],
+          "interval_90": [
+            -23.319895305403925,
+            2.3551406242825053
+          ],
+          "n_train": 25
+        },
+        {
+          "year": 2024,
+          "kind": "presidential",
+          "incumbent_party": "D",
+          "actual_lost": 1,
+          "pred_lost": 0,
+          "hit": false,
+          "prob_lost": 0.49137977950939926,
+          "actual_margin": -1.48,
+          "pred_margin": 0.16449356801069093,
+          "sigma_loo": 7.5261175209481195,
+          "interval_50": [
+            -4.996955697185779,
+            5.325942833207161
+          ],
+          "interval_90": [
+            -12.758936794009948,
+            13.087923930031327
+          ],
+          "n_train": 26
+        }
+      ]
+    },
+    {
+      "model_id": "ch_material",
+      "label": "Material (CPI/gas YoY + duration gap + structural)",
+      "family": "material",
+      "features": [
+        "cpi_yoy_q3",
+        "gas_yoy_q3",
+        "duration_vs_headline_gap_q3",
+        "is_midterm",
+        "two_term_fatigue"
+      ],
+      "note": "",
+      "n_eval": 15,
+      "hits": 10,
+      "accuracy": 0.6666666666666666,
+      "brier": 0.24065954115328925,
+      "roc_auc": 0.7,
+      "margin_rmse": 4.852472564827676,
+      "margin_spearman": 0.5249999999999999,
+      "margin_spearman_p": 0.04448390580010643,
+      "coverage_50": 0.8,
+      "coverage_90": 1.0,
+      "permutation": {
+        "n_permutations": 1000,
+        "seed": 44,
+        "perm_p_accuracy": 0.1888111888111888,
+        "perm_p_brier": 0.12687312687312688,
+        "perm_p_margin_rmse": 0.005994005994005994
+      },
+      "predictions": [
+        {
+          "year": 1996,
+          "kind": "presidential",
+          "incumbent_party": "D",
+          "actual_lost": 0,
+          "pred_lost": 0,
+          "hit": true,
+          "prob_lost": 0.3930037494824485,
+          "actual_margin": 8.51,
+          "pred_margin": 4.994607003335546,
+          "sigma_loo": 16.830277455972542,
+          "interval_50": [
+            -7.878743107654452,
+            17.867957114325545
+          ],
+          "interval_90": [
+            -34.613152559119754,
+            44.60236656579083
+          ],
+          "n_train": 9
+        },
+        {
+          "year": 1998,
+          "kind": "midterm",
+          "incumbent_party": "D",
+          "actual_lost": 0,
+          "pred_lost": 1,
+          "hit": false,
+          "prob_lost": 0.5775283039888828,
+          "actual_margin": -1.1,
+          "pred_margin": -3.097716360221767,
+          "sigma_loo": 14.849164790135312,
+          "interval_50": [
+            -14.096449422015015,
+            7.90101670157148
+          ],
+          "interval_90": [
+            -34.75386059770658,
+            28.55842787726303
+          ],
+          "n_train": 10
+        },
+        {
+          "year": 2000,
+          "kind": "presidential",
+          "incumbent_party": "D",
+          "actual_lost": 1,
+          "pred_lost": 1,
+          "hit": true,
+          "prob_lost": 0.5137736472339468,
+          "actual_margin": 0.51,
+          "pred_margin": -0.47874955294237453,
+          "sigma_loo": 13.191035578234201,
+          "interval_50": [
+            -10.064501563715718,
+            9.107002457830967
+          ],
+          "interval_90": [
+            -27.05932433744124,
+            26.10182523155649
+          ],
+          "n_train": 11
+        },
+        {
+          "year": 2002,
+          "kind": "midterm",
+          "incumbent_party": "R",
+          "actual_lost": 0,
+          "pred_lost": 0,
+          "hit": true,
+          "prob_lost": 0.499923160360781,
+          "actual_margin": 4.7,
+          "pred_margin": 0.0024959158513647717,
+          "sigma_loo": 12.43197906012844,
+          "interval_50": [
+            -8.91817255734823,
+            8.923164389050958
+          ],
+          "interval_90": [
+            -24.15508064156938,
+            24.16007247327211
+          ],
+          "n_train": 12
+        },
+        {
+          "year": 2004,
+          "kind": "presidential",
+          "incumbent_party": "R",
+          "actual_lost": 0,
+          "pred_lost": 0,
+          "hit": true,
+          "prob_lost": 0.2883825799213917,
+          "actual_margin": 2.46,
+          "pred_margin": 6.7464646721118955,
+          "sigma_loo": 11.527931618266633,
+          "interval_50": [
+            -1.4515291165064363,
+            14.944458460730228
+          ],
+          "interval_90": [
+            -15.094107932465821,
+            28.587037276689603
+          ],
+          "n_train": 13
+        },
+        {
+          "year": 2006,
+          "kind": "midterm",
+          "incumbent_party": "R",
+          "actual_lost": 1,
+          "pred_lost": 1,
+          "hit": true,
+          "prob_lost": 0.5890381680143929,
+          "actual_margin": -8.0,
+          "pred_margin": -2.563209878996757,
+          "sigma_loo": 11.020534018554546,
+          "interval_50": [
+            -10.347967573900448,
+            5.221547815906933
+          ],
+          "interval_90": [
+            -23.05642228565359,
+            17.930002527660072
+          ],
+          "n_train": 14
+        },
+        {
+          "year": 2008,
+          "kind": "presidential",
+          "incumbent_party": "R",
+          "actual_lost": 1,
+          "pred_lost": 1,
+          "hit": true,
+          "prob_lost": 0.568399015328438,
+          "actual_margin": -7.27,
+          "pred_margin": -1.8889850368796541,
+          "sigma_loo": 10.6544223990298,
+          "interval_50": [
+            -9.376083617521212,
+            5.598113543761904
+          ],
+          "interval_90": [
+            -21.419744526495734,
+            17.641774452736424
+          ],
+          "n_train": 15
+        },
+        {
+          "year": 2010,
+          "kind": "midterm",
+          "incumbent_party": "D",
+          "actual_lost": 1,
+          "pred_lost": 0,
+          "hit": false,
+          "prob_lost": 0.48045755678496044,
+          "actual_margin": -6.8,
+          "pred_margin": 0.5089571389235936,
+          "sigma_loo": 10.129125925624077,
+          "interval_50": [
+            -6.579527354380559,
+            7.597441632227746
+          ],
+          "interval_90": [
+            -17.849689809324335,
+            18.867604087171518
+          ],
+          "n_train": 16
+        },
+        {
+          "year": 2012,
+          "kind": "presidential",
+          "incumbent_party": "D",
+          "actual_lost": 0,
+          "pred_lost": 0,
+          "hit": true,
+          "prob_lost": 0.27298683758180997,
+          "actual_margin": 3.86,
+          "pred_margin": 6.227416514451976,
+          "sigma_loo": 9.995591103120507,
+          "interval_50": [
+            -0.7439617966185343,
+            13.198794825522487
+          ],
+          "interval_90": [
+            -11.723513801611608,
+            24.178346830515558
+          ],
+          "n_train": 17
+        },
+        {
+          "year": 2014,
+          "kind": "midterm",
+          "incumbent_party": "D",
+          "actual_lost": 1,
+          "pred_lost": 1,
+          "hit": true,
+          "prob_lost": 0.650082344747813,
+          "actual_margin": -5.7,
+          "pred_margin": -3.8219596628185055,
+          "sigma_loo": 9.677935481962066,
+          "interval_50": [
+            -10.552797964051727,
+            2.9088786384147163
+          ],
+          "interval_90": [
+            -21.070823636694946,
+            13.426904311057934
+          ],
+          "n_train": 18
+        },
+        {
+          "year": 2016,
+          "kind": "presidential",
+          "incumbent_party": "D",
+          "actual_lost": 1,
+          "pred_lost": 0,
+          "hit": false,
+          "prob_lost": 0.36238644112488544,
+          "actual_margin": 2.1,
+          "pred_margin": 3.360190847382987,
+          "sigma_loo": 9.339002585778132,
+          "interval_50": [
+            -3.119482818960437,
+            9.839864513726411
+          ],
+          "interval_90": [
+            -13.17856071697858,
+            19.89894241174455
+          ],
+          "n_train": 19
+        },
+        {
+          "year": 2018,
+          "kind": "midterm",
+          "incumbent_party": "R",
+          "actual_lost": 1,
+          "pred_lost": 1,
+          "hit": true,
+          "prob_lost": 0.6146261046660533,
+          "actual_margin": -8.6,
+          "pred_margin": -2.6670609777809755,
+          "sigma_loo": 8.97678330446509,
+          "interval_50": [
+            -8.882738967623638,
+            3.548617012061686
+          ],
+          "interval_90": [
+            -18.47796039858985,
+            13.143838443027896
+          ],
+          "n_train": 20
+        },
+        {
+          "year": 2020,
+          "kind": "presidential",
+          "incumbent_party": "R",
+          "actual_lost": 1,
+          "pred_lost": 0,
+          "hit": false,
+          "prob_lost": 0.2798966985165199,
+          "actual_margin": -4.45,
+          "pred_margin": 5.272182220599749,
+          "sigma_loo": 8.839819006426753,
+          "interval_50": [
+            -0.8378737059876906,
+            11.382238147187188
+          ],
+          "interval_90": [
+            -10.22446563287448,
+            20.768830074073975
+          ],
+          "n_train": 21
+        },
+        {
+          "year": 2022,
+          "kind": "midterm",
+          "incumbent_party": "D",
+          "actual_lost": 1,
+          "pred_lost": 1,
+          "hit": true,
+          "prob_lost": 0.6419440313831433,
+          "actual_margin": -2.8,
+          "pred_margin": -3.2604027830375433,
+          "sigma_loo": 8.807907435897356,
+          "interval_50": [
+            -9.339023793128185,
+            2.818218227053097
+          ],
+          "interval_90": [
+            -18.637984597522852,
+            12.117179031447762
+          ],
+          "n_train": 22
+        },
+        {
+          "year": 2024,
+          "kind": "presidential",
+          "incumbent_party": "D",
+          "actual_lost": 1,
+          "pred_lost": 0,
+          "hit": false,
+          "prob_lost": 0.2730034485733832,
+          "actual_margin": -1.48,
+          "pred_margin": 5.065482227135434,
+          "sigma_loo": 8.222193802610871,
+          "interval_50": [
+            -0.6012132485852169,
+            10.732177702856085
+          ],
+          "interval_90": [
+            -9.237901414979174,
+            19.368865869250037
+          ],
+          "n_train": 23
+        }
+      ]
+    },
+    {
+      "model_id": "ch_news",
+      "label": "Non-gov News (FRBSF sentiment + BBD EPU + structural)",
+      "family": "nongov_text",
+      "features": [
+        "news_sent_q3",
+        "epu_q3",
+        "is_midterm",
+        "two_term_fatigue"
+      ],
+      "note": "Daily US newspaper indices filtered strictly <=Oct.",
+      "n_eval": 15,
+      "hits": 8,
+      "accuracy": 0.5333333333333333,
+      "brier": 0.2598278614599117,
+      "roc_auc": 0.49999999999999994,
+      "margin_rmse": 5.313731802901963,
+      "margin_spearman": 0.19999999999999998,
+      "margin_spearman_p": 0.4748139645221684,
+      "coverage_50": 0.5333333333333333,
+      "coverage_90": 1.0,
+      "permutation": {
+        "n_permutations": 1000,
+        "seed": 45,
+        "perm_p_accuracy": 0.7012987012987013,
+        "perm_p_brier": 0.45354645354645357,
+        "perm_p_margin_rmse": 0.15784215784215785
+      },
+      "predictions": [
+        {
+          "year": 1996,
+          "kind": "presidential",
+          "incumbent_party": "D",
+          "actual_lost": 0,
+          "pred_lost": 0,
+          "hit": true,
+          "prob_lost": 0.4896411601651057,
+          "actual_margin": 8.51,
+          "pred_margin": 0.2538938584885537,
+          "sigma_loo": 8.66368911066659,
+          "interval_50": [
+            -6.819978678591492,
+            7.3277663955686
+          ],
+          "interval_90": [
+            -25.04395341734101,
+            25.551741134318103
+          ],
+          "n_train": 5
+        },
+        {
+          "year": 1998,
+          "kind": "midterm",
+          "incumbent_party": "D",
+          "actual_lost": 0,
+          "pred_lost": 1,
+          "hit": false,
+          "prob_lost": 0.7417420315548895,
+          "actual_margin": -1.1,
+          "pred_margin": -5.485258557722734,
+          "sigma_loo": 7.022362562778287,
+          "interval_50": [
+            -11.218993580266073,
+            0.24847646482060526
+          ],
+          "interval_90": [
+            -25.990455981063754,
+            15.019938865618272
+          ],
+          "n_train": 6
+        },
+        {
+          "year": 2000,
+          "kind": "presidential",
+          "incumbent_party": "D",
+          "actual_lost": 1,
+          "pred_lost": 0,
+          "hit": false,
+          "prob_lost": 0.2324754891096561,
+          "actual_margin": 0.51,
+          "pred_margin": 6.083942640609456,
+          "sigma_loo": 6.792681415404771,
+          "interval_50": [
+            0.5377414896001502,
+            11.63014379161876
+          ],
+          "interval_90": [
+            -13.750589144321387,
+            25.918474425540282
+          ],
+          "n_train": 7
+        },
+        {
+          "year": 2002,
+          "kind": "midterm",
+          "incumbent_party": "R",
+          "actual_lost": 0,
+          "pred_lost": 1,
+          "hit": false,
+          "prob_lost": 0.7276025737561119,
+          "actual_margin": 4.7,
+          "pred_margin": -4.706214338558744,
+          "sigma_loo": 6.912009748678345,
+          "interval_50": [
+            -9.993157569178857,
+            0.5807288920613694
+          ],
+          "interval_90": [
+            -20.97268534209213,
+            11.560256664974634
+          ],
+          "n_train": 8
+        },
+        {
+          "year": 2004,
+          "kind": "presidential",
+          "incumbent_party": "R",
+          "actual_lost": 0,
+          "pred_lost": 0,
+          "hit": true,
+          "prob_lost": 0.2943634104296261,
+          "actual_margin": 2.46,
+          "pred_margin": 4.158738070337321,
+          "sigma_loo": 7.084541352972487,
+          "interval_50": [
+            -1.0887610521954763,
+            9.406237192870119
+          ],
+          "interval_90": [
+            -10.944418645595333,
+            19.26189478626997
+          ],
+          "n_train": 9
+        },
+        {
+          "year": 2006,
+          "kind": "midterm",
+          "incumbent_party": "R",
+          "actual_lost": 1,
+          "pred_lost": 1,
+          "hit": true,
+          "prob_lost": 0.576071289302968,
+          "actual_margin": -8.0,
+          "pred_margin": -1.289760847452912,
+          "sigma_loo": 6.3840637586127515,
+          "interval_50": [
+            -5.928975990804025,
+            3.3494542958982003
+          ],
+          "interval_90": [
+            -14.153958139499844,
+            11.574436444594019
+          ],
+          "n_train": 10
+        },
+        {
+          "year": 2008,
+          "kind": "presidential",
+          "incumbent_party": "R",
+          "actual_lost": 1,
+          "pred_lost": 0,
+          "hit": false,
+          "prob_lost": 0.4441611769299676,
+          "actual_margin": -7.27,
+          "pred_margin": 0.9109108403131794,
+          "sigma_loo": 6.2176708741877755,
+          "interval_50": [
+            -3.550629858543597,
+            5.372451539169956
+          ],
+          "interval_90": [
+            -11.171144593142849,
+            12.992966273769206
+          ],
+          "n_train": 11
+        },
+        {
+          "year": 2010,
+          "kind": "midterm",
+          "incumbent_party": "D",
+          "actual_lost": 1,
+          "pred_lost": 1,
+          "hit": true,
+          "prob_lost": 0.7715693569810318,
+          "actual_margin": -6.8,
+          "pred_margin": -5.265775131047393,
+          "sigma_loo": 6.68732260277568,
+          "interval_50": [
+            -10.021409617391203,
+            -0.5101406447035828
+          ],
+          "interval_90": [
+            -17.93543345940908,
+            7.40388319731429
+          ],
+          "n_train": 12
+        },
+        {
+          "year": 2012,
+          "kind": "presidential",
+          "incumbent_party": "D",
+          "actual_lost": 0,
+          "pred_lost": 1,
+          "hit": false,
+          "prob_lost": 0.5013841220754948,
+          "actual_margin": 3.86,
+          "pred_margin": -0.022041477475694293,
+          "sigma_loo": 6.157980886617785,
+          "interval_50": [
+            -4.371956736705142,
+            4.327873781753754
+          ],
+          "interval_90": [
+            -11.473102750288971,
+            11.429019795337581
+          ],
+          "n_train": 13
+        },
+        {
+          "year": 2014,
+          "kind": "midterm",
+          "incumbent_party": "D",
+          "actual_lost": 1,
+          "pred_lost": 1,
+          "hit": true,
+          "prob_lost": 0.7156561959377394,
+          "actual_margin": -5.7,
+          "pred_margin": -3.495422611064254,
+          "sigma_loo": 5.908562666021917,
+          "interval_50": [
+            -7.647500451945871,
+            0.6566552298173631
+          ],
+          "interval_90": [
+            -14.326485247543463,
+            7.3356400254149525
+          ],
+          "n_train": 14
+        },
+        {
+          "year": 2016,
+          "kind": "presidential",
+          "incumbent_party": "D",
+          "actual_lost": 1,
+          "pred_lost": 0,
+          "hit": false,
+          "prob_lost": 0.47999454659079777,
+          "actual_margin": 2.1,
+          "pred_margin": 0.2901250356167182,
+          "sigma_loo": 5.640229608838957,
+          "interval_50": [
+            -3.656975673220268,
+            4.2372257444537045
+          ],
+          "interval_90": [
+            -9.932571854129884,
+            10.512821925363317
+          ],
+          "n_train": 15
+        },
+        {
+          "year": 2018,
+          "kind": "midterm",
+          "incumbent_party": "R",
+          "actual_lost": 1,
+          "pred_lost": 1,
+          "hit": true,
+          "prob_lost": 0.5588946225588055,
+          "actual_margin": -8.6,
+          "pred_margin": -0.8200579265138559,
+          "sigma_loo": 5.407672273620462,
+          "interval_50": [
+            -4.591613686725563,
+            2.951497833697852
+          ],
+          "interval_90": [
+            -10.5316144672336,
+            8.891498614205886
+          ],
+          "n_train": 16
+        },
+        {
+          "year": 2020,
+          "kind": "presidential",
+          "incumbent_party": "R",
+          "actual_lost": 1,
+          "pred_lost": 1,
+          "hit": true,
+          "prob_lost": 0.7193015363180641,
+          "actual_margin": -4.45,
+          "pred_margin": -3.3680544107969554,
+          "sigma_loo": 5.638624879070117,
+          "interval_50": [
+            -7.289621399238721,
+            0.5535125776448102
+          ],
+          "interval_90": [
+            -13.417705363737372,
+            6.681596542143459
+          ],
+          "n_train": 17
+        },
+        {
+          "year": 2022,
+          "kind": "midterm",
+          "incumbent_party": "D",
+          "actual_lost": 1,
+          "pred_lost": 1,
+          "hit": true,
+          "prob_lost": 0.7689263418458682,
+          "actual_margin": -2.8,
+          "pred_margin": -4.041579975206402,
+          "sigma_loo": 5.334037665167676,
+          "interval_50": [
+            -7.742491617195325,
+            -0.3406683332174789
+          ],
+          "interval_90": [
+            -13.487805411903292,
+            5.404645461490484
+          ],
+          "n_train": 18
+        },
+        {
+          "year": 2024,
+          "kind": "presidential",
+          "incumbent_party": "D",
+          "actual_lost": 1,
+          "pred_lost": 0,
+          "hit": false,
+          "prob_lost": 0.34267026218209756,
+          "actual_margin": -1.48,
+          "pred_margin": 2.119562449971617,
+          "sigma_loo": 5.12306702822456,
+          "interval_50": [
+            -1.4277366089223458,
+            5.66686150886558
+          ],
+          "interval_90": [
+            -6.9037474330942725,
+            11.142872333037507
+          ],
+          "n_train": 19
+        }
+      ]
+    },
+    {
+      "model_id": "unified_ensemble",
+      "label": "Unified Ensemble (equal-weight attitude + material + news)",
+      "family": "ensemble",
+      "features": [
+        "ch_attitude",
+        "ch_material",
+        "ch_news"
+      ],
+      "note": "Equal-weight mean of available orthogonal channels; LOO Student-t scale.",
+      "n_eval": 15,
+      "hits": 8,
+      "accuracy": 0.5333333333333333,
+      "brier": 0.21589674770485043,
+      "roc_auc": 0.76,
+      "margin_rmse": 4.28910065716978,
+      "margin_spearman": 0.6214285714285712,
+      "margin_spearman_p": 0.013402006712181795,
+      "coverage_50": 0.8666666666666667,
+      "coverage_90": 1.0,
+      "permutation": {
+        "n_permutations": 1000,
+        "seed": 46,
+        "perm_p_accuracy": 0.5784215784215784,
+        "perm_p_brier": 0.08491508491508491,
+        "perm_p_margin_rmse": 0.008991008991008992
+      },
+      "predictions": [
+        {
+          "year": 1996,
+          "kind": "presidential",
+          "incumbent_party": "D",
+          "actual_lost": 0,
+          "pred_lost": 0,
+          "hit": true,
+          "prob_lost": 0.34417202972167066,
+          "actual_margin": 8.51,
+          "pred_margin": 5.208026813943068,
+          "sigma_loo": 12.51923352445549,
+          "interval_50": [
+            -3.6353921483064475,
+            14.051445776192583
+          ],
+          "interval_90": [
+            -18.072089317748322,
+            28.48814294563445
+          ],
+          "n_train": 12
+        },
+        {
+          "year": 1998,
+          "kind": "midterm",
+          "incumbent_party": "D",
+          "actual_lost": 0,
+          "pred_lost": 1,
+          "hit": false,
+          "prob_lost": 0.5940480197924825,
+          "actual_margin": -1.1,
+          "pred_margin": -2.713450890425092,
+          "sigma_loo": 11.07245883803146,
+          "interval_50": [
+            -10.494312934902172,
+            5.06741115405199
+          ],
+          "interval_90": [
+            -23.010518382695587,
+            17.5836166018454
+          ],
+          "n_train": 13
+        },
+        {
+          "year": 2000,
+          "kind": "presidential",
+          "incumbent_party": "D",
+          "actual_lost": 1,
+          "pred_lost": 0,
+          "hit": false,
+          "prob_lost": 0.3305066651962308,
+          "actual_margin": 0.51,
+          "pred_margin": 4.670026458417438,
+          "sigma_loo": 10.335150595155705,
+          "interval_50": [
+            -2.5626365835528544,
+            11.90268950038773
+          ],
+          "interval_90": [
+            -14.062032193696496,
+            23.402085110531367
+          ],
+          "n_train": 14
+        },
+        {
+          "year": 2002,
+          "kind": "midterm",
+          "incumbent_party": "R",
+          "actual_lost": 0,
+          "pred_lost": 1,
+          "hit": false,
+          "prob_lost": 0.5642993241839425,
+          "actual_margin": 4.7,
+          "pred_margin": -1.6840071893723934,
+          "sigma_loo": 10.16315868052489,
+          "interval_50": [
+            -8.77225472435412,
+            5.404240345609333
+          ],
+          "interval_90": [
+            -19.935869573803462,
+            16.56785519505867
+          ],
+          "n_train": 15
+        },
+        {
+          "year": 2004,
+          "kind": "presidential",
+          "incumbent_party": "R",
+          "actual_lost": 0,
+          "pred_lost": 0,
+          "hit": true,
+          "prob_lost": 0.2506337638811369,
+          "actual_margin": 2.46,
+          "pred_margin": 6.71084494781408,
+          "sigma_loo": 9.678348411821075,
+          "interval_50": [
+            -0.020280539060740566,
+            13.441970434688901
+          ],
+          "interval_90": [
+            -10.538754985811426,
+            23.960444881439585
+          ],
+          "n_train": 16
+        },
+        {
+          "year": 2006,
+          "kind": "midterm",
+          "incumbent_party": "R",
+          "actual_lost": 1,
+          "pred_lost": 1,
+          "hit": true,
+          "prob_lost": 0.6382264489841298,
+          "actual_margin": -8.0,
+          "pred_margin": -3.4005544689427993,
+          "sigma_loo": 9.407283817510134,
+          "interval_50": [
+            -9.927603654791177,
+            3.126494716905578
+          ],
+          "interval_90": [
+            -20.060227546897682,
+            13.259118609012079
+          ],
+          "n_train": 17
+        },
+        {
+          "year": 2008,
+          "kind": "presidential",
+          "incumbent_party": "R",
+          "actual_lost": 1,
+          "pred_lost": 1,
+          "hit": true,
+          "prob_lost": 0.6467260985088443,
+          "actual_margin": -7.27,
+          "pred_margin": -3.4992603200635912,
+          "sigma_loo": 9.106120505065814,
+          "interval_50": [
+            -9.804493595332593,
+            2.8059729552054105
+          ],
+          "interval_90": [
+            -19.537962663223265,
+            12.539442023096079
+          ],
+          "n_train": 18
+        },
+        {
+          "year": 2010,
+          "kind": "midterm",
+          "incumbent_party": "D",
+          "actual_lost": 1,
+          "pred_lost": 1,
+          "hit": true,
+          "prob_lost": 0.6510414860621683,
+          "actual_margin": -6.8,
+          "pred_margin": -3.5029603964709204,
+          "sigma_loo": 8.853174586552637,
+          "interval_50": [
+            -9.622247659292942,
+            2.6163268663511006
+          ],
+          "interval_90": [
+            -19.02302125443531,
+            12.017100461493467
+          ],
+          "n_train": 19
+        },
+        {
+          "year": 2012,
+          "kind": "presidential",
+          "incumbent_party": "D",
+          "actual_lost": 0,
+          "pred_lost": 0,
+          "hit": true,
+          "prob_lost": 0.37028023859646014,
+          "actual_margin": 3.86,
+          "pred_margin": 2.89274603449679,
+          "sigma_loo": 8.586003686027613,
+          "interval_50": [
+            -3.03273204056723,
+            8.81822410956081
+          ],
+          "interval_90": [
+            -12.09741764538645,
+            17.882909714380027
+          ],
+          "n_train": 20
+        },
+        {
+          "year": 2014,
+          "kind": "midterm",
+          "incumbent_party": "D",
+          "actual_lost": 1,
+          "pred_lost": 1,
+          "hit": true,
+          "prob_lost": 0.7192813865438342,
+          "actual_margin": -5.7,
+          "pred_margin": -4.9119183885319515,
+          "sigma_loo": 8.29277361287398,
+          "interval_50": [
+            -10.627257121891237,
+            0.8034203448273338
+          ],
+          "interval_90": [
+            -19.338083143305365,
+            9.514246366241458
+          ],
+          "n_train": 21
+        },
+        {
+          "year": 2016,
+          "kind": "presidential",
+          "incumbent_party": "D",
+          "actual_lost": 1,
+          "pred_lost": 0,
+          "hit": false,
+          "prob_lost": 0.43881156283301165,
+          "actual_margin": 2.1,
+          "pred_margin": 1.2586859750238426,
+          "sigma_loo": 8.058782337897037,
+          "interval_50": [
+            -4.2886881105735455,
+            6.806060060621231
+          ],
+          "interval_90": [
+            -12.715755190775592,
+            15.233127140823274
+          ],
+          "n_train": 22
+        },
+        {
+          "year": 2018,
+          "kind": "midterm",
+          "incumbent_party": "R",
+          "actual_lost": 1,
+          "pred_lost": 0,
+          "hit": false,
+          "prob_lost": 0.4909803420991854,
+          "actual_margin": -8.6,
+          "pred_margin": 0.17899162853300163,
+          "sigma_loo": 7.812696573371088,
+          "interval_50": [
+            -5.193186197378903,
+            5.551169454444906
+          ],
+          "interval_90": [
+            -13.330198362943504,
+            13.688181620009502
+          ],
+          "n_train": 23
+        },
+        {
+          "year": 2020,
+          "kind": "presidential",
+          "incumbent_party": "R",
+          "actual_lost": 1,
+          "pred_lost": 0,
+          "hit": false,
+          "prob_lost": 0.42643089304101167,
+          "actual_margin": -4.45,
+          "pred_margin": 1.5082410920108924,
+          "sigma_loo": 8.027570160773704,
+          "interval_50": [
+            -4.006334325490847,
+            7.022816509512631
+          ],
+          "interval_90": [
+            -12.337055610602064,
+            15.353537794623845
+          ],
+          "n_train": 24
+        },
+        {
+          "year": 2022,
+          "kind": "midterm",
+          "incumbent_party": "D",
+          "actual_lost": 1,
+          "pred_lost": 1,
+          "hit": true,
+          "prob_lost": 0.7683716015049474,
+          "actual_margin": -2.8,
+          "pred_margin": -5.928120032934885,
+          "sigma_loo": 7.93430119329294,
+          "interval_50": [
+            -11.37384345197874,
+            -0.48239661389103095
+          ],
+          "interval_90": [
+            -19.581012500065526,
+            7.724772434195753
+          ],
+          "n_train": 25
+        },
+        {
+          "year": 2024,
+          "kind": "presidential",
+          "incumbent_party": "D",
+          "actual_lost": 1,
+          "pred_lost": 0,
+          "hit": false,
+          "prob_lost": 0.3774249099659713,
+          "actual_margin": -1.48,
+          "pred_margin": 2.449846081705914,
+          "sigma_loo": 7.748382609775992,
+          "interval_50": [
+            -2.864033699784823,
+            7.763725863196651
+          ],
+          "interval_90": [
+            -10.855245527216631,
+            15.754937690628456
+          ],
+          "n_train": 26
+        }
+      ]
+    }
+  ],
+  "popular_vote_benchmark_2008_2024": [
+    {
+      "model_id": "ch_structural",
+      "label": "Structural (midterm + two-term fatigue)",
+      "family": "structural",
+      "features": [
+        "is_midterm",
+        "two_term_fatigue"
+      ],
+      "note": "",
+      "n_eval": 9,
+      "hits": 6,
+      "accuracy": 0.6666666666666666,
+      "brier": 0.2428250757204462,
+      "roc_auc": 0.875,
+      "margin_rmse": 5.71471945577288,
+      "margin_spearman": 0.4666666666666666,
+      "margin_spearman_p": 0.20538635110581185,
+      "coverage_50": 0.5555555555555556,
+      "coverage_90": 1.0,
+      "permutation": {
+        "n_permutations": 1000,
+        "seed": 42,
+        "perm_p_accuracy": 0.4225774225774226,
+        "perm_p_brier": 0.1998001998001998,
+        "perm_p_margin_rmse": 0.11188811188811189
+      },
+      "predictions": [
+        {
+          "year": 2008,
+          "kind": "presidential",
+          "incumbent_party": "R",
+          "actual_lost": 1,
+          "pred_lost": 0,
+          "hit": false,
+          "prob_lost": 0.48883963260461005,
+          "actual_margin": -7.27,
+          "pred_margin": 0.2795238095238103,
+          "sigma_loo": 9.825507475229102,
+          "interval_50": [
+            -6.511836979323379,
+            7.0708845983709985
+          ],
+          "interval_90": [
+            -16.945085564786428,
+            17.504133183834043
+          ],
+          "n_train": 18
+        },
+        {
+          "year": 2010,
+          "kind": "midterm",
+          "incumbent_party": "D",
+          "actual_lost": 1,
+          "pred_lost": 1,
+          "hit": true,
+          "prob_lost": 0.5237031400232818,
+          "actual_margin": -6.8,
+          "pred_margin": -0.5858226073658737,
+          "sigma_loo": 9.700820861146113,
+          "interval_50": [
+            -7.280671972081146,
+            6.109026757349399
+          ],
+          "interval_90": [
+            -17.522327395320893,
+            16.350682180589143
+          ],
+          "n_train": 19
+        },
+        {
+          "year": 2012,
+          "kind": "presidential",
+          "incumbent_party": "D",
+          "actual_lost": 0,
+          "pred_lost": 0,
+          "hit": true,
+          "prob_lost": 0.27165898459980387,
+          "actual_margin": 3.86,
+          "pred_margin": 5.888700000000001,
+          "sigma_loo": 9.494048791401204,
+          "interval_50": [
+            -0.6545516703049161,
+            12.431951670304919
+          ],
+          "interval_90": [
+            -10.627211135206402,
+            22.404611135206395
+          ],
+          "n_train": 20
+        },
+        {
+          "year": 2014,
+          "kind": "midterm",
+          "incumbent_party": "D",
+          "actual_lost": 1,
+          "pred_lost": 1,
+          "hit": true,
+          "prob_lost": 0.7951287106329344,
+          "actual_margin": -5.7,
+          "pred_margin": -7.754801413314062,
+          "sigma_loo": 9.18807303788557,
+          "interval_50": [
+            -14.079538343762437,
+            -1.4300644828656877
+          ],
+          "interval_90": [
+            -23.687504483255253,
+            8.177901656627125
+          ],
+          "n_train": 21
+        },
+        {
+          "year": 2016,
+          "kind": "presidential",
+          "incumbent_party": "D",
+          "actual_lost": 1,
+          "pred_lost": 1,
+          "hit": true,
+          "prob_lost": 0.5228069982445246,
+          "actual_margin": 2.1,
+          "pred_margin": -0.5197999999999999,
+          "sigma_loo": 8.968308948431293,
+          "interval_50": [
+            -6.6866016946805695,
+            5.6470016946805695
+          ],
+          "interval_90": [
+            -16.02719726659324,
+            14.987597266593237
+          ],
+          "n_train": 22
+        },
+        {
+          "year": 2018,
+          "kind": "midterm",
+          "incumbent_party": "R",
+          "actual_lost": 1,
+          "pred_lost": 1,
+          "hit": true,
+          "prob_lost": 0.5658937292935753,
+          "actual_margin": -8.6,
+          "pred_margin": -1.4708417039372383,
+          "sigma_loo": 8.75112039529241,
+          "interval_50": [
+            -7.482463208448189,
+            4.540779800573712
+          ],
+          "interval_90": [
+            -16.56405869569422,
+            13.62237528781974
+          ],
+          "n_train": 23
+        },
+        {
+          "year": 2020,
+          "kind": "presidential",
+          "incumbent_party": "R",
+          "actual_lost": 1,
+          "pred_lost": 0,
+          "hit": false,
+          "prob_lost": 0.2690453572682631,
+          "actual_margin": -4.45,
+          "pred_margin": 5.415818965517241,
+          "sigma_loo": 8.652124832468289,
+          "interval_50": [
+            -0.52258413726548,
+            11.354222068299961
+          ],
+          "interval_90": [
+            -9.472263434194973,
+            20.303901365229454
+          ],
+          "n_train": 24
+        },
+        {
+          "year": 2022,
+          "kind": "midterm",
+          "incumbent_party": "D",
+          "actual_lost": 1,
+          "pred_lost": 1,
+          "hit": true,
+          "prob_lost": 0.6169911830716523,
+          "actual_margin": -2.8,
+          "pred_margin": -2.629849933500611,
+          "sigma_loo": 8.728438743616415,
+          "interval_50": [
+            -8.61585714294901,
+            3.356157275947787
+          ],
+          "interval_90": [
+            -17.61783941922409,
+            12.358139552222863
+          ],
+          "n_train": 25
+        },
+        {
+          "year": 2024,
+          "kind": "presidential",
+          "incumbent_party": "D",
+          "actual_lost": 1,
+          "pred_lost": 0,
+          "hit": false,
+          "prob_lost": 0.30404069545924656,
+          "actual_margin": -1.48,
+          "pred_margin": 4.429436370081531,
+          "sigma_loo": 8.519306242145596,
+          "interval_50": [
+            -1.4088976823876331,
+            10.267770422550694
+          ],
+          "interval_90": [
+            -10.171560034489502,
+            19.03043277465256
+          ],
+          "n_train": 26
+        }
+      ]
+    },
+    {
+      "model_id": "ch_attitude",
+      "label": "Attitude (UMich Q3 + structural)",
+      "family": "attitude",
+      "features": [
+        "umcsent_q3",
+        "is_midterm",
+        "two_term_fatigue"
+      ],
+      "note": "",
+      "n_eval": 9,
+      "hits": 5,
+      "accuracy": 0.5555555555555556,
+      "brier": 0.18648880843501192,
+      "roc_auc": 0.75,
+      "margin_rmse": 5.637358973624351,
+      "margin_spearman": 0.049999999999999996,
+      "margin_spearman_p": 0.8983528043506301,
+      "coverage_50": 0.6666666666666666,
+      "coverage_90": 0.8888888888888888,
+      "permutation": {
+        "n_permutations": 1000,
+        "seed": 43,
+        "perm_p_accuracy": 0.5604395604395604,
+        "perm_p_brier": 0.3516483516483517,
+        "perm_p_margin_rmse": 0.21878121878121878
+      },
+      "predictions": [
+        {
+          "year": 2008,
+          "kind": "presidential",
+          "incumbent_party": "R",
+          "actual_lost": 1,
+          "pred_lost": 1,
+          "hit": true,
+          "prob_lost": 0.8669942843855059,
+          "actual_margin": -7.27,
+          "pred_margin": -9.5197067636243,
+          "sigma_loo": 8.216742989896133,
+          "interval_50": [
+            -15.209119866098058,
+            -3.83029366115054
+          ],
+          "interval_90": [
+            -23.991939474785354,
+            4.952525947536756
+          ],
+          "n_train": 18
+        },
+        {
+          "year": 2010,
+          "kind": "midterm",
+          "incumbent_party": "D",
+          "actual_lost": 1,
+          "pred_lost": 1,
+          "hit": true,
+          "prob_lost": 0.758398471692026,
+          "actual_margin": -6.8,
+          "pred_margin": -5.752063197288963,
+          "sigma_loo": 8.000286107839077,
+          "interval_50": [
+            -11.281836545822323,
+            -0.22228984875560176
+          ],
+          "interval_90": [
+            -19.776967604278465,
+            8.272841209700537
+          ],
+          "n_train": 19
+        },
+        {
+          "year": 2012,
+          "kind": "presidential",
+          "incumbent_party": "D",
+          "actual_lost": 0,
+          "pred_lost": 0,
+          "hit": true,
+          "prob_lost": 0.3760871622128125,
+          "actual_margin": 3.86,
+          "pred_margin": 2.472863066514088,
+          "sigma_loo": 7.697470191081961,
+          "interval_50": [
+            -2.839409385096914,
+            7.78513551812509
+          ],
+          "interval_90": [
+            -10.966024488718862,
+            15.911750621747032
+          ],
+          "n_train": 20
+        },
+        {
+          "year": 2014,
+          "kind": "midterm",
+          "incumbent_party": "D",
+          "actual_lost": 1,
+          "pred_lost": 1,
+          "hit": true,
+          "prob_lost": 0.8341110494749899,
+          "actual_margin": -5.7,
+          "pred_margin": -7.418372891713094,
+          "sigma_loo": 7.425401434644253,
+          "interval_50": [
+            -12.535922991510908,
+            -2.300822791915281
+          ],
+          "interval_90": [
+            -20.335651171227695,
+            5.498905387801502
+          ],
+          "n_train": 21
+        },
+        {
+          "year": 2016,
+          "kind": "presidential",
+          "incumbent_party": "D",
+          "actual_lost": 1,
+          "pred_lost": 0,
+          "hit": false,
+          "prob_lost": 0.4931774383378549,
+          "actual_margin": 2.1,
+          "pred_margin": 0.1257420420718225,
+          "sigma_loo": 7.250890600772333,
+          "interval_50": [
+            -4.865508612145814,
+            5.116992696289459
+          ],
+          "interval_90": [
+            -12.447763464292642,
+            12.699247548436283
+          ],
+          "n_train": 22
+        },
+        {
+          "year": 2018,
+          "kind": "midterm",
+          "incumbent_party": "R",
+          "actual_lost": 1,
+          "pred_lost": 0,
+          "hit": false,
+          "prob_lost": 0.28798990276098196,
+          "actual_margin": -8.6,
+          "pred_margin": 4.024093789893836,
+          "sigma_loo": 7.071445767850456,
+          "interval_50": [
+            -0.8383840747486095,
+            8.886571654536283
+          ],
+          "interval_90": [
+            -8.2033751121903,
+            16.251562691977966
+          ],
+          "n_train": 23
+        },
+        {
+          "year": 2020,
+          "kind": "presidential",
+          "incumbent_party": "R",
+          "actual_lost": 1,
+          "pred_lost": 0,
+          "hit": false,
+          "prob_lost": 0.36499502245717985,
+          "actual_margin": -4.45,
+          "pred_margin": 2.620595466229884,
+          "sigma_loo": 7.487197264577103,
+          "interval_50": [
+            -2.522768360470537,
+            7.763959292930305
+          ],
+          "interval_90": [
+            -10.292710244332856,
+            15.533901176792618
+          ],
+          "n_train": 24
+        },
+        {
+          "year": 2022,
+          "kind": "midterm",
+          "incumbent_party": "D",
+          "actual_lost": 1,
+          "pred_lost": 1,
+          "hit": true,
+          "prob_lost": 0.9126877913204585,
+          "actual_margin": -2.8,
+          "pred_margin": -10.48237734056071,
+          "sigma_loo": 7.460450915627978,
+          "interval_50": [
+            -15.602872678222697,
+            -5.361882002898723
+          ],
+          "interval_90": [
+            -23.319895305403925,
+            2.3551406242825053
+          ],
+          "n_train": 25
+        },
+        {
+          "year": 2024,
+          "kind": "presidential",
+          "incumbent_party": "D",
+          "actual_lost": 1,
+          "pred_lost": 0,
+          "hit": false,
+          "prob_lost": 0.49137977950939926,
+          "actual_margin": -1.48,
+          "pred_margin": 0.16449356801069093,
+          "sigma_loo": 7.5261175209481195,
+          "interval_50": [
+            -4.996955697185779,
+            5.325942833207161
+          ],
+          "interval_90": [
+            -12.758936794009948,
+            13.087923930031327
+          ],
+          "n_train": 26
+        }
+      ]
+    },
+    {
+      "model_id": "ch_material",
+      "label": "Material (CPI/gas YoY + duration gap + structural)",
+      "family": "material",
+      "features": [
+        "cpi_yoy_q3",
+        "gas_yoy_q3",
+        "duration_vs_headline_gap_q3",
+        "is_midterm",
+        "two_term_fatigue"
+      ],
+      "note": "",
+      "n_eval": 9,
+      "hits": 5,
+      "accuracy": 0.5555555555555556,
+      "brier": 0.2648343173492696,
+      "roc_auc": 1.0,
+      "margin_rmse": 5.435192471344561,
+      "margin_spearman": 0.5833333333333334,
+      "margin_spearman_p": 0.09918581647988323,
+      "coverage_50": 0.6666666666666666,
+      "coverage_90": 1.0,
+      "permutation": {
+        "n_permutations": 1000,
+        "seed": 44,
+        "perm_p_accuracy": 0.5694305694305695,
+        "perm_p_brier": 0.11388611388611389,
+        "perm_p_margin_rmse": 0.022977022977022976
+      },
+      "predictions": [
+        {
+          "year": 2008,
+          "kind": "presidential",
+          "incumbent_party": "R",
+          "actual_lost": 1,
+          "pred_lost": 1,
+          "hit": true,
+          "prob_lost": 0.568399015328438,
+          "actual_margin": -7.27,
+          "pred_margin": -1.8889850368796541,
+          "sigma_loo": 10.6544223990298,
+          "interval_50": [
+            -9.376083617521212,
+            5.598113543761904
+          ],
+          "interval_90": [
+            -21.419744526495734,
+            17.641774452736424
+          ],
+          "n_train": 15
+        },
+        {
+          "year": 2010,
+          "kind": "midterm",
+          "incumbent_party": "D",
+          "actual_lost": 1,
+          "pred_lost": 0,
+          "hit": false,
+          "prob_lost": 0.48045755678496044,
+          "actual_margin": -6.8,
+          "pred_margin": 0.5089571389235936,
+          "sigma_loo": 10.129125925624077,
+          "interval_50": [
+            -6.579527354380559,
+            7.597441632227746
+          ],
+          "interval_90": [
+            -17.849689809324335,
+            18.867604087171518
+          ],
+          "n_train": 16
+        },
+        {
+          "year": 2012,
+          "kind": "presidential",
+          "incumbent_party": "D",
+          "actual_lost": 0,
+          "pred_lost": 0,
+          "hit": true,
+          "prob_lost": 0.27298683758180997,
+          "actual_margin": 3.86,
+          "pred_margin": 6.227416514451976,
+          "sigma_loo": 9.995591103120507,
+          "interval_50": [
+            -0.7439617966185343,
+            13.198794825522487
+          ],
+          "interval_90": [
+            -11.723513801611608,
+            24.178346830515558
+          ],
+          "n_train": 17
+        },
+        {
+          "year": 2014,
+          "kind": "midterm",
+          "incumbent_party": "D",
+          "actual_lost": 1,
+          "pred_lost": 1,
+          "hit": true,
+          "prob_lost": 0.650082344747813,
+          "actual_margin": -5.7,
+          "pred_margin": -3.8219596628185055,
+          "sigma_loo": 9.677935481962066,
+          "interval_50": [
+            -10.552797964051727,
+            2.9088786384147163
+          ],
+          "interval_90": [
+            -21.070823636694946,
+            13.426904311057934
+          ],
+          "n_train": 18
+        },
+        {
+          "year": 2016,
+          "kind": "presidential",
+          "incumbent_party": "D",
+          "actual_lost": 1,
+          "pred_lost": 0,
+          "hit": false,
+          "prob_lost": 0.36238644112488544,
+          "actual_margin": 2.1,
+          "pred_margin": 3.360190847382987,
+          "sigma_loo": 9.339002585778132,
+          "interval_50": [
+            -3.119482818960437,
+            9.839864513726411
+          ],
+          "interval_90": [
+            -13.17856071697858,
+            19.89894241174455
+          ],
+          "n_train": 19
+        },
+        {
+          "year": 2018,
+          "kind": "midterm",
+          "incumbent_party": "R",
+          "actual_lost": 1,
+          "pred_lost": 1,
+          "hit": true,
+          "prob_lost": 0.6146261046660533,
+          "actual_margin": -8.6,
+          "pred_margin": -2.6670609777809755,
+          "sigma_loo": 8.97678330446509,
+          "interval_50": [
+            -8.882738967623638,
+            3.548617012061686
+          ],
+          "interval_90": [
+            -18.47796039858985,
+            13.143838443027896
+          ],
+          "n_train": 20
+        },
+        {
+          "year": 2020,
+          "kind": "presidential",
+          "incumbent_party": "R",
+          "actual_lost": 1,
+          "pred_lost": 0,
+          "hit": false,
+          "prob_lost": 0.2798966985165199,
+          "actual_margin": -4.45,
+          "pred_margin": 5.272182220599749,
+          "sigma_loo": 8.839819006426753,
+          "interval_50": [
+            -0.8378737059876906,
+            11.382238147187188
+          ],
+          "interval_90": [
+            -10.22446563287448,
+            20.768830074073975
+          ],
+          "n_train": 21
+        },
+        {
+          "year": 2022,
+          "kind": "midterm",
+          "incumbent_party": "D",
+          "actual_lost": 1,
+          "pred_lost": 1,
+          "hit": true,
+          "prob_lost": 0.6419440313831433,
+          "actual_margin": -2.8,
+          "pred_margin": -3.2604027830375433,
+          "sigma_loo": 8.807907435897356,
+          "interval_50": [
+            -9.339023793128185,
+            2.818218227053097
+          ],
+          "interval_90": [
+            -18.637984597522852,
+            12.117179031447762
+          ],
+          "n_train": 22
+        },
+        {
+          "year": 2024,
+          "kind": "presidential",
+          "incumbent_party": "D",
+          "actual_lost": 1,
+          "pred_lost": 0,
+          "hit": false,
+          "prob_lost": 0.2730034485733832,
+          "actual_margin": -1.48,
+          "pred_margin": 5.065482227135434,
+          "sigma_loo": 8.222193802610871,
+          "interval_50": [
+            -0.6012132485852169,
+            10.732177702856085
+          ],
+          "interval_90": [
+            -9.237901414979174,
+            19.368865869250037
+          ],
+          "n_train": 23
+        }
+      ]
+    },
+    {
+      "model_id": "ch_news",
+      "label": "Non-gov News (FRBSF sentiment + BBD EPU + structural)",
+      "family": "nongov_text",
+      "features": [
+        "news_sent_q3",
+        "epu_q3",
+        "is_midterm",
+        "two_term_fatigue"
+      ],
+      "note": "Daily US newspaper indices filtered strictly <=Oct.",
+      "n_eval": 9,
+      "hits": 5,
+      "accuracy": 0.5555555555555556,
+      "brier": 0.1914026072765203,
+      "roc_auc": 0.625,
+      "margin_rmse": 4.329276031340974,
+      "margin_spearman": 0.26666666666666666,
+      "margin_spearman_p": 0.4879222748387009,
+      "coverage_50": 0.6666666666666666,
+      "coverage_90": 1.0,
+      "permutation": {
+        "n_permutations": 1000,
+        "seed": 45,
+        "perm_p_accuracy": 1.0,
+        "perm_p_brier": 0.4595404595404595,
+        "perm_p_margin_rmse": 0.16583416583416583
+      },
+      "predictions": [
+        {
+          "year": 2008,
+          "kind": "presidential",
+          "incumbent_party": "R",
+          "actual_lost": 1,
+          "pred_lost": 0,
+          "hit": false,
+          "prob_lost": 0.4441611769299676,
+          "actual_margin": -7.27,
+          "pred_margin": 0.9109108403131794,
+          "sigma_loo": 6.2176708741877755,
+          "interval_50": [
+            -3.550629858543597,
+            5.372451539169956
+          ],
+          "interval_90": [
+            -11.171144593142849,
+            12.992966273769206
+          ],
+          "n_train": 11
+        },
+        {
+          "year": 2010,
+          "kind": "midterm",
+          "incumbent_party": "D",
+          "actual_lost": 1,
+          "pred_lost": 1,
+          "hit": true,
+          "prob_lost": 0.7715693569810318,
+          "actual_margin": -6.8,
+          "pred_margin": -5.265775131047393,
+          "sigma_loo": 6.68732260277568,
+          "interval_50": [
+            -10.021409617391203,
+            -0.5101406447035828
+          ],
+          "interval_90": [
+            -17.93543345940908,
+            7.40388319731429
+          ],
+          "n_train": 12
+        },
+        {
+          "year": 2012,
+          "kind": "presidential",
+          "incumbent_party": "D",
+          "actual_lost": 0,
+          "pred_lost": 1,
+          "hit": false,
+          "prob_lost": 0.5013841220754948,
+          "actual_margin": 3.86,
+          "pred_margin": -0.022041477475694293,
+          "sigma_loo": 6.157980886617785,
+          "interval_50": [
+            -4.371956736705142,
+            4.327873781753754
+          ],
+          "interval_90": [
+            -11.473102750288971,
+            11.429019795337581
+          ],
+          "n_train": 13
+        },
+        {
+          "year": 2014,
+          "kind": "midterm",
+          "incumbent_party": "D",
+          "actual_lost": 1,
+          "pred_lost": 1,
+          "hit": true,
+          "prob_lost": 0.7156561959377394,
+          "actual_margin": -5.7,
+          "pred_margin": -3.495422611064254,
+          "sigma_loo": 5.908562666021917,
+          "interval_50": [
+            -7.647500451945871,
+            0.6566552298173631
+          ],
+          "interval_90": [
+            -14.326485247543463,
+            7.3356400254149525
+          ],
+          "n_train": 14
+        },
+        {
+          "year": 2016,
+          "kind": "presidential",
+          "incumbent_party": "D",
+          "actual_lost": 1,
+          "pred_lost": 0,
+          "hit": false,
+          "prob_lost": 0.47999454659079777,
+          "actual_margin": 2.1,
+          "pred_margin": 0.2901250356167182,
+          "sigma_loo": 5.640229608838957,
+          "interval_50": [
+            -3.656975673220268,
+            4.2372257444537045
+          ],
+          "interval_90": [
+            -9.932571854129884,
+            10.512821925363317
+          ],
+          "n_train": 15
+        },
+        {
+          "year": 2018,
+          "kind": "midterm",
+          "incumbent_party": "R",
+          "actual_lost": 1,
+          "pred_lost": 1,
+          "hit": true,
+          "prob_lost": 0.5588946225588055,
+          "actual_margin": -8.6,
+          "pred_margin": -0.8200579265138559,
+          "sigma_loo": 5.407672273620462,
+          "interval_50": [
+            -4.591613686725563,
+            2.951497833697852
+          ],
+          "interval_90": [
+            -10.5316144672336,
+            8.891498614205886
+          ],
+          "n_train": 16
+        },
+        {
+          "year": 2020,
+          "kind": "presidential",
+          "incumbent_party": "R",
+          "actual_lost": 1,
+          "pred_lost": 1,
+          "hit": true,
+          "prob_lost": 0.7193015363180641,
+          "actual_margin": -4.45,
+          "pred_margin": -3.3680544107969554,
+          "sigma_loo": 5.638624879070117,
+          "interval_50": [
+            -7.289621399238721,
+            0.5535125776448102
+          ],
+          "interval_90": [
+            -13.417705363737372,
+            6.681596542143459
+          ],
+          "n_train": 17
+        },
+        {
+          "year": 2022,
+          "kind": "midterm",
+          "incumbent_party": "D",
+          "actual_lost": 1,
+          "pred_lost": 1,
+          "hit": true,
+          "prob_lost": 0.7689263418458682,
+          "actual_margin": -2.8,
+          "pred_margin": -4.041579975206402,
+          "sigma_loo": 5.334037665167676,
+          "interval_50": [
+            -7.742491617195325,
+            -0.3406683332174789
+          ],
+          "interval_90": [
+            -13.487805411903292,
+            5.404645461490484
+          ],
+          "n_train": 18
+        },
+        {
+          "year": 2024,
+          "kind": "presidential",
+          "incumbent_party": "D",
+          "actual_lost": 1,
+          "pred_lost": 0,
+          "hit": false,
+          "prob_lost": 0.34267026218209756,
+          "actual_margin": -1.48,
+          "pred_margin": 2.119562449971617,
+          "sigma_loo": 5.12306702822456,
+          "interval_50": [
+            -1.4277366089223458,
+            5.66686150886558
+          ],
+          "interval_90": [
+            -6.9037474330942725,
+            11.142872333037507
+          ],
+          "n_train": 19
+        }
+      ]
+    },
+    {
+      "model_id": "unified_ensemble",
+      "label": "Unified Ensemble (equal-weight attitude + material + news)",
+      "family": "ensemble",
+      "features": [
+        "ch_attitude",
+        "ch_material",
+        "ch_news"
+      ],
+      "note": "Equal-weight mean of available orthogonal channels; LOO Student-t scale.",
+      "n_eval": 9,
+      "hits": 5,
+      "accuracy": 0.5555555555555556,
+      "brier": 0.20075014903085212,
+      "roc_auc": 1.0,
+      "margin_rmse": 4.28373624720486,
+      "margin_spearman": 0.5166666666666667,
+      "margin_spearman_p": 0.1543901209862251,
+      "coverage_50": 0.7777777777777778,
+      "coverage_90": 1.0,
+      "permutation": {
+        "n_permutations": 1000,
+        "seed": 46,
+        "perm_p_accuracy": 0.5534465534465535,
+        "perm_p_brier": 0.11488511488511488,
+        "perm_p_margin_rmse": 0.06293706293706294
+      },
+      "predictions": [
+        {
+          "year": 2008,
+          "kind": "presidential",
+          "incumbent_party": "R",
+          "actual_lost": 1,
+          "pred_lost": 1,
+          "hit": true,
+          "prob_lost": 0.6467260985088443,
+          "actual_margin": -7.27,
+          "pred_margin": -3.4992603200635912,
+          "sigma_loo": 9.106120505065814,
+          "interval_50": [
+            -9.804493595332593,
+            2.8059729552054105
+          ],
+          "interval_90": [
+            -19.537962663223265,
+            12.539442023096079
+          ],
+          "n_train": 18
+        },
+        {
+          "year": 2010,
+          "kind": "midterm",
+          "incumbent_party": "D",
+          "actual_lost": 1,
+          "pred_lost": 1,
+          "hit": true,
+          "prob_lost": 0.6510414860621683,
+          "actual_margin": -6.8,
+          "pred_margin": -3.5029603964709204,
+          "sigma_loo": 8.853174586552637,
+          "interval_50": [
+            -9.622247659292942,
+            2.6163268663511006
+          ],
+          "interval_90": [
+            -19.02302125443531,
+            12.017100461493467
+          ],
+          "n_train": 19
+        },
+        {
+          "year": 2012,
+          "kind": "presidential",
+          "incumbent_party": "D",
+          "actual_lost": 0,
+          "pred_lost": 0,
+          "hit": true,
+          "prob_lost": 0.37028023859646014,
+          "actual_margin": 3.86,
+          "pred_margin": 2.89274603449679,
+          "sigma_loo": 8.586003686027613,
+          "interval_50": [
+            -3.03273204056723,
+            8.81822410956081
+          ],
+          "interval_90": [
+            -12.09741764538645,
+            17.882909714380027
+          ],
+          "n_train": 20
+        },
+        {
+          "year": 2014,
+          "kind": "midterm",
+          "incumbent_party": "D",
+          "actual_lost": 1,
+          "pred_lost": 1,
+          "hit": true,
+          "prob_lost": 0.7192813865438342,
+          "actual_margin": -5.7,
+          "pred_margin": -4.9119183885319515,
+          "sigma_loo": 8.29277361287398,
+          "interval_50": [
+            -10.627257121891237,
+            0.8034203448273338
+          ],
+          "interval_90": [
+            -19.338083143305365,
+            9.514246366241458
+          ],
+          "n_train": 21
+        },
+        {
+          "year": 2016,
+          "kind": "presidential",
+          "incumbent_party": "D",
+          "actual_lost": 1,
+          "pred_lost": 0,
+          "hit": false,
+          "prob_lost": 0.43881156283301165,
+          "actual_margin": 2.1,
+          "pred_margin": 1.2586859750238426,
+          "sigma_loo": 8.058782337897037,
+          "interval_50": [
+            -4.2886881105735455,
+            6.806060060621231
+          ],
+          "interval_90": [
+            -12.715755190775592,
+            15.233127140823274
+          ],
+          "n_train": 22
+        },
+        {
+          "year": 2018,
+          "kind": "midterm",
+          "incumbent_party": "R",
+          "actual_lost": 1,
+          "pred_lost": 0,
+          "hit": false,
+          "prob_lost": 0.4909803420991854,
+          "actual_margin": -8.6,
+          "pred_margin": 0.17899162853300163,
+          "sigma_loo": 7.812696573371088,
+          "interval_50": [
+            -5.193186197378903,
+            5.551169454444906
+          ],
+          "interval_90": [
+            -13.330198362943504,
+            13.688181620009502
+          ],
+          "n_train": 23
+        },
+        {
+          "year": 2020,
+          "kind": "presidential",
+          "incumbent_party": "R",
+          "actual_lost": 1,
+          "pred_lost": 0,
+          "hit": false,
+          "prob_lost": 0.42643089304101167,
+          "actual_margin": -4.45,
+          "pred_margin": 1.5082410920108924,
+          "sigma_loo": 8.027570160773704,
+          "interval_50": [
+            -4.006334325490847,
+            7.022816509512631
+          ],
+          "interval_90": [
+            -12.337055610602064,
+            15.353537794623845
+          ],
+          "n_train": 24
+        },
+        {
+          "year": 2022,
+          "kind": "midterm",
+          "incumbent_party": "D",
+          "actual_lost": 1,
+          "pred_lost": 1,
+          "hit": true,
+          "prob_lost": 0.7683716015049474,
+          "actual_margin": -2.8,
+          "pred_margin": -5.928120032934885,
+          "sigma_loo": 7.93430119329294,
+          "interval_50": [
+            -11.37384345197874,
+            -0.48239661389103095
+          ],
+          "interval_90": [
+            -19.581012500065526,
+            7.724772434195753
+          ],
+          "n_train": 25
+        },
+        {
+          "year": 2024,
+          "kind": "presidential",
+          "incumbent_party": "D",
+          "actual_lost": 1,
+          "pred_lost": 0,
+          "hit": false,
+          "prob_lost": 0.3774249099659713,
+          "actual_margin": -1.48,
+          "pred_margin": 2.449846081705914,
+          "sigma_loo": 7.748382609775992,
+          "interval_50": [
+            -2.864033699784823,
+            7.763725863196651
+          ],
+          "interval_90": [
+            -10.855245527216631,
+            15.754937690628456
+          ],
+          "n_train": 26
+        }
+      ]
+    }
+  ],
+  "forecast_card_2026": {
+    "as_of_year": 2026,
+    "kind": "midterm",
+    "is_historical": false,
+    "actual_lost": null,
+    "actual_margin": null,
+    "popular_ec_divergence": false,
+    "ensemble_pred_margin": -7.523820653000939,
+    "ensemble_sigma_loo": 7.617256095168613,
+    "ensemble_df": 23,
+    "ensemble_prob_lost": 0.8332195636266804,
+    "ensemble_pred_lost": 1,
+    "ensemble_interval_50": [
+      -12.743974076620662,
+      -2.303667229381217
+    ],
+    "ensemble_interval_90": [
+      -20.57881899406808,
+      5.531177688066199
+    ],
+    "ensemble_members": [
+      "ch_attitude",
+      "ch_material",
+      "ch_news"
+    ],
+    "channels": [
+      {
+        "model_id": "ch_structural",
+        "label": "Structural (midterm + two-term fatigue)",
+        "n_train": 27,
+        "pred_margin": -2.824910516099106,
+        "sigma_loo": 8.419039132413447,
+        "df": 24,
+        "prob_lost": 0.6299327463597781,
+        "pred_lost": 1,
+        "interval_50": [
+          -8.590686327626019,
+          2.940865295427806
+        ],
+        "interval_90": [
+          -17.228893697801492,
+          11.579072665603276
+        ],
+        "intercept_pp": -1.3422222222222215,
+        "contributions": [
+          {
+            "feature": "is_midterm",
+            "raw_value": 1.0,
+            "z_score": 1.0377490433255416,
+            "beta": -3.3615702755521446,
+            "contribution_pp": -3.4884663375258156
+          },
+          {
+            "feature": "two_term_fatigue",
+            "raw_value": 0.0,
+            "z_score": -0.8944271909999157,
+            "beta": -2.242528026687775,
+            "contribution_pp": 2.005778043648931
+          }
+        ]
+      },
+      {
+        "model_id": "ch_attitude",
+        "label": "Attitude (UMich Q3 + structural)",
+        "n_train": 27,
+        "pred_margin": -10.561780590129395,
+        "sigma_loo": 7.35163858336563,
+        "df": 23,
+        "prob_lost": 0.9178600342234244,
+        "pred_lost": 1,
+        "interval_50": [
+          -15.599904665347513,
+          -5.523656514911277
+        ],
+        "interval_90": [
+          -23.161544640446387,
+          2.0379834601875952
+        ],
+        "intercept_pp": -1.3422222222222198,
+        "contributions": [
+          {
+            "feature": "umcsent_q3",
+            "raw_value": 50.75,
+            "z_score": -2.463741239890123,
+            "beta": 3.5091747673849976,
+            "contribution_pp": -8.645698592388248
+          },
+          {
+            "feature": "is_midterm",
+            "raw_value": 1.0,
+            "z_score": 1.0377490433255416,
+            "beta": -2.878706227172064,
+            "contribution_pp": -2.9873746332630886
+          },
+          {
+            "feature": "two_term_fatigue",
+            "raw_value": 0.0,
+            "z_score": -0.8944271909999157,
+            "beta": -2.698391643310839,
+            "contribution_pp": 2.4135148577441603
+          }
+        ]
+      },
+      {
+        "model_id": "ch_material",
+        "label": "Material (CPI/gas YoY + duration gap + structural)",
+        "n_train": 24,
+        "pred_margin": -4.523964511873822,
+        "sigma_loo": 8.130966940281231,
+        "df": 18,
+        "prob_lost": 0.7076011688306469,
+        "pred_lost": 1,
+        "interval_50": [
+          -10.121027865136643,
+          1.0730988413890001
+        ],
+        "interval_90": [
+          -18.623578369625843,
+          9.575649345878197
+        ],
+        "intercept_pp": -1.6804166666666667,
+        "contributions": [
+          {
+            "feature": "cpi_yoy_q3",
+            "raw_value": 3.6952990858044377,
+            "z_score": -0.009992643774260387,
+            "beta": 0.7172396893091741,
+            "contribution_pp": -0.0071671207160277734
+          },
+          {
+            "feature": "gas_yoy_q3",
+            "raw_value": 30.946952424380612,
+            "z_score": 1.7745576439553468,
+            "beta": -1.5822027863134434,
+            "contribution_pp": -2.807710048739969
+          },
+          {
+            "feature": "duration_vs_headline_gap_q3",
+            "raw_value": 2.0826181689242356,
+            "z_score": 0.8723974733809233,
+            "beta": 1.7449374205217822,
+            "contribution_pp": 1.5222789968710286
+          },
+          {
+            "feature": "is_midterm",
+            "raw_value": 1.0,
+            "z_score": 1.0,
+            "beta": -2.6744629248631817,
+            "contribution_pp": -2.6744629248631817
+          },
+          {
+            "feature": "two_term_fatigue",
+            "raw_value": 0.0,
+            "z_score": -0.8451542547285166,
+            "beta": -1.3293588075254896,
+            "contribution_pp": 1.1235132522409947
+          }
+        ]
+      },
+      {
+        "model_id": "ch_news",
+        "label": "Non-gov News (FRBSF sentiment + BBD EPU + structural)",
+        "n_train": 20,
+        "pred_margin": -7.485716856999602,
+        "sigma_loo": 5.075026994971823,
+        "df": 15,
+        "prob_lost": 0.9195553256659219,
+        "pred_lost": 1,
+        "interval_50": [
+          -10.993560031806098,
+          -3.9778736821931053
+        ],
+        "interval_90": [
+          -16.382494735684276,
+          1.4110610216850699
+        ],
+        "intercept_pp": -2.28,
+        "contributions": [
+          {
+            "feature": "news_sent_q3",
+            "raw_value": 0.02847196184508795,
+            "z_score": 0.2505954220468429,
+            "beta": 0.24490838882237836,
+            "contribution_pp": 0.061372921059756204
+          },
+          {
+            "feature": "epu_q3",
+            "raw_value": 271.4473494623656,
+            "z_score": 2.729005775031861,
+            "beta": -1.4953654979553594,
+            "contribution_pp": -4.0808610797035705
+          },
+          {
+            "feature": "is_midterm",
+            "raw_value": 1.0,
+            "z_score": 1.0,
+            "beta": -2.4331377730682062,
+            "contribution_pp": -2.4331377730682062
+          },
+          {
+            "feature": "two_term_fatigue",
+            "raw_value": 0.0,
+            "z_score": -1.0,
+            "beta": -1.246909074712419,
+            "contribution_pp": 1.246909074712419
+          }
+        ]
+      }
+    ]
+  }
+}

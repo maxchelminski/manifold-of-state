@@ -1,0 +1,286 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>2028 US Election Forecast — Manifold of State</title>
+    <style>
+      :root {
+        --bg: #0f171a;
+        --panel: #162227;
+        --border: #263840;
+        --text: #eaf0f2;
+        --muted: #92a7b0;
+        --gop: #e06d44;
+        --dem: #3fa2d6;
+        --accent: #2ec492;
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        background: var(--bg);
+        color: var(--text);
+        line-height: 1.48;
+      }
+      .wrap { max-width: 1120px; margin: 0 auto; padding: 28px 20px 64px; }
+      header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 12px; margin-bottom: 22px; }
+      h1 { margin: 0; font-size: 1.75rem; letter-spacing: -0.02em; }
+      .sub { color: var(--muted); font-size: 0.92rem; }
+      .badge {
+        display: inline-block; padding: 4px 10px; border-radius: 999px; font-size: 0.78rem;
+        border: 1px solid var(--border); background: var(--panel); color: var(--accent);
+      }
+      a { color: var(--dem); text-decoration: none; }
+      a:hover { text-decoration: underline; }
+      .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; margin-bottom: 20px; }
+      .card {
+        background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 16px 18px;
+      }
+      .kpi-lbl { font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); }
+      .kpi-val { font-size: 1.85rem; font-weight: 700; margin: 4px 0 2px; }
+      .kpi-sub { font-size: 0.82rem; color: var(--muted); }
+      .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 16px; margin-bottom: 20px; }
+      h2 { font-size: 1.05rem; margin: 0 0 12px; }
+      .slider-row { margin-bottom: 11px; }
+      .slider-hdr { display: flex; justify-content: space-between; font-size: 0.84rem; margin-bottom: 3px; }
+      input[type="range"] { width: 100%; accent-color: var(--accent); }
+      .bar-row { display: grid; grid-template-columns: 56px 1fr 68px; align-items: center; gap: 10px; margin-bottom: 8px; font-size: 0.84rem; }
+      .bar-track { position: relative; height: 12px; background: #0c1417; border-radius: 999px; overflow: hidden; border: 1px solid var(--border); }
+      .bar-fill { height: 100%; transition: width 160ms ease; }
+      table { width: 100%; border-collapse: collapse; font-size: 0.83rem; }
+      th, td { text-align: right; padding: 7px 8px; border-bottom: 1px solid var(--border); }
+      th:first-child, td:first-child { text-align: left; }
+      th { color: var(--muted); font-weight: 600; font-size: 0.76rem; text-transform: uppercase; }
+      .btn {
+        background: transparent; color: var(--text); border: 1px solid var(--border);
+        border-radius: 8px; padding: 5px 10px; font-size: 0.8rem; cursor: pointer;
+      }
+      .btn:hover { border-color: var(--accent); color: var(--accent); }
+      .ok { color: var(--accent); }
+      .warn { color: #f0b449; }
+      .foot { margin-top: 22px; color: var(--muted); font-size: 0.8rem; }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <header>
+        <div>
+          <h1>2028 US Election Forecast</h1>
+          <div class="sub">Econophysics Pre-Election Ridge Ensemble + 10,000-Draw Electoral College Monte Carlo · <a href="./">← 3D State Space Atlas</a></div>
+        </div>
+        <span class="badge" id="freshness">Loading…</span>
+      </header>
+
+      <div class="grid-4">
+        <div class="card">
+          <div class="kpi-lbl">Incumbent (GOP) Popular Vote</div>
+          <div class="kpi-val" id="kpi-nat">—</div>
+          <div class="kpi-sub" id="kpi-nat-sub">—</div>
+        </div>
+        <div class="card">
+          <div class="kpi-lbl">Electoral College Win Prob.</div>
+          <div class="kpi-val" id="kpi-ec">—</div>
+          <div class="kpi-sub" id="kpi-ec-sub">—</div>
+        </div>
+        <div class="card">
+          <div class="kpi-lbl">Median Electoral Votes (GOP)</div>
+          <div class="kpi-val" id="kpi-ev">—</div>
+          <div class="kpi-sub" id="kpi-ev-sub">270 needed to win</div>
+        </div>
+        <div class="card">
+          <div class="kpi-lbl">Pop-Vote / EC Split Risk</div>
+          <div class="kpi-val" id="kpi-split">—</div>
+          <div class="kpi-sub">P(EC winner ≠ pop-vote winner)</div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+            <h2 style="margin:0;">Interactive Econophysics Scenario Simulator</h2>
+            <button class="btn" id="reset-btn">Reset to latest</button>
+          </div>
+          <div class="slider-row">
+            <div class="slider-hdr"><span>UMich Consumer Sentiment (Q3)</span><strong id="val-umc">—</strong></div>
+            <input type="range" id="s-umc" min="45" max="110" step="0.5" />
+          </div>
+          <div class="slider-row">
+            <div class="slider-hdr"><span>Gas Price YoY (%)</span><strong id="val-gas">—</strong></div>
+            <input type="range" id="s-gas" min="-40" max="60" step="1" />
+          </div>
+          <div class="slider-row">
+            <div class="slider-hdr"><span>CPI Inflation YoY (%)</span><strong id="val-cpi">—</strong></div>
+            <input type="range" id="s-cpi" min="-1" max="12" step="0.1" />
+          </div>
+          <div class="slider-row">
+            <div class="slider-hdr"><span>Unemp. Duration vs. Headline Gap (z)</span><strong id="val-dur">—</strong></div>
+            <input type="range" id="s-dur" min="-2.5" max="3.5" step="0.05" />
+          </div>
+          <div class="slider-row">
+            <div class="slider-hdr"><span>FRBSF 24-Paper News Sentiment</span><strong id="val-news">—</strong></div>
+            <input type="range" id="s-news" min="-0.8" max="0.6" step="0.01" />
+          </div>
+          <div class="slider-row">
+            <div class="slider-hdr"><span>Baker-Bloom-Davis Policy Uncert. (EPU)</span><strong id="val-epu">—</strong></div>
+            <input type="range" id="s-epu" min="60" max="420" step="2" />
+          </div>
+          <div class="sub" id="scenario-note" style="margin-top:8px;">Adjust sliders to stress-test 2028 fundamentals live in your browser.</div>
+        </div>
+
+        <div class="card">
+          <h2>7 Battleground Swing States (GOP Win Prob.)</h2>
+          <div id="swing-bars"></div>
+          <h2 style="margin-top:18px;">Channel Decomposition (pp)</h2>
+          <div id="ch-bars"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Zero-Leakage Electoral College Backtest (1996–2024)</h2>
+        <div class="sub" id="bt-summary" style="margin-bottom:10px;">—</div>
+        <table>
+          <thead>
+            <tr>
+              <th>Cycle</th><th>Inc.</th><th>Pred. Nat.</th><th>Actual Nat.</th>
+              <th>Pred. EV</th><th>Actual EV</th><th>P(EC Win)</th><th>P(Split)</th><th>Result</th>
+            </tr>
+          </thead>
+          <tbody id="bt-body"></tbody>
+        </table>
+      </div>
+
+      <div class="foot" id="foot-note"></div>
+    </div>
+
+    <script>
+      function normCdf(z) {
+        const t = 1 / (1 + 0.2316419 * Math.abs(z));
+        const d = 0.3989423 * Math.exp(-z * z / 2);
+        const p = d * t * (0.3193815 + t * (-0.3565638 + t * (1.781478 + t * (-1.821256 + t * 1.330274))));
+        return z > 0 ? 1 - p : p;
+      }
+      function fmtPp(x) { return `${x >= 0 ? "+" : ""}${x.toFixed(2)} pp`; }
+      function fmtPct(x) { return `${(100 * x).toFixed(1)}%`; }
+
+      let DATA = null;
+      const SLIDERS = {
+        umcsent_q3: ["s-umc", "val-umc", (v) => v.toFixed(1)],
+        gas_yoy_q3: ["s-gas", "val-gas", (v) => `${v >= 0 ? "+" : ""}${v.toFixed(0)}%`],
+        cpi_yoy_q3: ["s-cpi", "val-cpi", (v) => `${v.toFixed(1)}%`],
+        duration_vs_headline_gap_q3: ["s-dur", "val-dur", (v) => `${v >= 0 ? "+" : ""}${v.toFixed(2)}z`],
+        news_sent_q3: ["s-news", "val-news", (v) => `${v >= 0 ? "+" : ""}${v.toFixed(2)}`],
+        epu_q3: ["s-epu", "val-epu", (v) => v.toFixed(0)],
+      };
+
+      function evalChannel(chSpec, inputs) {
+        let sum = chSpec.intercept;
+        for (let i = 0; i < chSpec.features.length; i++) {
+          const f = chSpec.features[i];
+          const val = inputs[f] ?? 0;
+          const z = (val - chSpec.means[i]) / Math.max(chSpec.scales[i], 1e-6);
+          sum += chSpec.betas[i] * z;
+        }
+        return sum;
+      }
+
+      function renderLive() {
+        const inputs = { ...DATA.inputs_2028_latest };
+        for (const [key, [sid, vid, fmt]] of Object.entries(SLIDERS)) {
+          const v = parseFloat(document.getElementById(sid).value);
+          inputs[key] = v;
+          document.getElementById(vid).textContent = fmt(v);
+        }
+        const chW = DATA.js_model_weights.channels;
+        const cAtt = evalChannel(chW.ch_attitude, inputs);
+        const cMat = evalChannel(chW.ch_material, inputs);
+        const cNews = evalChannel(chW.ch_news, inputs);
+        const natMean = (cAtt + cMat + cNews) / 3;
+        const sigmaEff = DATA.forecast_2028.nat_sigma_eff;
+        const popWin = normCdf(natMean / sigmaEff);
+
+        document.getElementById("kpi-nat").textContent = fmtPp(natMean);
+        document.getElementById("kpi-nat").style.color = natMean >= 0 ? "var(--gop)" : "var(--dem)";
+        document.getElementById("kpi-nat-sub").textContent = `P(Pop-Vote Win): ${fmtPct(popWin)} · σ = ${sigmaEff.toFixed(2)} pp`;
+
+        const states = DATA.forecast_2028.states;
+        let expEv = 0;
+        const swingDiv = document.getElementById("swing-bars");
+        swingDiv.innerHTML = "";
+        for (const s of states) {
+          const sm = natMean + s.lean_inc_pp;
+          const pWin = normCdf(sm / Math.sqrt(sigmaEff * sigmaEff + 2.8 * 2.8));
+          expEv += s.ev * pWin;
+          if (s.is_swing) {
+            const col = pWin >= 0.5 ? "var(--gop)" : "var(--dem)";
+            swingDiv.innerHTML += `
+              <div class="bar-row">
+                <strong>${s.state_po} (${s.ev})</strong>
+                <div class="bar-track"><div class="bar-fill" style="width:${(100 * pWin).toFixed(1)}%;background:${col}"></div></div>
+                <span style="text-align:right;color:${col}">${fmtPct(pWin)}</span>
+              </div>`;
+          }
+        }
+        const isBase = Math.abs(natMean - DATA.forecast_2028.nat_margin_mean) < 0.15;
+        const ecProb = isBase ? DATA.forecast_2028.p_inc_ec_win : normCdf((expEv - 269.5) / 68);
+        document.getElementById("kpi-ec").textContent = fmtPct(ecProb);
+        document.getElementById("kpi-ec-sub").textContent = isBase ? "10,000-draw hierarchical Student-t MC" : "Live normal-approx scenario";
+        document.getElementById("kpi-ev").textContent = `${isBase ? DATA.forecast_2028.ev_median : Math.round(expEv)} EV`;
+        document.getElementById("kpi-ev-sub").textContent = isBase
+          ? `80% interval: ${DATA.forecast_2028.ev_p10}–${DATA.forecast_2028.ev_p90} EV`
+          : `Expected EV (base median: ${DATA.forecast_2028.ev_median})`;
+        document.getElementById("kpi-split").textContent = fmtPct(DATA.forecast_2028.p_split_pop_ec);
+
+        const chDiv = document.getElementById("ch-bars");
+        const chRows = [
+          ["Attitude", cAtt],
+          ["Material", cMat],
+          ["News/EPU", cNews],
+        ];
+        chDiv.innerHTML = chRows.map(([lbl, val]) => {
+          const pct = Math.min(100, Math.abs(val) * 6.5);
+          const col = val >= 0 ? "var(--gop)" : "var(--dem)";
+          return `<div class="bar-row"><span>${lbl}</span><div class="bar-track"><div class="bar-fill" style="width:${pct.toFixed(1)}%;background:${col}"></div></div><span style="text-align:right;color:${col}">${fmtPp(val)}</span></div>`;
+        }).join("");
+      }
+
+      function resetSliders() {
+        for (const [key, [sid]] of Object.entries(SLIDERS)) {
+          document.getElementById(sid).value = DATA.inputs_2028_latest[key];
+        }
+        renderLive();
+      }
+
+      fetch("./data/us-election-2028.json")
+        .then((r) => r.json())
+        .then((d) => {
+          DATA = d;
+          document.getElementById("freshness").textContent =
+            `Data as of ${d.data_as_of} · ${d.months_remaining_to_oct_2028} mo to Oct 2028`;
+          for (const [, [sid]] of Object.entries(SLIDERS)) {
+            document.getElementById(sid).addEventListener("input", renderLive);
+          }
+          document.getElementById("reset-btn").addEventListener("click", resetSliders);
+          resetSliders();
+
+          const bt = d.ec_backtest_summary;
+          document.getElementById("bt-summary").textContent =
+            `Accuracy: ${fmtPct(bt.ec_accuracy)} (${bt.n_cycles} cycles) · Brier: ${bt.ec_brier.toFixed(3)} · EV MAE: ${bt.ev_mae.toFixed(1)} EV`;
+          document.getElementById("bt-body").innerHTML = d.ec_backtest_1996_2024.map((r) => `
+            <tr>
+              <td><strong>${r.year}</strong></td>
+              <td>${r.incumbent_party}</td>
+              <td>${fmtPp(r.pred_nat_margin)}</td>
+              <td>${fmtPp(r.actual_nat_margin)}</td>
+              <td>${r.pred_ev_median}</td>
+              <td>${r.actual_ev_inc}</td>
+              <td>${fmtPct(r.p_inc_ec_win)}</td>
+              <td>${fmtPct(r.p_split_pop_ec)}</td>
+              <td class="${r.correct_winner ? "ok" : "warn"}">${r.correct_winner ? "Hit" : "Miss"}</td>
+            </tr>`).join("");
+          document.getElementById("foot-note").textContent =
+            `Leakage guard: ${d.leakage_guard} | National: ${d.methodology.national} | EC: ${d.methodology.electoral_college} | Generated ${d.generated_at}`;
+        });
+    </script>
+  </body>
+</html>

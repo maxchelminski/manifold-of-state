@@ -232,6 +232,17 @@ Because Phase 10A showed that single year-demeaned neurons fail individual causa
 
 ---
 
+### 3.8 Domestic Elite Lead–Lag, Zero-Shot Parliamentary Transfer & Deployable 2028 Electoral College Architecture
+
+1. **Central Bank Two-Way FE Lead–Lag (`manifold/domestic_dynamics.py`, `n = 607`, `25` countries):**  
+   Testing bidirectional lead–lag (`k ∈ {1, 2, 3}` years, 1,000× country-clustered bootstrap) reveals the **exact same *material base → elite discourse* asymmetry** seen in UN speeches: **CPI inflation changes drive Central Bank rhetoric 2–3 years later** (`cpi → cb_pc1 k=3: β = +0.074 [+0.035, +0.223], p < 0.001`; `cpi → cb_vel k=2: -0.051 [-0.195, -0.011], p = 0.020`, `k=3: -0.061 [-0.131, -0.018], p = 0.014`), whereas reverse `CB → CPI/GDP/V-Dem` is null.
+2. **Zero-Shot Cross-Lingual Circuit Transfer (`ParlaSent`, `267` docs, `7` countries):**  
+   Applying our **UNGD-trained `K = 15` cultural circuits zero-shot** across unseen multilingual parliamentary debates yields significant alignment with *both* democratic level (`vdem_pc1`) and manifold instability (`s_1`): **`IDV`** (`r_vdem = +0.428, p < 0.001`; `r_s1 = +0.149, p = 0.015`), **`IVR`** (`r_vdem = +0.335, p < 0.001`; `r_s1 = +0.233, p < 0.001`), **`LTO`** (`r_s1 = +0.242, p < 0.001`), **`WVS Social Trust`** (`r_s1 = -0.188, p = 0.002`), **`WVS Happiness`** (`r_s1 = -0.167, p = 0.006`), and **`UAI`** (`r_vdem = +0.186, p = 0.002`).
+3. **Deployable 2028 US Election Forecaster (`manifold/us_2028_deploy.py`, `public/election-2028.html`):**  
+   Extends `us_preelection.py` with official **1976–2024 51-unit state presidential margins** (MEDSL + 2024 county rollup), **10,000-draw hierarchical Student-t Electoral College Monte Carlo** (`ρ_region = 0.35`, `σ_state = 2.8 pp`, `df = 8`), horizon-aware uncertainty inflation `σ_eff = √(σ_loo² + (0.22 · m)²)`, zero-backend static web dashboard (`public/election-2028.html` with live econophysics scenario sliders), and monthly GitHub Actions auto-refresh (`.github/workflows/refresh-election-forecast.yml`). On the zero-leakage **1996–2024 EC backtest** (8 cycles using *only* prior-cycle state leans): `2024` predicted `258 EV` (actual `226 EV`, `P(EC) = 0.452`, flagging a `19.4%` split risk); live `2028` preview (`data_as_of = 2026-10`, 24 mo remaining): GOP incumbent `-2.30 pp` (`σ_eff = 8.65 pp`), **`EC P(win) = 42.3%`**, median **`249 EV` `[126, 357]`**, **`P(split) = 5.2%`**.
+
+---
+
 ## 4. Honest Negative Results & Falsifications
 
 1. **Static sparse density ≠ saddle point:** Same-year k-NN density does not predict transitions (`ρ = -0.012, p = 0.189`).
@@ -257,7 +268,7 @@ Because Phase 10A showed that single year-demeaned neurons fail individual causa
 
 ```powershell
 # Strict lint, typing, and unit tests
-.venv\Scripts\ruff.exe check manifold tests/test_manifold_core.py tests/test_sources.py tests/test_dynamics_forecast.py tests/test_ica_lens.py tests/test_benchmarks.py tests/test_us_preelection.py tests/test_cultural_manifold.py tests/test_cultural_circuits.py
+.venv\Scripts\ruff.exe check manifold tests/test_manifold_core.py tests/test_sources.py tests/test_dynamics_forecast.py tests/test_ica_lens.py tests/test_benchmarks.py tests/test_us_preelection.py tests/test_cultural_manifold.py tests/test_cultural_circuits.py tests/test_us_2028_deploy.py tests/test_domestic_dynamics.py
 .venv\Scripts\pyright.exe manifold
 .venv\Scripts\python.exe -W ignore::DeprecationWarning -m unittest discover -s tests -v
 .venv\Scripts\python.exe -m pytest tests/test_ica_lens.py -q
@@ -267,8 +278,10 @@ Because Phase 10A showed that single year-demeaned neurons fail individual causa
 .venv\Scripts\python.exe -m manifold.cultural_manifold --phase10
 .venv\Scripts\python.exe -m manifold.cultural_circuits
 
-# Live US pre-election Forecast Card (swap year for 2008..2026)
+# Live US pre-election Forecast Card (swap year for 2008..2026) & 2028 EC export
 .venv\Scripts\python.exe -m manifold.us_preelection --as-of 2026
+.venv\Scripts\python.exe -m manifold.us_2028_deploy --export-json
+.venv\Scripts\python.exe -m manifold.domestic_dynamics
 
 # Production web build
 npm run build
