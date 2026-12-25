@@ -203,6 +203,35 @@ Running two-way FE bidirectional lead–lag regressions (`k ∈ {1, 2, 3, 5}` ye
 
 ---
 
+### 3.7 Multi-Neuron Cultural Circuits Across a 16-Dimension Social-Formation Atlas
+
+![Multi-neuron cultural circuits across a 16-dimension social-formation atlas](figures/fig8_cultural_circuits.png)
+
+Because Phase 10A showed that single year-demeaned neurons fail individual causal steering despite strong `LOTO` correlations, we expanded the ground-truth atlas to **16 cultural and social-formation dimensions** (`manifold/cultural_circuits.py` — Hofstede, WVS Trust/Happiness/Moral Traditionalism, Wellcome Epistemic Trust in Science, Gallup Life Eval. & Social Support, TI Integrity/CPI, UNDP Gender Inequality, and Durkheimian homicide/suicide rates) and tested **sets of year-demeaned, entity-filtered neurons (`3,477 / 4,096` eligible, `K ∈ {1, 5, 15, 30, 50, 3,477}`)** strictly at **1 row/country**:
+
+- **8 of 16 dimensions pass strict 95% CI > 0 *beyond* all 15 quantitative metrics (Fig. 8a):**  
+  `UAI` **`ΔR² = +0.304 [+0.192, +0.430]`** (`n=66`), `LTO` **`+0.242 [+0.138, +0.354]`** (`n=88`), `IDV` **`+0.226 [+0.114, +0.341]`** (`n=66`), `IVR` **`+0.188 [+0.092, +0.276]`** (`n=88`), **WVS Social Trust** **`+0.184 [+0.085, +0.285]`** (`n=108`), **Wellcome Science/Vaccine Trust** **`+0.133 [+0.034, +0.237]`** (`n=138`), **TI Integrity/CPI** **`+0.023 [+0.004, +0.045]`** (`n=166`, even atop `Q = +0.858`), and **WVS Moral Traditionalism** **`+0.022 [+0.000, +0.046]`** (`n=91`). `MAS` (`+0.276 [-0.037, +0.511]`) and `WVS Happiness` (`+0.080 [-0.021, +0.172]`) show large positive point estimates; structural/material outcomes (`PDI`, `Cantril`, `Gender Ineq.`, `Homicide`, `Suicide`) add near zero.
+- **Neuron Sets (`K = 15–50`) Unlock Culture Where Single Neurons (`K = 1`) Fail (Fig. 8b):**  
+  Ranking eligible neurons strictly inside each training fold, `K = 1` produces *negative* residual `R²` on 6 of the top 7 axes (`LTO -0.035`, `IVR -0.029`, `Social Trust -0.178`, `Science Trust -0.110`), whereas compact **`K = 15–50` neuron sets** unlock positive recovery across all of them (`UAI`: `+0.146 → +0.401 → +0.440`; `Social Trust`: `-0.178 → +0.097 → +0.197`; `IVR`: `-0.029 → +0.139 → +0.194`; `LTO`: `-0.035 → +0.107 → +0.135`; `Science Trust`: `-0.110 → +0.078 → +0.225`).
+- **Weighted `K = 15` Circuit Steering Beats `K = 1` on 7 of 8 Axes (Sign Test `p = 0.035`, Fig. 8c):**  
+  Steering the unit-norm Ridge-weighted `K = 15` decoder combination against a **matched `K = 15` random-weight-magnitude orthogonal null** on RTX 5070 lifts causal KL ratio on **7 of 8** cultural axes (mean real KL doubles from `0.0085 → 0.0164`; median KL ratio jumps **`0.62× → 1.50×`**):
+
+| Cultural Axis | `K = 1` KL Ratio | **`K = 15` Circuit KL Ratio** | Gain (`K15 / K1`) | Real KL (`K1 → K15`) |
+| --- | ---: | ---: | ---: | ---: |
+| **Science/Vaccine Trust** (`Wellcome`) | `0.389×` | **`1.795×`** | **`4.61×`** | `0.00705 → 0.02378` |
+| **Happiness** (`WVS`) | `0.715×` | **`1.763×`** | **`2.47×`** | `0.01007 → 0.02275` |
+| **Indulgence** (`IVR`) | `0.372×` | **`1.578×`** | **`4.24×`** | `0.00750 → 0.01219` |
+| **Social Trust** (`WVS`) | `0.523×` | **`1.575×`** | **`3.01×`** | `0.00936 → 0.02683` |
+| **Uncertainty Avoid.** (`UAI`) | `1.108×` | **`1.411×`** | **`1.27×`** | `0.00965 → 0.01436` |
+| **Competition** (`MAS`) | `0.754×` | **`1.384×`** | **`1.84×`** | `0.01220 → 0.01323` |
+| **Long-Term Orient.** (`LTO`) | `0.206×` | **`0.842×`** | **`4.09×`** | `0.00331 → 0.01051` |
+| Individualism (`IDV`) | `0.725×` | `0.427×` | `0.59×` | `0.00853 → 0.00785` |
+
+- **Disjoint Neuron Ensembles, Meaningful Psychological Geometry (Fig. 8d):**  
+  Across the 11 active dimensions (`R²_resid > 0.05`), the **mean pairwise top-25 Jaccard overlap is `0.008` (median `0.000`, max `0.087`)** — demonstrating nearly disjoint neuron ensembles — yet their country-level circuit scores recover classic sociological relationships automatically (`IVR ↔ WVS Happiness r = +0.654`, `WVS Happiness ↔ TI Integrity r = +0.536`, `IVR ↔ Cantril r = +0.465`, `LTO ↔ IDV r = -0.435`, while `IDV ↔ Science Trust r = +0.005` and `MAS ↔ Social Trust r = -0.009`).
+
+---
+
 ## 4. Honest Negative Results & Falsifications
 
 1. **Static sparse density ≠ saddle point:** Same-year k-NN density does not predict transitions (`ρ = -0.012, p = 0.189`).
@@ -228,14 +257,15 @@ Running two-way FE bidirectional lead–lag regressions (`k ∈ {1, 2, 3, 5}` ye
 
 ```powershell
 # Strict lint, typing, and unit tests
-.venv\Scripts\ruff.exe check manifold tests/test_manifold_core.py tests/test_sources.py tests/test_dynamics_forecast.py tests/test_ica_lens.py tests/test_benchmarks.py tests/test_us_preelection.py tests/test_cultural_manifold.py
+.venv\Scripts\ruff.exe check manifold tests/test_manifold_core.py tests/test_sources.py tests/test_dynamics_forecast.py tests/test_ica_lens.py tests/test_benchmarks.py tests/test_us_preelection.py tests/test_cultural_manifold.py tests/test_cultural_circuits.py
 .venv\Scripts\pyright.exe manifold
 .venv\Scripts\python.exe -W ignore::DeprecationWarning -m unittest discover -s tests -v
 .venv\Scripts\python.exe -m pytest tests/test_ica_lens.py -q
 
-# Orthogonal cultural manifold & Phase 10 year-demeaned / crisis suite
+# Orthogonal cultural manifold, Phase 10, & Phase 11 16-dimension circuit suite
 .venv\Scripts\python.exe -m manifold.cultural_manifold
 .venv\Scripts\python.exe -m manifold.cultural_manifold --phase10
+.venv\Scripts\python.exe -m manifold.cultural_circuits
 
 # Live US pre-election Forecast Card (swap year for 2008..2026)
 .venv\Scripts\python.exe -m manifold.us_preelection --as-of 2026
