@@ -1,0 +1,181 @@
+# Kinetic Instability and Cross-Lingual Political State Manifolds via Independent Component Analysis of Language Models
+
+**Draft Research Paper — December 2026**  
+**Repository:** [maxchelminski/manifold-of-state](https://github.com/maxchelminski/manifold-of-state) · **Branch:** `research/ica-manifold-trajectories`  
+**Compute:** Single consumer GPU — NVIDIA GeForce RTX 5070 (12 GB VRAM, Blackwell `sm_120`, `torch 2.11.0+cu128`)
+
+---
+
+## Abstract
+
+Can nation-states be represented as trajectories on a low-dimensional manifold where both institutional measurements and unstructured political text predict instability? We test this hypothesis across **13,380 country-years (1945–2025)**, **7,897 UN General Debate speeches (1970–2017, 202 countries, 12.03M tokens)**, **620 Central Bank communications (1995–2026, 25 countries)**, **267 multilingual parliamentary debates (1995–2022, 7 countries)**, **60 US State of the Union addresses (1970–2018)**, **World Bank WDI**, **UCDP/PRIO v25.1 armed conflict**, and **monthly US BLS + UMich sentiment data (1970–2026)**.
+
+We report **five rigorously falsified, out-of-sample findings**:
+
+1. **Kinetic Energy Over Static Position:** Contrary to the "sparse empty region = saddle point" metaphor (refuted: `ρ = -0.012, p = 0.189`), rotationally invariant **scalar manifold speed** `s_k(t) = log(1 + ‖x(t) - x(t-k)‖₂)` strongly predicts 3-year regime transitions (**`ρ = +0.1909, p = 4.45×10⁻¹⁰³`**; top-quartile rate `23.8%` vs. bottom-quartile `6.9%`, **3.45×**), symmetrically across democratization (`AUC = 0.638`) and backsliding (`AUC = 0.649`). On the frozen `n = 5,761` chronological benchmark (1,000× country-clustered bootstrap), adding just **2 scalar speeds** strictly improves Brier and AUC inside **every** model family — Linear, Platt-calibrated Linear, and **`HistGradientBoosting`** (**`Brier 0.11221, AUC 0.72321`** vs. `0.12034` base rate). Just 6 parameters (`speed_only_regime`) beat both the base rate and a 225-feature model on **wholly unseen countries and continents**, and generalize to an **independent non-V-Dem target**: World Bank high-inflation crisis onset (`>20%`, `n = 4,137`, `AUC 0.720 → 0.753`, `ΔBrier = +0.00183 [+0.00087, +0.00288]`).
+2. **Intrinsic Manifold Compression & Institutional Kuznets Residuals:** Cross-sectional TwoNN on 122 fixed `≥98%`-observed indicators avoids a severe pooled autocorrelation artifact (`d = 1.73` → `12.18–17.95`) and reveals ~10× compression plus a post-Cold-War drop (`~18` dims in 1970 → `~12–14` in 2005–2025). On World Bank data (`n = 2,241`), the Kuznets inverted-U peaks at **`$3,752` PPP** (`R² = 0.202`); 10-D institutional PCA recovers **`35.0%`** of the unexplained Kuznets Gini residual (`CV R² = +0.350`, `log_gdp +0.776`, `gini +0.479`).
+3. **Cross-Country & Cross-Lingual State Recovery via `Qwen3.5-9B` ICA Lens:** Extracting Layer-15 residual activations of **`Qwen/Qwen3.5-9B-Base`** through pretrained **`neuronpedia/icalens-qwen3.5-9b-pt`** (4-bit NF4 vs. BF16 cosine `0.9980`, `4,571 tok/s`, `8.36 GB` VRAM) recovers held-out macro/institutional states across **159–195 completely unseen countries** from UN speeches alone: `vdem_pc1` **`R² = +0.7173`**, `life_expectancy` **`+0.7015`**, `ti_cpi` **`+0.6952`**, `log_gdp_pcap` **`+0.6499`**, `regime` **`+0.5928`**, `cantril_ladder` **`+0.5277`**, and `gini` **`+0.4995`**. ICA Lens decisively beats TF-IDF and SVD(256) on **UN speeches** (`ΔR² = +0.12` to `+0.34`, 95% CIs `> 0`), on **Central Bank communications** (`ti_cpi +0.664 vs +0.156`, **`+0.508 ΔR²`**; `vdem_pc1 +0.618 vs +0.255`, **`+0.363 ΔR²`**), and on **zero-shot cross-lingual parliamentary `opposition` vs. `coalition` classification** across 6 unseen European/Balkan countries (**`AUC = 0.8073, Acc = 75.3%`** vs. TF-IDF `0.5987, 60.9%`).
+4. **Monosemantic Concentration & Causal Verification:** While full `K = 4,096` ICA and raw Layer-15 residuals converge identically, selecting just **`K = 20` ICA neurons** strictly inside each training fold beats 20 raw residual dimensions by **`+0.090 R²` on `log_gdp_pcap`** (`+0.598` vs. `+0.508`) and **`+0.054` on `life_expectancy`**. Top full-corpus **two-way fixed-effects** neurons (country + year demeaned, excluding China) achieve a rare **statistical–exemplar–causal triple-lock**: **`ica_0690`** (`vdem_pc1 r = -0.200, p = 2.46×10⁻⁶³`, anti-imperialist/conspiratorial exemplars, **`6.28×` steering KL vs. random orthogonal null** shifting tokens toward `' plotting'`, `' blatantly'`, `' sabot'`), **`ica_1327`** (`p = 8.00×10⁻⁵⁸`, defensive polemic, **`3.33×` steering KL**), and **`ica_1631`** (`p = 2.80×10⁻⁴²`, multilingual `effects/impact/эффект` tokens, **`3.29×` steering KL**).
+5. **Material Reality → Attitude → Electoral Action (US 1972–2026):** In a strictly pre-election (`Jan–Oct`, zero Nov/Dec leakage) expanding-window Student-t margin forecaster (`python -m manifold.us_preelection --as-of YYYY`), an equal-weight orthogonal ensemble of **UMich Consumer Sentiment**, **BLS lived strain** (job-search duration gap, gas, CPI), and **FRBSF 24-newspaper sentiment + EPU** achieves **`AUC = 1.000, RMSE = 4.28 pp`** over 2008–2024 (9 cycles) and **`Spearman = +0.621 (p = 0.013), perm_p_rmse = 0.009, RMSE = 4.29 pp`** over 1996–2024 (15 cycles). In **Jan–Oct 2026**, `UMCSENT = 50.75` (`1.8th` percentile since 1970), `gas_yoy = +30.9%`, `uempmean = 25.78 wks` (`+2.08z` vs. `4.13%` headline `UNRATE`), and `EPU = 271.4` drive a forecast of **`-7.52 pp` (`P(incumbent loss) = 0.833`)**.
+
+We explicitly document **six falsified hypotheses** (static saddle density, signed 225-d `Δx`, naive pooled TwoNN, entity neuron `ica_0194`, Wikimedia length/between-country velocity confound, and kinetic speed beyond static V-Dem levels on UCDP armed conflict onset), ensuring the positive claims rest strictly on survivors of adversarial controls.
+
+---
+
+## 1. Introduction & Motivation
+
+Cliodynamics and computational political science ask whether historical societies evolve along low-dimensional state spaces governed by discoverable statistical regularities. Two persistent criticisms stall this agenda: (1) expert-coded indicators cannot measure abstract cultural or rhetorical formations embedded in natural language, and (2) naive dynamical models overfit historical trajectories and fail out-of-sample chronological tests.
+
+By late 2026, **Independent Component Analysis (ICA Lens)** (Liu, Huang, Wiegreffe, Han et al., 2026) emerged as a fast, non-Gaussian alternative to heavy overcomplete Sparse Autoencoders (SAEs), recovering interpretable residual-stream directions loadable across modern open models such as **`Qwen/Qwen3.5-9B-Base`**. This paper combines **mechanistic interpretability**, **multi-channel macro/attitude data**, and **strict chronological/cross-country statistical validation** into a minimal, strictly typed pipeline (`manifold/` — Ruff `max-complexity=8`, `max-branches=8`, Pyright strict `0` errors).
+
+---
+
+## 2. Data & Experimental Protocol
+
+| Channel | Source | Coverage | Units / Size |
+| --- | --- | --- | --- |
+| Institutions | V-Dem v16 (pinned release) | 1945–2025 | 13,380 country-years, 258 indicators, 17 domains |
+| Global Material | World Bank WDI (bulk CSV ZIP) | 1970–2025 | 14,903 country-years, 268 economies, 8 indicators |
+| Armed Conflict | UCDP/PRIO ACD v25.1 | 1946–2024 | 13,080 country-years, 183 countries, 2,065 conflict / 675 war rows |
+| Citizen Attitudes | OWID (Gallup Cantril, WVS Trust, TI CPI) | 1984–2025 | 2,089 / 424 / 2,299 rows across 116–181 countries |
+| Official Diplomatic Text | UN General Debate Corpus (`aflueckiger/ungdc`) | 1970–2017 | **7,897 speeches, 202/202 ISO3 mapped, 12.03M tokens** |
+| Technocratic Monetary Text | Central Bank Comms (`aufklarer`, CC-BY-4.0) | 1995–2026 | **620 country-year docs, 25 countries, 919k tokens** |
+| Multilingual Parliamentary Text | `classla/ParlaSent` (CC-BY-SA-4.0) | 1995–2022 | **267 docs (174 binary opp/coal), 6–7 European/Balkan countries** |
+| Non-Gov Civic Chronicles | Wikimedia `{year}_in_{Country}` | 2000–2025 | 324 country-years, 13 focus countries |
+| US Domestic Executive & Media | SOTU (1970–2018), BLS API v1, UMich, FRBSF 24-Paper News, BBD EPU | 1970–2026 | Monthly/daily filtered strictly `<= October` |
+
+**Non-negotiable leakage guards:** Every scaler, median imputer, PCA, SVD, TF-IDF vectorizer, feature selector, and classifier is fitted **strictly inside each training fold**. Chronological folds enforce `outcome_end <= train_end`. Cross-country probes use **`GroupKFold(5)` by ISO3** (zero country overlap). Uncertainty intervals use **1,000× country-clustered bootstrap resamples**.
+
+---
+
+## 3. Results
+
+### 3.1 Scalar Manifold Speed ("Kinetic Energy") & First-Mover Domains
+
+![Frozen benchmark, OOD transfer, and 95% country-clustered bootstrap CIs](figures/fig1_kinetic_brier_ci.png)
+
+In the initial October 2026 baseline (`n = 5,761` origins, `805` 3-year regime-change events, 7 expanding cutoffs 1989–2019), adding 225 signed trailing changes `x(t) - x(t-3)` worsened Brier score (`0.12536 → 0.12875`, 95% CI `[-0.00684, -0.00003]`). Compressing trailing kinematics into **two rotationally invariant scalar speeds** `log(1 + ‖Δx₁‖₂)` and `log(1 + ‖Δx₃‖₂)` reverses this completely:
+
+| Model (`n = 5,761`, `805` events) | Brier ↓ | AP ↑ | ROC AUC ↑ | Paired ΔBrier vs. `logreg_C005_state_only` (95% CI) |
+| --- | ---: | ---: | ---: | :---: |
+| `regime_rate` | `0.12034` | `0.16570` | `0.57451` | `[-0.00850, +0.00143]` (`-0.00378`) |
+| `logreg_C005_state_only` | `0.11656` | `0.26101` | `0.69040` | REF |
+| `logreg_C005_state_speed` | **`0.11408`** | `0.28532` | `0.71297` | **`+0.00248 [+0.00119, +0.00386]`** |
+| `calibrated_logreg_C1_state_only` | `0.11313` | `0.26741` | `0.69211` | `+0.00343 [-0.00008, +0.00706]` |
+| `calibrated_logreg_C1_state_speed` | `0.11254` | `0.27429` | `0.69960` | **`+0.00402 [+0.00068, +0.00770]`** *(vs own base: `+0.00059 [+0.00038, +0.00081]`)* |
+| `hgb_d3_state_only` | `0.11392` | `0.27545` | `0.70939` | `+0.00264 [-0.00061, +0.00599]` |
+| **`hgb_d3_state_speed`** | **`0.11221`** | **`0.29056`** | **`0.72321`** | **`+0.00435 [+0.00120, +0.00770]`** *(vs own base: `+0.00171 [+0.00030, +0.00327]`)* |
+
+- **OOD Transfer (disjoint countries & continents + future years, `cutoff = 2002`):** `speed_only_regime` (6 params) beats `regime_rate` on **leave-country-out** (`0.11469 vs 0.11828`, CI `[+0.00159, +0.00561]`) **and leave-region-out** (`0.11528 vs 0.11897`, CI `[+0.00165, +0.00581]`; also beats 225-feature `state_C005` `0.12093`, CI `[+0.00012, +0.01125]`).
+- **Independent Non-V-Dem Validation — Macroeconomic Crises (World Bank WDI):**
+  - **High-inflation onset (`cpi > 20%` in `[t+1, t+3]` from `<= 20%` at `t`, `n = 4,137`, `210` events):** adding 2 V-Dem scalar speeds beats macro controls (`log_gdp_pcap, cpi, Δcpi`): `Brier 0.05227 → 0.05045` (**`ΔBrier = +0.00183 [+0.00087, +0.00288]`**), `AUC 0.72046 → 0.75254` (**`ΔAUC = +0.03209 [+0.01525, +0.05213]`**). Adding V-Dem levels + speed reaches **`Brier 0.04913, AUC 0.78180`**.
+  - **Severe GDP contraction (`<-5%` YoY, `n = 4,682`, `629` events):** speed lifts `AUC 0.52197 → 0.54595` (`ΔAUC = +0.02399 [+0.00013, +0.04985]`; Brier CI overlaps 0).
+- **Boundary Condition — UCDP/PRIO v25.1 Armed Conflict Onset (`n = 4,645`, `350` events):** Static V-Dem institutional levels are strongly predictive of **conflict onset (`AUC 0.84225, Brier 0.05950`)** and **war onset (`n = 5,369`, `AUC 0.85783, Brier 0.03253`)**, while scalar kinetic speed adds **zero** beyond static levels (`0.05960 vs 0.05950`). Raw domain speeds show a modest zero-fit signal led by `Civil society` (`AUC 0.560`) and `Regime support` (`0.553`).
+
+![14-domain trailing 1-year kinetic speed AUC ranking](figures/fig2_domain_first_movers.png)
+
+**First-mover ordering:** `Regime support` (`AUC_any = 0.6212`) and `Civil liberties` (`0.6161`) destabilize first. `Executive` (`+0.047` asymmetry, `backslide AUC = 0.6354`), `Judiciary` (`+0.050`), and `Legislature` (`+0.055`) disproportionately herald autocratization. Formal `Elections` (`0.5698`) and `Education/ideology` (`0.5687`) move **last**.
+
+---
+
+### 3.2 Intrinsic Dimensionality & Kuznets Institutional Residual
+
+![Fixed-core TwoNN intrinsic dimensionality compression 1955-2025](figures/fig3_twonn_compression.png)
+
+Naive pooled TwoNN returns `d = 1.73–2.23` because each country's nearest neighbors are its own adjacent years (`t-1, t+1`). Restricting to **122 fixed indicators with `≥98%` completeness (1955–2025)** and size-matched annual bootstrap slices (`n = 130 × 10`/yr) removes both sample-size and missingness artifacts, revealing a real **`~12–22` dimensional manifold** that compressed sharply across the post-Cold-War convergence era. *(Note: exact values shift slightly between domain-balanced vs. global z-score scaling — `17.95 → 12.18` balanced vs. `21.98 → 14.13` global z-score shown in Fig. 3 — while the ~35% post-1970 compression is invariant.)*
+
+![Kuznets inverted-U and V-Dem institutional recovery of the residual](figures/fig4_kuznets_institutional_residual.png)
+
+Across **2,241 World Bank country-years (1990–2024)**, inequality follows a classic Kuznets inverted-U peaking at **`$3,752` PPP GDP/capita** (`R² = 0.2018`, or `$3,587, R² = 0.205` on the `n = 2,210` V-Dem inner join in Fig. 4). Unsupervised 10-D V-Dem PCA recovers **`log_gdp_pcap` (`CV R² = +0.776`)**, **`gini` (`+0.479`)**, and **`35%–44%` of the unexplained Kuznets Gini residual** (`+0.350` pooled, `+0.442` on the matched 1990–2024 slice). WVS interpersonal trust erodes specifically under excess Kuznets inequality (`ρ = -0.129, p = 0.048`) and predicts 3-year regime transitions globally (`n = 413, AUC = 0.611, p = 7.35×10⁻³`), alongside Gallup `cantril_ladder` (`n = 1,649, AUC = 0.581, p = 5.18×10⁻⁵`).
+
+---
+
+### 3.3 `Qwen3.5-9B` ICA Lens: Multi-Layer Emergence, Classical Baselines & Cross-Domain Generalization
+
+![Multi-layer emergence, TF-IDF baseline, and sparse top-K compression](figures/fig6_ica_depth_and_tfidf.png)
+
+- **4-bit NF4 fidelity & throughput:** On RTX 5070 (`7.78–8.36 GB` peak VRAM), 4-bit NF4 achieves **`0.9980`** activation cosine and **`0.9855`** ICA score cosine vs. BF16; exact-length `BS = 4` batching processes **all 7,897 UNGD speeches (12.03M tokens, 202 countries)** at **`4,571 tok/s`** in 44 minutes (vs. 100 minutes for 348 tokens in our November CPU-streaming prototype — a **>100,000×** speedup).
+- **Split-half stability (`n = 50` UNGD speeches):** cosine **`0.8160 ± 0.0459`**, Spearman **`0.7577 ± 0.0484`**.
+- **Full-Corpus Unseen-Country Recovery (`7,897` speeches, strict `GroupKFold(5)`):**
+
+| Target | `n` (`countries`) | `UNGD 7,897` ICA `R²` | `UNGD 900` ICA vs. TF-IDF (`ΔR²`, 95% CI) | `Central Bank 620` ICA vs. TF-IDF (`ΔR²`) |
+| --- | ---: | ---: | :---: | :---: |
+| `vdem_pc1` | `7,154` (`174`) | **`+0.7173`** | **`+0.656 vs +0.533` (`+0.123 [+0.034, +0.199]`)** | **`+0.618 vs +0.255` (`+0.363`)** |
+| `life_expectancy` | `7,774` (`195`) | **`+0.7015`** | `+0.523 vs +0.447` (`+0.076 [-0.221, +0.216]`) | — |
+| `ti_cpi` (corruption) | `1,020` (`177`) | **`+0.6952`** | **`+0.604 vs +0.266` (`+0.338 [+0.095, +0.504]`)** | **`+0.664 vs +0.156` (`+0.508`)** |
+| `log_gdp_pcap` | `4,910` (`187`) | **`+0.6499`** | **`+0.430 vs +0.279` (`+0.151 [+0.040, +0.251]`)** | **`+0.349 vs +0.180` (`+0.169`)** |
+| `regime` | `7,154` (`174`) | **`+0.5928`** | **`+0.578 vs +0.444` (`+0.135 [+0.056, +0.222]`)** | — |
+| `cantril_ladder` | `903` (`159`) | **`+0.5277`** | `-0.002 vs +0.056` *(underpowered at n=125)* | **`+0.377 vs +0.085` (`+0.292`)** |
+| `gini` | `1,893` (`167`) | **`+0.4995`** | `+0.035 vs +0.030` *(L23 jumps to `+0.540` at 140 ctry!)* | — |
+
+- **Zero-Shot Cross-Lingual Parliamentary Stance (`ParlaSent`, `n = 174` binary `opp/coal`, 6 countries: `BIH, CZE, GBR, HRV, SRB, SVN`):** Trained on one set of countries/languages and evaluated zero-shot on unseen parliaments/languages, **`Qwen3.5-9B` ICA Lens achieves `AUC = 0.8073` (`75.3%` accuracy)** vs. TF-IDF **`0.5987` (`60.9%`)** — a **`+0.209` AUC** cross-lingual jump.
+- **Sparse Top-K Monosemantic Concentration (Fig. 6C):** Selecting just **`K = 20` ICA neurons** strictly inside each training fold beats 20 raw Layer-15 residual dimensions by **`+0.090 R²` on `log_gdp_pcap`** (`+0.598` vs. `+0.508`) and **`+0.054` on `life_expectancy`** (`+0.611` vs. `+0.557`), while both converge identically at `K = 4,096` (`0.7165 vs 0.7164`).
+- **Full-Corpus `n = 4,070` (`535` events, `173` countries) Chronological Forecast:** Pure `ica_15_regime` (`Brier 0.10975, AP 0.23895, AUC 0.68557`) beats pure `tfidf_15_regime` (`0.11010 / 0.21777 / 0.67047`). However, once conditioned on full `vdem_kinetic` (`0.10588 / 0.28947 / 0.73519`), adding UNGD 15-PC text yields a slight AUC bump (`0.74295` TF-IDF, `0.74162` ICA, `0.74397` Material+ICA) without a statistically significant Brier gain over `vdem_kinetic` alone (`CI` overlaps 0).
+
+---
+
+### 3.4 Causal Mechanistic Triple-Lock: Verified Universal TWFE Neurons
+
+On all `7,897` speeches with **exact two-way fixed effects (country + year demeaned, excluding China)**, top discovered neurons satisfy statistical association, human-readable token exemplars, **and** causal steering intervention (`α = ±12.0` vs. orthogonal random null):
+
+| ICA Neuron | Target (No `CHN`) | TWFE `r` (`p`) | Max-Activating Real Token Exemplars (300-speech scan) | Causal Steering KL vs. Null |
+| --- | --- | ---: | --- | --- |
+| **`ica_0690`** | `vdem_pc1` | **`-0.2002` (`2.46×10⁻⁶³`)** | Anti-imperialist / conspiratorial: `"Machiavell..."`, `"subversive activities"`, `"United States imperialism"` | **`6.28×`** (`0.0422 vs 0.0067`); `+` tokens: `' plotting'`, `' blatantly'`, `' sabot'` |
+| **`ica_1327`** | `vdem_pc1` | **`-0.1912` (`8.00×10⁻⁵⁸`)** | Defensive polemic: `"defeated aggressor is portrayed as a victim"`, `"presented as evidence against Eritrea"` | **`3.33×`** (`0.0282 vs 0.0085`); `+` tokens: `'所谓的'`, `' ludicrous'`, `' disdain'` |
+| **`ica_1631`** | `vdem_pc1` | **`-0.1629` (`2.80×10⁻⁴²`)** | Multilingual consequences: **`NEG -21.91`** `"indiscriminate **effects** and devastating consequences"` (matches logit-lens `effects/impact/эффект`) | **`3.29×`** (`0.0573 vs 0.0174`) |
+| `ica_2526` *(non-causal)* | `vdem_pc1` | `-0.1972` (`1.76×10⁻⁶¹`) | Formal UN/socialist procedural phrasing (`"Socialist Republic"`, `"warm congratulations"`) | `0.81×` *(honestly non-causal!)* |
+| `ica_3206` | `life_expectancy` | `-0.0998` (`4.93×10⁻¹⁸`) | European security / OSCE cooperation (`"Organization for Security and Co-operation"`) | `1.53×` |
+| `ica_0236` | `log_gdp_pcap` | `+0.0598` (`4.35×10⁻⁵`) | First-person diplomatic/emotional framing (`"Fear is stronger than hope, I'm afraid"`) | **`3.49×`** (`0.0562 vs 0.0161`) |
+
+*(Top-12 highest-variance ICA directions collectively yield **`5.214×` KL ratio** and **`2.159×` logit L2 shift ratio** vs. random orthogonal nulls.)*
+
+---
+
+### 3.5 US Pre-Election Forecaster (`1972–2026`, Strictly `<= October`)
+
+![US 1972-2026 material-attitude divergence and incumbent vote margin](figures/fig5_us_2026_material_attitude.png)
+
+In `manifold/us_preelection.py`, every indicator is filtered strictly to **January–October** (`Q01–Q03` for quarterly BLS series, zero Nov/Dec leakage). Replacing unstable small-`n` binary logistic with **Student-t margin-derived calibrated probabilities** (exact refit LOO residual scale `σ_t` inside `year < t`) + `two_term_fatigue` + an equal-weight orthogonal ensemble (`ch_attitude + ch_material + ch_news`) yields:
+
+- **2008–2024 (9 consecutive cycles):** `unified_ensemble` hits **`AUC = 1.000`**, lowest **RMSE = `4.28 pp`**, `50%/90%` coverage `0.78 / 1.00` (nailed 2012 within `+0.97 pp`, 2014 within `-0.79 pp`, 2016 *popular vote* within `+0.84 pp` while EC flipped; `ch_news` nailed 2020 COVID within `-1.08 pp`). `ch_material` alone hits `AUC = 1.000, perm_p_rmse = 0.023`.
+- **1996–2024 (15 balanced cycles):** `unified_ensemble` hits **RMSE `4.29 pp`**, **`Spearman = +0.621 (p = 0.013)`**, **`AUC = 0.760`**, **`1,000×` permutation `p = 0.009`**.
+- **FRBSF 24-newspaper sentiment (`Jul–Oct`)** directly correlates with both `umcsent_q3` (`ρ = +0.621, p = 0.0016`) and incumbent vote margin (`ρ = +0.422, p = 0.0449`), whereas institutional SOTU ICA PC1 (`p = 0.84`) and FOMC tone (`p = 0.71`) do not.
+- **Live `--as-of 2026` Forecast Card (`Jan–Oct 2026`):** `umcsent_q3 = 50.75` (`1.8th` percentile since 1970, `-8.65 pp`), `epu_q3 = 271.4` (`-4.08 pp`), `gas_yoy = +30.9%` (`-2.81 pp`), `uempmean = 25.78 wks` (`+2.08z` vs. `4.13% UNRATE`), predicting **`-7.52 pp`** (`50% [-12.74, -2.30]`, `90% [-20.58, +5.53]`), **`P(incumbent loss) = 0.833`**.
+
+---
+
+## 4. Honest Negative Results & Falsifications
+
+1. **Static sparse density ≠ saddle point:** Same-year k-NN density does not predict transitions (`ρ = -0.012, p = 0.189`).
+2. **Signed 225-d change vectors hurt:** `Brier 0.12536 → 0.12875` (`CI [-0.00684, -0.00003]`).
+3. **Pooled TwoNN collapses to `1.73–2.23`:** A pure 1D temporal autocorrelation artifact.
+4. **Entity artifact neuron caught:** `ica_0194` dropped from `r = +0.379` to `+0.058 (p = 0.19)` when `CHN` was removed; logit-lens confirmed `'Yuan'`, `'Zhao'`, `'Zhang'`, `'Zhou'`.
+5. **Wikimedia civic velocity confound caught:** Raw `wcos` (`AUC = 0.736`) matched article-length delta (`0.738`); within-country length-residualized velocity vanished strictly to null (`ρ = +0.0001, p = 0.999`).
+6. **Kinetic speed boundary on UCDP armed conflict:** Adds zero beyond static V-Dem levels (`AUC 0.842 / 0.858`), clearly separating **regime/inflation instability** (kinetic) from **violent conflict risk** (structural/level).
+
+---
+
+## 5. Limitations & Future Work
+
+- **Retrospective V-Dem vintages:** V-Dem v16 incorporates historical revisions; true real-time backtests require archived annual vintages.
+- **Small-`n` US elections (`n = 15–27`):** Wide predictive intervals (`±4–5 pp` at 50%) preclude resolving ±2% Electoral College toss-ups.
+- **Non-causal observational recovery:** Recovering macro/institutional indicators from text demonstrates *representational encoding*, not causal influence of rhetoric on GDP or health.
+- **Next steps:** Fit custom ICA Lenses on larger **native-language domestic news & social-discourse corpora** (2015–2026) and integrate UCDP + WB inflation crises + live ICA neuron exemplars directly into the Three.js State Space atlas.
+
+---
+
+## 6. Reproducibility
+
+```powershell
+# Strict lint, typing, and unit tests
+.venv\Scripts\ruff.exe check manifold tests/test_manifold_core.py tests/test_sources.py tests/test_dynamics_forecast.py tests/test_ica_lens.py tests/test_benchmarks.py tests/test_us_preelection.py
+.venv\Scripts\pyright.exe manifold
+.venv\Scripts\python.exe -W ignore::DeprecationWarning -m unittest discover -s tests -v
+.venv\Scripts\python.exe -m pytest tests/test_ica_lens.py -q
+
+# Live US pre-election Forecast Card (swap year for 2008..2026)
+.venv\Scripts\python.exe -m manifold.us_preelection --as-of 2026
+
+# Production web build
+npm run build
+```

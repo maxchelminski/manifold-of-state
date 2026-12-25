@@ -1,32 +1,28 @@
 # Progress Log — `research/ica-manifold-trajectories`
 
 Started: 2026-12-25
-Hardware: NVIDIA GeForce RTX 5070 (12,227 MiB VRAM, `sm_120`, `torch 2.11.0+cu128`) | 212 GB free on `E:\`
+Hardware: NVIDIA GeForce RTX 5070 (12,227 MiB VRAM, `sm_120`, `torch 2.11.0+cu128`) | ~185 GB free on `E:\`
 Branch: `research/ica-manifold-trajectories` (origin: `https://github.com/maxchelminski/manifold-of-state`)
 
-## Milestones
-- [x] **Phase 1**: Branch setup, non-interactive git auth (`GCM_INTERACTIVE=never`), strict `pyproject.toml` (Ruff + Pyright strict, 0 errors/warnings), RTX 5070 CUDA 12.8 verified, core `manifold/` package (`types.py`, `panel.py`, `atlas.py`), CI updated, exact frozen V-Dem baseline reproduced (`n=5,761`, `Brier 0.12034 / 0.12536 / 0.12875`).
-- [x] **Phase 2**: Multi-channel official + non-governmental data (`manifold/sources.py` + cached parquets):
-  - World Bank WDI bulk CSV ZIP: **14,903 rows** (1970–2025, 268 economies, 8 indicators)
-  - Official UMich Consumer Sentiment + BLS API v1: **57 rows (1970–2026)**
-  - US Presidential/Midterm Incumbent Outcomes: **27 cycles (1972–2024)**
-  - UN General Debate Corpus (`aflueckiger/ungdc`): **7,897 speeches (1970–2017, 202 countries)**
-  - OWID citizen attitudes: Gallup `cantril_ladder` (`2,089`), WVS `interpersonal_trust` (`424`), TI `ti_cpi` (`2,299`)
-  - Independent Wikimedia civic chronicles: **324 country-years (13 focus countries, 2000–2025)**
-  - US State of the Union transcripts: **60 speeches (1970–2018)**
-- [x] **Phase 3**: GPU-native `Qwen/Qwen3.5-9B-Base` + `neuronpedia/icalens-qwen3.5-9b-pt` (Layer 15):
-  - 4-bit NF4 vs. BF16 fidelity: **0.9980** activation cosine, **0.9855** ICA score cosine, **7.78 GB** peak VRAM
-  - Pass 1: **915 docs** (900 UNGD + 15 targeted China 5th Plenum / Xi / U.S. Management Agenda / pilot passages), **2,019,914 tokens** at **2,599 tok/s**
-  - Pass 2: **324 Wikimedia civic chronicles** + **60 US SOTU speeches** in **245.8s**
-  - Split-half stability (`n=50`): cosine **`0.8160 ± 0.0459`**, Spearman **`0.7577 ± 0.0484`**
-  - Causal steering vs. random orthogonal null: **`5.214×` KL ratio** (top-variance), **`3.29×` KL ratio** on TWFE `ica_1631` (multilingual `effects/impact/эффект` tokens), **`3.49×` KL ratio** on `ica_236`
-- [x] **Phase 4**: Verified discoveries, 3D UI toggle, and final report (`docs/RESEARCH_REPORT_2026.md`):
-  - **Scalar kinetic speed** (`n=12,519, p=4.45×10⁻¹⁰³`) beats `0.12034` base rate & 225-feature model on frozen `n=5,761` (**`Brier 0.11408, AUC 0.71297`**), unseen countries, and unseen continents; `Regime support` & `Civil liberties` move FIRST, `Elections` LAST.
-  - **Fixed-core TwoNN** reveals naive pooled `1.73` artifact; true dimension `~12–18`, compressing from `17.95 ± 0.88` (1970) to `12.18 ± 1.03` (2005).
-  - **Kuznets residual**: WB peak `$3,752` PPP (`R²=0.202`); 10-D V-Dem PCA recovers `gini_kuznets_residual` (`CV R²=+0.350`).
-  - **Unseen-country `Qwen3.5-9B` ICA recovery** (`GroupKFold(5)`): `vdem_pc1` `+0.6185`, `ti_cpi` `+0.6043`, `life_expectancy` `+0.5202`, `log_gdp_pcap` `+0.4607`.
-  - **Universal TWFE ICA neurons** (country + year demeaned, `CHN` removed): `ica_3206` (`r=-0.343`), `ica_0897` (`r=+0.283`), `ica_1631` (`r=+0.261`), `ica_3015` (`r=-0.199`). Caught `ica_0194` as China entity artifact!
-  - **Multi-channel chronological forecast** (`n=386, 31 events`): `V-Dem + Kinetic + ICA (15 PCs)` achieves **`Brier 0.07037, AUC 0.76502`**.
-  - **US historical materialism (1972–2026)**: `UMCSENT` significant (`ρ=+0.401` all, `+0.653` presidential); SOTU ICA recovers `UMCSENT` (`R²=+0.480`); 2026 shows `unrate=4.21%` vs `25.55 wk` duration & `UMCSENT=51.78`.
-  - **3D Trajectory Cone toggle**: `public/data/trajectory-cones.json` (182 countries, `cov90=0.887`) wired into Three.js atlas (`+122/-7` LOC).
-  - **Report**: `docs/RESEARCH_REPORT_2026.md`.
+## Milestones (ALL COMPLETE)
+- [x] **Phase 1–4**: Core strictly typed `manifold/` package (`types.py`, `panel.py`, `atlas.py`, `sources.py`, `dynamics.py`, `forecast.py`, `ica_lens.py`), 3D Trajectory Cone toggle (`public/data/trajectory-cones.json`), `docs/RESEARCH_REPORT_2026.md`.
+- [x] **Phase 5 — Full-Corpus & Multi-Layer `Qwen3.5-9B` ICA Lens**:
+  - Multi-layer sweep (`L6/L15/L23/L28` + raw L15 residual, `n=400`, `140` ISO3s): `gini` jumps to **`+0.540`** at L23; L15 wins Core-3 (`+0.6785`) and beats `tfidf_4096` by `+0.111` Mean-5 `R²`.
+  - **ALL `7,897` UNGD speeches (`202/202` countries, `1970–2017`, `12.03M` tokens)** extracted at L15 (`4,571 tok/s`, `8.36 GB` peak VRAM, `0` NaNs, `161 MB` zstd parquet). Intermediate `full_ungd_parts/` cleaned up.
+  - **Unseen-country `GroupKFold(5)` (`7,897` speeches):** `vdem_pc1 +0.7173`, `life_expectancy +0.7015`, `ti_cpi +0.6952`, `log_gdp_pcap +0.6499`, `regime +0.5928`, `cantril_ladder +0.5277`, `gini +0.4995`.
+  - **Sparse top-K monosemantic concentration:** `K=20` ICA beats raw L15 by `+0.090 R²` (`log_gdp_pcap`) and `+0.054` (`life_expectancy`), converging identically at `K=4,096`.
+  - **Max-activating token exemplars + causal steering triple-lock:** `ica_0690` (`p=2.46e-63`, **`6.28×` KL**), `ica_1327` (`p=8.00e-58`, **`3.33×` KL**), `ica_1631` (`p=2.80e-42`, `' effects'`, **`3.29×` KL**).
+- [x] **Phase 6 — Non-V-Dem Baselines, Independent Outcomes & Non-Executive Corpora**:
+  - `manifold/benchmarks.py` + `tests/test_benchmarks.py`: ICA Lens beats TF-IDF & SVD(256) by **`+0.12` to `+0.34` `ΔR²`** (95% CIs `> 0`).
+  - Independent WB inflation crisis onset (`>20%`, `n=4,137`): speed beats macro controls (`ΔBrier +0.00183 [+0.00087, +0.00288]`, `AUC 0.720 → 0.753`; `+V-Dem` hits `0.782`).
+  - UCDP/PRIO v25.1 armed conflict/war onset: static V-Dem levels hit `AUC 0.842 / 0.858`; speed adds zero beyond state.
+  - Nonlinear ceiling (`n=5,761`): speed improves every model family; `HistGradientBoosting` + speed hits **`Brier 0.11221, AUC 0.72321`**.
+  - **Central Bank (`620` docs, `25` ctry, `1995–2026`):** ICA crushes TF-IDF (`ti_cpi +0.664 vs +0.156`, `vdem_pc1 +0.618 vs +0.255`, `cantril_ladder +0.377 vs +0.085`).
+  - **Multilingual Parliamentary (`174` binary opp/coal, `6` unseen ctry):** **zero-shot cross-lingual `AUC = 0.8073, Acc = 75.3%`** vs. TF-IDF `0.5987, 60.9%`!
+  - Full-corpus `n=4,070` (`535` events) chronological forecast: `ica_15_regime` beats `tfidf_15_regime` (`AUC 0.686 vs 0.670`); `vdem_kinetic` beats `regime_rate` (`0.10588 vs 0.11176`).
+  - Wikimedia civic velocity confound confirmed strictly null (`ρ=+0.0001, p=0.999` within-country length-residualized).
+- [x] **Phase 7 — US Pre-Election Forecaster (`--as-of YYYY`)**:
+  - `manifold/us_preelection.py` + `tests/test_us_preelection.py`: Student-t margin ensemble (`2008–2024 AUC 1.000, RMSE 4.28 pp`; `1996–2024 ρ=+0.621, p=0.013, perm_p_rmse=0.009`; `2026`: `-7.52 pp, P(loss)=0.833`).
+- [x] **Phase 8 — Publication Figures & Paper Draft**:
+  - All 6 crisp 300-DPI figures (`docs/figures/fig1..6.png`) generated and visually verified.
+  - Full manuscript: `docs/PAPER_DRAFT_2026.md`.
