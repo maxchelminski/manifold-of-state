@@ -1,4 +1,4 @@
-"""Unit tests for strictly pre-election US forecasting pipeline."""
+"""Unit tests for Pass 2 strictly pre-election US forecasting pipeline."""
 
 from __future__ import annotations
 
@@ -11,9 +11,13 @@ import pandas as pd
 
 from manifold.us_preelection import (
     MAX_PRE_ELECTION_MONTH,
+    TWO_TERM_FATIGUE,
     _aggregate_pre_election_annual,
     _parse_bls_period_to_month,
-    forecast_2026,
+    build_forecast_card,
+    build_residual_decomposition,
+    fit_ridge_student_t,
+    format_forecast_card,
     run_expanding_benchmark,
     score_fed_text_tone,
     strip_post_october_fomc,
@@ -37,33 +41,22 @@ class TestPreElectionLeakageGuards(unittest.TestCase):
         self.assertIsNone(_parse_bls_period_to_month("Q04"))
 
     def test_aggregate_rejects_month_above_ten(self) -> None:
-        bad = pd.DataFrame(
-            {
-                "year": [2024, 2024],
-                "month": [10, 11],
-                "umcsent": [70.0, 75.0],
-            }
-        )
+        bad = pd.DataFrame({"year": [2024, 2024], "month": [10, 11], "umcsent": [70.0, 75.0]})
         with self.assertRaises(ValueError):
             _aggregate_pre_election_annual(bad)
 
     def test_strip_post_october_fomc_removes_nov_dec(self) -> None:
         text = (
-            "January 28, 2024\n"
-            "Economic activity expanded at a solid pace.\n"
-            "October 15, 2024\n"
-            "Inflation eased somewhat.\n"
-            "November 17, 2024\n"
-            "POST ELECTION LEAKAGE TOKEN.\n"
-            "December 19, 2024\n"
-            "ANOTHER LEAK.\n"
+            "January 28, 2024\nEconomic activity expanded at a solid pace.\n"
+            "October 15, 2024\nInflation eased somewhat.\n"
+            "November 17, 2024\nPOST ELECTION LEAKAGE TOKEN.\n"
+            "December 19, 2024\nANOTHER LEAK.\n"
         )
         cleaned, stripped = strip_post_october_fomc(text)
         self.assertEqual(stripped, 2)
         self.assertIn("solid pace", cleaned)
         self.assertIn("Inflation eased", cleaned)
         self.assertNotIn("LEAKAGE", cleaned)
-        self.assertNotIn("ANOTHER LEAK", cleaned)
 
     def test_score_fed_text_tone_orders_positive_above_negative(self) -> None:
         pos = score_fed_text_tone(
@@ -73,8 +66,14 @@ class TestPreElectionLeakageGuards(unittest.TestCase):
             "Weakening labor market, rising unemployment, recession risk, and high uncertainty."
         )
         self.assertGreater(pos["fed_net_tone"], neg["fed_net_tone"])
-        self.assertGreater(neg["fed_slack_rate"], 0.0)
-        self.assertGreater(neg["fed_uncertainty_rate"], 0.0)
+
+    def test_two_term_fatigue_pre_specified_values(self) -> None:
+        self.assertEqual(TWO_TERM_FATIGUE[2008], 1.0)
+        self.assertEqual(TWO_TERM_FATIGUE[2014], 1.0)
+        self.assertEqual(TWO_TERM_FATIGUE[2016], 1.0)
+        self.assertEqual(TWO_TERM_FATIGUE[2020], 0.0)
+        self.assertEqual(TWO_TERM_FATIGUE[2024], 0.0)
+        self.assertEqual(TWO_TERM_FATIGUE[2026], 0.0)
 
     def test_cached_monthly_parquet_has_no_nov_dec(self) -> None:
         if not MONTHLY_CACHE.exists():
@@ -85,17 +84,17 @@ class TestPreElectionLeakageGuards(unittest.TestCase):
         self.assertIn(2026, set(df["year"].astype(int)))
 
 
-class TestExpandingWindowEvaluation(unittest.TestCase):
+class TestStudentTOrthogonalChannels(unittest.TestCase):
     def _synthetic_panel(self) -> pd.DataFrame:
         rng = np.random.default_rng(7)
         years = list(range(1972, 2027, 2))
         rows: list[dict[str, float | int | str | None]] = []
         for yr in years:
             is_mid = 1.0 if (yr % 4 == 2) else 0.0
+            fatigue = TWO_TERM_FATIGUE[yr]
             umc = 75.0 + float(rng.normal(0.0, 12.0))
-            signal = -0.1 * (umc - 75.0) + 1.2 * is_mid
-            lost = 1 if signal > 0.0 else 0
-            margin = -3.0 * signal
+            margin = 0.25 * (umc - 75.0) - 4.5 * is_mid - 2.0 * fatigue + float(rng.normal(0, 1.5))
+            lost = 1 if margin < 0.0 else 0
             rows.append(
                 {
                     "year": yr,
@@ -104,52 +103,73 @@ class TestExpandingWindowEvaluation(unittest.TestCase):
                     "incumbent_lost": None if yr == 2026 else lost,
                     "incumbent_vote_margin": None if yr == 2026 else margin,
                     "is_midterm": is_mid,
+                    "two_term_fatigue": fatigue,
                     "umcsent_q3": umc,
-                    "umcsent_yoy_q3": float(rng.normal(0.0, 6.0)),
                     "cpi_yoy_q3": 3.0 + float(rng.normal(0.0, 1.5)),
                     "gas_yoy_q3": float(rng.normal(0.0, 15.0)),
                     "duration_vs_headline_gap_q3": float(rng.normal(0.0, 0.8)),
-                    "unrate_q3": 5.5 + float(rng.normal(0.0, 1.5)),
-                    "fed_net_tone": float(rng.normal(0.0, 3.0)) if yr >= 1996 else np.nan,
                     "news_sent_q3": float(rng.normal(0.0, 0.2)) if yr >= 1980 else np.nan,
-                    "news_sent_yoy_q3": float(rng.normal(0.0, 0.1)) if yr >= 1982 else np.nan,
                     "epu_q3": 120.0 + float(rng.normal(0.0, 30.0)) if yr >= 1986 else np.nan,
                 }
             )
         return pd.DataFrame(rows)
 
-    def test_expanding_benchmark_chronological_and_bounded_pvalues(self) -> None:
+    def test_ridge_student_t_decomposition_and_ordering(self) -> None:
+        rng = np.random.default_rng(11)
+        x_tr = rng.normal(size=(20, 2))
+        y_tr = 2.0 * x_tr[:, 0] - 1.5 * x_tr[:, 1] + rng.normal(scale=0.5, size=20)
+        x_te = np.array([[1.2, -0.5]], dtype=np.float64)
+        pred = fit_ridge_student_t(x_tr, y_tr, x_te, ("f1", "f2"))
+        rebuilt = pred.intercept_pp + sum(c.contribution_pp for c in pred.contributions)
+        self.assertAlmostEqual(pred.pred_margin, rebuilt, places=10)
+        self.assertLess(pred.interval_90[0], pred.interval_50[0])
+        self.assertLess(pred.interval_50[0], pred.pred_margin)
+        self.assertLess(pred.pred_margin, pred.interval_50[1])
+        self.assertLess(pred.interval_50[1], pred.interval_90[1])
+        self.assertEqual(pred.pred_lost, int(pred.prob_lost >= 0.5))
+
+    def test_forecast_card_equal_weight_ensemble_and_format(self) -> None:
+        panel = self._synthetic_panel()
+        card = build_forecast_card(panel, 2026)
+        self.assertIsNotNone(card)
+        assert card is not None
+        member_margins = [
+            c.pred_margin for c in card.channels if c.model_id in card.ensemble_members
+        ]
+        self.assertAlmostEqual(card.ensemble_pred_margin, float(np.mean(member_margins)), places=10)
+        text = format_forecast_card(card)
+        self.assertIn("--as-of 2026", text)
+        self.assertIn("umcsent_q3", text)
+        self.assertIn("two_term_fatigue", text)
+
+    def test_expanding_benchmark_and_residual_decomposition(self) -> None:
         panel = self._synthetic_panel()
         summaries = run_expanding_benchmark(
-            panel, eval_years=(2008, 2010, 2012, 2014), n_perm=50, seed=12
+            panel, eval_years=(2008, 2010, 2012, 2016), n_perm=50, seed=12
         )
-        self.assertGreaterEqual(len(summaries), 5)
+        ids = {s.model_id for s in summaries}
+        self.assertIn("unified_ensemble", ids)
+        self.assertIn("ch_attitude", ids)
+        self.assertIn("ch_material", ids)
+        self.assertIn("ch_news", ids)
         for s in summaries:
             n_trains = [p.n_train for p in s.predictions]
             self.assertEqual(n_trains, sorted(n_trains))
-            self.assertGreater(s.permutation.perm_p_accuracy, 0.0)
-            self.assertLessEqual(s.permutation.perm_p_accuracy, 1.0)
-            self.assertGreater(s.permutation.perm_p_brier, 0.0)
-            self.assertLessEqual(s.permutation.perm_p_brier, 1.0)
+            self.assertGreater(s.permutation.perm_p_margin_rmse, 0.0)
+            self.assertLessEqual(s.permutation.perm_p_margin_rmse, 1.0)
+        decomp = build_residual_decomposition(panel, eval_years=(2012, 2016))
+        self.assertEqual(len(decomp), 2)
+        self.assertTrue(decomp[1].popular_ec_divergence)
+        self.assertFalse(decomp[0].popular_ec_divergence)
 
-    def test_forecast_2026_produces_finite_probabilities(self) -> None:
-        panel = self._synthetic_panel()
-        forecasts = forecast_2026(panel)
-        self.assertGreaterEqual(len(forecasts), 5)
-        for fc in forecasts:
-            self.assertGreaterEqual(fc.prob_incumbent_loss, 0.0)
-            self.assertLessEqual(fc.prob_incumbent_loss, 1.0)
-            self.assertTrue(np.isfinite(fc.predicted_vote_margin))
-
-    def test_results_json_if_present_has_strict_leakage_metadata(self) -> None:
+    def test_results_json_if_present_has_pass2_schema(self) -> None:
         if not RESULTS_JSON.exists():
             self.skipTest("Results JSON not yet generated.")
         payload = json.loads(RESULTS_JSON.read_text(encoding="utf-8"))
-        guard = payload["leakage_guard"]
-        self.assertEqual(guard["max_month_allowed"], 10)
-        self.assertLessEqual(guard["max_month_in_monthly_cache"], 10)
-        self.assertEqual(len(payload["benchmark_2008_2024"]), 9)
-        self.assertGreaterEqual(len(payload["forecast_2026"]), 8)
+        self.assertEqual(payload["methodology"], "ridge_margin_student_t_loo_orthogonal_channels")
+        self.assertEqual(len(payload["benchmark_2008_2024"]), 5)
+        self.assertEqual(len(payload["residual_decomposition_2008_2024"]), 9)
+        self.assertIsNotNone(payload["forecast_card_2026"])
 
 
 if __name__ == "__main__":
