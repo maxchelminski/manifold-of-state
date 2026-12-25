@@ -989,7 +989,397 @@ def run_all_cultural_experiments(cache_dir: Path) -> Result[dict[str, object]]:
     return Ok(payload)
 
 
+@dataclass(frozen=True, slots=True)
+class PureCulturalNeuron:
+    """Year-demeaned orthogonal neuron mapped to one cultural residual dimension."""
+
+    target_dim: str
+    neuron: int
+    r_resid: float
+    r_leave_top_country_out: float
+    n_countries: int
+    r_vdem_pc1: float
+    r_log_gdp_pcap: float
+    top1_country: str
+    top1_country_share: float
+    lag1_autocorr: float
+
+
+@dataclass(frozen=True, slots=True)
+class CrisisCultureTestResult:
+    """Chronological test of year-demeaned orthogonal culture PCs on independent crises."""
+
+    target: str
+    n_obs: int
+    n_events: int
+    n_countries: int
+    brier_base: float
+    auc_base: float
+    brier_plus_culture: float
+    auc_plus_culture: float
+    delta_brier: float
+    delta_brier_ci_low: float
+    delta_brier_ci_high: float
+    delta_auc: float
+    delta_auc_ci_low: float
+    delta_auc_ci_high: float
+
+
+_PURE_CULTURE_DIMS: tuple[str, ...] = (
+    "mas",
+    "uai",
+    "ltowvs",
+    "ivr",
+    "idv",
+    "interpersonal_trust",
+)
+
+
+def demean_by_year(values: FloatArray, years: IntArray) -> FloatArray:
+    """Subtract the global calendar-year mean from every column to remove epoch drift."""
+    out = values.copy().astype(np.float64)
+    for yr in np.unique(years):
+        mask = years == yr
+        out[mask] = out[mask] - out[mask].mean(axis=0, keepdims=True)
+    return out
+
+
+def _culture_residuals_with_trust(
+    country_df: pd.DataFrame,
+    trust_df: pd.DataFrame,
+) -> dict[str, tuple[StrArray, FloatArray]]:
+    out = _compute_hofstede_country_residuals(country_df)
+    sub = trust_df.dropna(subset=["interpersonal_trust", "vdem_pc1", "log_gdp_pcap"]).reset_index(
+        drop=True
+    )
+    if len(sub) >= 30:
+        xq = sub[list(QUANT_COLS)].to_numpy(dtype=np.float64)
+        yv = sub["interpersonal_trust"].to_numpy(dtype=np.float64)
+        yhat = _fit_predict_ridge(xq, yv, xq)
+        out["interpersonal_trust"] = (
+            _str_array(sub["iso3"].tolist()),
+            np.asarray(yv - yhat, dtype=np.float64),
+        )
+    return out
+
+
+def _eligible_orth_indices(
+    z_yd: FloatArray,
+    iso3: StrArray,
+    vdem_pc1: FloatArray,
+    log_gdp: FloatArray,
+    max_abs_corr: float,
+    max_top1_share: float,
+) -> dict[int, tuple[float, float, str, float]]:
+    top_n = min(100, len(iso3))
+    keep: dict[int, tuple[float, float, str, float]] = {}
+    for j in range(z_yd.shape[1]):
+        col = z_yd[:, j]
+        rv, rg = _safe_pearson(col, vdem_pc1), _safe_pearson(col, log_gdp)
+        if abs(rv) >= max_abs_corr or abs(rg) >= max_abs_corr:
+            continue
+        top_idx = np.argpartition(np.abs(col), -top_n)[-top_n:]
+        vals, counts = np.unique(iso3[top_idx], return_counts=True)
+        bc = int(np.argmax(counts))
+        share = float(counts[bc] / float(top_n))
+        if share < max_top1_share:
+            keep[j] = (rv, rg, str(vals[bc]), share)
+    return keep
+
+
+def _loto_corr(x: FloatArray, y: FloatArray) -> float:
+    mask = np.isfinite(x) & np.isfinite(y)
+    xv, yv = x[mask], y[mask]
+    if len(xv) < 10:
+        return 0.0
+    drop_i = int(np.argmax(np.abs(xv - xv.mean())))
+    keep = np.ones(len(xv), dtype=bool)
+    keep[drop_i] = False
+    return _safe_pearson(xv[keep], yv[keep])
+
+
+def discover_pure_cultural_neurons(
+    ordered: pd.DataFrame,
+    ica_cols: list[str],
+    hofstede: pd.DataFrame,
+    *,
+    max_abs_corr: float = 0.08,
+    max_top1_share: float = 0.15,
+) -> tuple[list[PureCulturalNeuron], FloatArray]:
+    """Select one distinct year-demeaned orthogonal neuron per cultural residual axis."""
+    x_raw = ordered[ica_cols].to_numpy(dtype=np.float64)
+    x_quant = ordered[list(QUANT_COLS)].to_numpy(dtype=np.float64)
+    years = ordered["year"].to_numpy(dtype=np.int64)
+    iso3 = _str_array(ordered["iso3"].tolist())
+    z_yd = demean_by_year(orthogonalize_matrix_against_quant(x_raw, x_quant), years)
+    lag1 = _lag1_within_country(z_yd, iso3, years)
+    elig = _eligible_orth_indices(
+        z_yd,
+        iso3,
+        ordered["vdem_pc1"].to_numpy(dtype=np.float64),
+        ordered["log_gdp_pcap"].to_numpy(dtype=np.float64),
+        max_abs_corr,
+        max_top1_share,
+    )
+    country_df = _aggregate_country_level(ordered, ica_cols, hofstede)
+    trust_df = cast(
+        pd.DataFrame,
+        ordered.groupby("iso3", as_index=False)[[*QUANT_COLS, "interpersonal_trust"]].mean(),
+    )
+    res_map = _culture_residuals_with_trust(country_df, trust_df)
+    z_df = pd.DataFrame(z_yd, columns=cast(Any, ica_cols))
+    z_df["iso3"] = iso3
+    z_means = cast(pd.DataFrame, z_df.groupby("iso3", as_index=False)[ica_cols].mean()).set_index(
+        "iso3"
+    )
+    chosen: list[PureCulturalNeuron] = []
+    used: set[int] = set()
+    for dim in _PURE_CULTURE_DIMS:
+        if dim not in res_map:
+            continue
+        c_isos, c_res = res_map[dim]
+        z_sub = z_means.reindex(c_isos.tolist()).to_numpy(dtype=np.float64)
+        best = _pick_best_pure_neuron(dim, elig, used, z_sub, c_res, lag1)
+        if best is not None:
+            used.add(best.neuron)
+            chosen.append(best)
+    return chosen, z_yd
+
+
+def _pick_best_pure_neuron(
+    dim: str,
+    elig: dict[int, tuple[float, float, str, float]],
+    used: set[int],
+    z_sub: FloatArray,
+    c_res: FloatArray,
+    lag1: FloatArray,
+) -> PureCulturalNeuron | None:
+    best_j = -1
+    best_r = 0.0
+    for j in elig:
+        if j in used:
+            continue
+        rc = _safe_pearson(z_sub[:, j], c_res)
+        if abs(rc) > abs(best_r):
+            best_j, best_r = j, rc
+    if best_j < 0:
+        return None
+    rv, rg, top1_c, top1_s = elig[best_j]
+    r_loto = _loto_corr(z_sub[:, best_j], c_res)
+    return PureCulturalNeuron(
+        target_dim=dim,
+        neuron=best_j,
+        r_resid=round(best_r, 4),
+        r_leave_top_country_out=round(r_loto, 4),
+        n_countries=len(c_res),
+        r_vdem_pc1=round(rv, 4),
+        r_log_gdp_pcap=round(rg, 4),
+        top1_country=top1_c,
+        top1_country_share=round(top1_s, 3),
+        lag1_autocorr=round(float(lag1[best_j]), 4),
+    )
+
+
+def build_crisis_onset_labels(
+    iso3: StrArray,
+    years: IntArray,
+    active_flag: FloatArray,
+    horizon: int = 3,
+) -> FloatArray:
+    """Label new onset (active==0 at t, any active==1 in [t+1..t+horizon]) without gap bridging."""
+    lookup: dict[tuple[str, int], int] = {}
+    for i in range(len(years)):
+        if np.isfinite(active_flag[i]):
+            lookup[(str(iso3[i]), int(years[i]))] = int(active_flag[i] > 0.5)
+    out = np.full(len(years), np.nan, dtype=np.float64)
+    for i in range(len(years)):
+        c, y = str(iso3[i]), int(years[i])
+        cur = lookup.get((c, y))
+        if cur != 0:
+            continue
+        fut = [lookup.get((c, y + s)) for s in range(1, horizon + 1)]
+        if any(v is None for v in fut):
+            continue
+        out[i] = float(any(v == 1 for v in fut))
+    return out
+
+
+def _eval_crisis_culture(
+    target: str,
+    df: pd.DataFrame,
+    base_cols: list[str],
+    cult_cols: list[str],
+) -> CrisisCultureTestResult:
+    sub = df.dropna(subset=[target, *base_cols[:3]]).reset_index(drop=True)
+    years = sub["year"].to_numpy(dtype=np.int64)
+    y_all = sub[target].to_numpy(dtype=np.int64)
+    iso_all = _str_array(sub["iso3"].tolist())
+    xb = sub[base_cols].to_numpy(dtype=np.float64)
+    xc = sub[cult_cols].to_numpy(dtype=np.float64)
+    y_l: list[IntArray] = []
+    cl_l: list[StrArray] = []
+    pb_l: list[FloatArray] = []
+    pa_l: list[FloatArray] = []
+    for cutoff in _ERROR_CUTOFFS:
+        tr = years + 3 <= cutoff
+        te = (years > cutoff) & (years <= cutoff + 5)
+        if int(tr.sum()) < 150 or int(te.sum()) < 60 or len(np.unique(y_all[tr])) < 2:
+            continue
+        b_tr, b_te = _scale_pair(xb[tr], xb[te])
+        c_tr, c_te = _scale_pair(xc[tr], xc[te])
+        mb = LogisticRegression(C=0.2, max_iter=1000).fit(b_tr, y_all[tr])
+        ma = LogisticRegression(C=0.05, max_iter=1000).fit(np.hstack([b_tr, c_tr]), y_all[tr])
+        y_l.append(y_all[te])
+        cl_l.append(iso_all[te])
+        pb_l.append(np.asarray(mb.predict_proba(b_te)[:, 1], np.float64))
+        pa_l.append(np.asarray(ma.predict_proba(np.hstack([b_te, c_te]))[:, 1], np.float64))
+    y_ev = np.concatenate(y_l)
+    cl_tup = tuple(str(x) for x in np.concatenate(cl_l).tolist())
+    pb, pa = np.concatenate(pb_l), np.concatenate(pa_l)
+    db = cluster_bootstrap_delta_brier(y_ev, pb, pa, cl_tup)
+    da = cluster_bootstrap_delta_auc(y_ev, pb, pa, cl_tup)
+    return CrisisCultureTestResult(
+        target=target,
+        n_obs=len(y_ev),
+        n_events=int(y_ev.sum()),
+        n_countries=len(set(cl_tup)),
+        brier_base=round(float(brier_score_loss(y_ev, pb)), 5),
+        auc_base=round(float(roc_auc_score(y_ev, pb)), 5),
+        brier_plus_culture=round(float(brier_score_loss(y_ev, pa)), 5),
+        auc_plus_culture=round(float(roc_auc_score(y_ev, pa)), 5),
+        delta_brier=round(db.estimate, 5),
+        delta_brier_ci_low=round(db.ci_low, 5),
+        delta_brier_ci_high=round(db.ci_high, 5),
+        delta_auc=round(da.estimate, 5),
+        delta_auc_ci_low=round(da.ci_low, 5),
+        delta_auc_ci_high=round(da.ci_high, 5),
+    )
+
+
+def run_phase10_experiments(cache_dir: Path) -> Result[dict[str, object]]:
+    """Run Phase 10: year-demeaned pure cultural neurons + independent crisis tests."""
+    hof_res = fetch_hofstede_culture(cache_dir / "sources" / "hofstede_culture.parquet")
+    if isinstance(hof_res, Err):
+        return hof_res
+    panel_res = load_state_panel(cache_dir / "panel.parquet", cache_dir / "features.json")
+    if isinstance(panel_res, Err):
+        return panel_res
+    qdf = build_quant_state_frame(
+        panel_res.value,
+        cache_dir / "sources" / "worldbank.parquet",
+        cache_dir / "sources" / "citizen_attitudes.parquet",
+    )
+    ungd_ica = pd.read_parquet(cache_dir / "ica" / "full_ungd_ica.parquet")
+    ungd_txt = pd.read_parquet(cache_dir / "sources" / "ungd.parquet").rename(
+        columns={"iso3": "raw_country"}
+    )
+    ica_cols = [c for c in ungd_ica.columns if c.startswith("ica_")]
+    ordered = (
+        ungd_ica.merge(ungd_txt, on=["raw_country", "year"], how="inner")
+        .merge(qdf, on=["iso3", "year"], how="inner")
+        .sort_values(["iso3", "year"])
+        .reset_index(drop=True)
+    )
+    pure_neurons, z_yd = discover_pure_cultural_neurons(ordered, ica_cols, hof_res.value)
+    crisis_results = _run_crisis_suite(ordered, z_yd, cache_dir)
+    payload: dict[str, object] = {
+        "pure_cultural_neurons": [asdict(n) for n in pure_neurons],
+        "independent_crisis_tests": [asdict(r) for r in crisis_results],
+    }
+    out_path = cache_dir / "results" / "cultural_manifold_phase10.json"
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    out_path.write_text(json.dumps(payload, indent=2), encoding="utf-8")
+    return Ok(payload)
+
+
+def _run_crisis_suite(
+    ordered: pd.DataFrame,
+    z_yd: FloatArray,
+    cache_dir: Path,
+) -> list[CrisisCultureTestResult]:
+    z_pcs = np.asarray(PCA(n_components=5, random_state=DEFAULT_SEED).fit_transform(z_yd), float)
+    isos_tup = tuple(str(x) for x in ordered["iso3"].tolist())
+    years_arr = ordered["year"].to_numpy(dtype=np.int64)
+    d_z = _trailing_matrix_diff(isos_tup, years_arr, z_pcs, lag=1)
+    ok = np.all(np.isfinite(d_z), axis=1)
+    z_vel = np.where(ok, np.log1p(np.linalg.norm(np.nan_to_num(d_z, nan=0.0), axis=1)), np.nan)
+    cult_cols = [f"zyd_pc{j + 1}" for j in range(5)] + ["zyd_vel"]
+    df = cast(
+        pd.DataFrame,
+        ordered[
+            ["iso3", "year", "regime", "s_1", "s_3", "log_gdp_pcap", "cpi",
+             "vdem_pc1", "vdem_pc2", "vdem_pc3", "vdem_pc4", "vdem_pc5"]
+        ].copy(),
+    )
+    for j in range(5):
+        df[f"zyd_pc{j + 1}"] = z_pcs[:, j]
+    df["zyd_vel"] = z_vel
+    # Build onset targets on complete full source panels (avoid UNGD speech gaps!)
+    wb = pd.read_parquet(cache_dir / "sources" / "worldbank.parquet").sort_values(["iso3", "year"])
+    wb_cpi = wb["cpi_inflation"].to_numpy(dtype=np.float64)
+    wb_flag = np.where(np.isfinite(wb_cpi), (wb_cpi > 20.0).astype(np.float64), np.nan)
+    wb["infl_onset3"] = build_crisis_onset_labels(
+        _str_array(wb["iso3"].tolist()), wb["year"].to_numpy(np.int64), wb_flag, 3
+    )
+    wb_d1 = _trailing_matrix_diff(
+        tuple(str(x) for x in wb["iso3"].tolist()),
+        wb["year"].to_numpy(np.int64),
+        wb_cpi.reshape(-1, 1),
+        1,
+    )
+    wb["d1_cpi"] = wb_d1[:, 0]
+    ucdp = pd.read_parquet(cache_dir / "sources" / "ucdp_prio.parquet").sort_values(
+        ["iso3", "year"]
+    )
+    ucdp["conf_onset3"] = build_crisis_onset_labels(
+        _str_array(ucdp["iso3"].tolist()),
+        ucdp["year"].to_numpy(np.int64),
+        ucdp["conflict"].to_numpy(dtype=np.float64),
+        3,
+    )
+    df_wb = df.merge(wb[["iso3", "year", "d1_cpi", "infl_onset3"]], on=["iso3", "year"], how="left")
+    df_uc = df.merge(ucdp[["iso3", "year", "conf_onset3"]], on=["iso3", "year"], how="left")
+    r_infl = _eval_crisis_culture(
+        "infl_onset3",
+        df_wb,
+        ["log_gdp_pcap", "cpi", "d1_cpi", "s_1", "s_3", "regime"],
+        cult_cols,
+    )
+    r_conf = _eval_crisis_culture(
+        "conf_onset3",
+        df_uc,
+        ["vdem_pc1", "vdem_pc2", "vdem_pc3", "vdem_pc4", "vdem_pc5", "regime"],
+        cult_cols,
+    )
+    return [r_infl, r_conf]
+
+
 def main() -> None:
+    import sys
+
+    if "--phase10" in sys.argv:
+        res10 = run_phase10_experiments(Path(".cache"))
+        if isinstance(res10, Err):
+            raise SystemExit(f"[{res10.stage}] {res10.message}")
+        d10 = res10.value
+        print("Pure year-demeaned cultural neurons:")
+        for n in cast(list[dict[str, object]], d10["pure_cultural_neurons"]):
+            print(
+                f"  {n['target_dim']:20s} ica_{int(cast(int, n['neuron'])):04d} "
+                f"r={n['r_resid']:+.3f} loto={n['r_leave_top_country_out']:+.3f} "
+                f"top1={n['top1_country']}({n['top1_country_share']}) "
+                f"lag1={n['lag1_autocorr']:+.3f}"
+            )
+        print("Independent crisis tests:")
+        for r in cast(list[dict[str, object]], d10["independent_crisis_tests"]):
+            print(
+                f"  {r['target']:12s} n={r['n_obs']} ev={r['n_events']} "
+                f"B={r['brier_base']:.5f}->{r['brier_plus_culture']:.5f} "
+                f"dB={r['delta_brier']:+.5f}[{r['delta_brier_ci_low']:+.5f},"
+                f"{r['delta_brier_ci_high']:+.5f}] "
+                f"AUC={r['auc_base']:.4f}->{r['auc_plus_culture']:.4f}"
+            )
+        return
     res = run_all_cultural_experiments(Path(".cache"))
     if isinstance(res, Err):
         raise SystemExit(f"[{res.stage}] {res.message}")

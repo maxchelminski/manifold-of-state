@@ -9,6 +9,8 @@ import pandas as pd
 
 from manifold.cultural_manifold import (
     bootstrap_delta_r2,
+    build_crisis_onset_labels,
+    demean_by_year,
     discover_orthogonal_neurons,
     orthogonalize_matrix_against_quant,
     parse_hofstede_csv,
@@ -104,6 +106,22 @@ class TestCulturalManifold(unittest.TestCase):
         self.assertGreater(pt, 0.5)
         self.assertGreater(lo, 0.4)
         self.assertGreater(hi, lo)
+
+    def test_demean_by_year_removes_epoch_shift(self) -> None:
+        years = np.array([1990, 1990, 2010, 2010], dtype=np.int64)
+        vals = np.array([[10.0], [12.0], [100.0], [102.0]], dtype=np.float64)
+        yd = demean_by_year(vals, years)
+        np.testing.assert_allclose(yd[:, 0], [-1.0, 1.0, -1.0, 1.0], atol=1e-12)
+
+    def test_build_crisis_onset_labels_excludes_ongoing_and_gaps(self) -> None:
+        iso = np.array(["AAA"] * 6, dtype=np.str_)
+        yrs = np.array([2000, 2001, 2002, 2003, 2004, 2006], dtype=np.int64)
+        act = np.array([0.0, 0.0, 1.0, 1.0, 0.0, 1.0], dtype=np.float64)
+        lbl = build_crisis_onset_labels(iso, yrs, act, horizon=2)
+        self.assertEqual(lbl[0], 1.0)  # 2001=0, 2002=1
+        self.assertEqual(lbl[1], 1.0)  # 2002=1, 2003=1
+        self.assertTrue(np.isnan(lbl[2]))  # ongoing at 2002
+        self.assertTrue(np.isnan(lbl[4]))  # gap before 2006
 
 
 if __name__ == "__main__":

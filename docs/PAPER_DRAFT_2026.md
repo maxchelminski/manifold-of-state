@@ -180,11 +180,25 @@ Orthogonalizing all `4,096` UNGD ICA neurons via exact OLS against all 15 quanti
 
 This audit delivers a vital methodological lesson: without inspecting exemplars and causal steering, persistence-ranked orthogonal neurons (`ica_0450`, `ica_1469`, `ica_1492`) can conflate **historical-epoch/register drift** with cross-country culture, while `ica_0400` and `ica_0154` are non-causal. Only `ica_0047` (`7.08×` KL, `UAI r = -0.662`) alongside our year-demeaned TWFE neurons (`ica_0690` `6.28×`, `ica_1327` `3.33×`) survive the full causal triple-lock.
 
-**3. Bidirectional Lead–Lag Asymmetry & Historical Turning Points (Fig. 7b–c):**  
+**2b. Year-Demeaned Pure Cross-Cultural Neurons (Phase 10A — Distributed vs. Localized Encoding):**  
+To eliminate *all* historical-epoch drift (`1970s` archaic style, `2000s` procedural era, `9/11` shock), we subtract the global calendar-year mean from `Z_orth` prior to neuron selection (`manifold.cultural_manifold --phase10`) and enforce leave-top-country-out (`LOTO`) stability:
+
+| Cultural Residual Axis | Neuron | `r_resid` | `LOTO r` | `top1` Share | Steering KL (`α=±12`) | Peak Exemplar / Register |
+| --- | --- | ---: | ---: | :---: | ---: | --- |
+| `MAS` (Competition) | `ica_1254` | `+0.502` | `+0.494` | `PRK (0.07)` | `1.345×` | Target/performance framing (`IRQ 2015 "achieved"`, `AND 2008 "per cent"`) |
+| `UAI` (Uncert. Avoid.) | `ica_0934` | `+0.667` | `+0.654` | `FRA (0.09)` | `1.222×` | Analytical/categorical modifiers (`"-m"`, `"non-communicable"`, `"controls"`) |
+| `LTO` (Long-Term) | `ica_1559` | `-0.551` | `-0.549` | `CHN (0.04)` | `0.425×` | Consensus/repair framing (`BOL 1992`, `DOM 1979`); *non-causal* |
+| `IVR` (Indulgence) | `ica_1096` | `+0.465` | `+0.504` | `VEN (0.11)` | `0.938×` | Salutation/planning punctuation; *non-causal* |
+| `IDV` (Individualism) | `ica_3572` | `+0.623` | `+0.578` | `USA (0.12)` | `0.862×` | Collective-sacrifice vs. procedural contrast (`SYR 2017 "sacrifices"`); *non-causal* |
+| `interpersonal_trust` | `ica_3024` | `+0.464` | `+0.469` | `DZA (0.04)` | `1.187×` | Multilateral cooperation (`"coalition"`, `"ASEAN"`, `"behalf"`) |
+
+The contrast with Section 3.4 is striking and scientifically revealing: **acute rhetorical posture** (anti-imperialism `ica_0690` `6.28×`, defensive polemic `ica_1327` `3.33×`) is *localized* to high-leverage causal toggle neurons, whereas **deep national cultural norms** (`MAS`, `UAI`, `LTO`, `IVR`, `IDV`, `trust`) are *robustly distributed* across subtle stylistic/syntactic register (`r = 0.46–0.67`, `LOTO = 0.47–0.65`, zero single-country cheat), so individual year-demeaned neurons register only modest or null single-feature steering KL (`0.425×–1.345×`).
+
+**3. Bidirectional Lead–Lag Asymmetry, Independent Crisis Boundary & Historical Turning Points (Fig. 7b–c):**  
 Running two-way FE bidirectional lead–lag regressions (`k ∈ {1, 2, 3, 5}` years, `n = 5,547–6,549`, 1,000× country-clustered bootstrap) reveals a stark, theoretically coherent asymmetry:
 - **Institutions → Diplomatic Rhetoric/Culture:** Strongly significant and **monotonically growing** across horizons — `rhet_690` (`β = -0.038 → -0.051 → -0.058 → -0.064`, `p < 0.001` at `k = 2, 3, 5`), `rhet_comp` (`-0.041 → -0.063, p < 0.001`), and `orth_pc2` (`-0.029 → -0.046, p < 0.001`).
 - **Diplomatic Rhetoric/Culture → Institutions:** Null across all horizons for rhetorical neurons (`p = 0.23–0.91`), with only one marginal positive signal (`orth_pc1` at `k = 5`: `β = +0.0126 [+0.0002, +0.0258], p = 0.040`).
-- **Regime-Change Error Explanation (Honest Null):** Consistent with this lag structure, adding orthogonal UNGD cultural PCs + orthogonal cultural velocity to `vdem_kinetic` does **not** reduce 3-year regime-change Brier (`0.09844 → 0.09872`, `ΔBrier = -0.00028 [-0.00077, +0.00019]`, `n = 3,367, 389` events).
+- **Crisis Error Explanation (All 3 Targets Honest Null):** Consistent with slow-moving cultural traits lagging acute diplomatic rhetoric, adding orthogonal UNGD cultural PCs + velocity fails to improve 3-year prediction over quantitative baselines on **regime change** (`Brier 0.09844 → 0.09872`, `ΔBrier = -0.00028 [-0.00077, +0.00019]`, `n = 3,367`), **WB high-inflation onset** (`0.04556 → 0.04558`, `ΔBrier = -0.00003 [-0.00120, +0.00123]`, `n = 2,885, 129` events), or **UCDP armed conflict onset** (`0.06448 → 0.06542`, `ΔBrier = -0.00094 [-0.00207, +0.00036]`, `n = 2,815, 221` events).
 - **Particular Historical Circumstances (Fig. 7c):** Multi-decade phase-space trajectories (`IRN`, `VEN`, `TUR`, `RUS [SUN+RUS]`, `ZAF`, `POL`) show `ica_0690` cleanly tracking the **1979 Iranian Revolution**, **Chávez's post-1999 Bolivarian pivot**, **Turkey's 2013–2017 shift**, **Gorbachev's 1985–1991 collapse of Soviet belligerence**, and **Russia's 2014 Crimea spike** — demonstrating that LLM-ICA captures each society's particular rhetorical/ideological trajectory as a measurable coordinate, even when official diplomatic speech *follows* rather than *anticipates* institutional ruptures.
 
 ---
@@ -197,7 +211,7 @@ Running two-way FE bidirectional lead–lag regressions (`k ∈ {1, 2, 3, 5}` ye
 4. **Entity artifact neuron caught:** `ica_0194` dropped from `r = +0.379` to `+0.058 (p = 0.19)` when `CHN` was removed; logit-lens confirmed `'Yuan'`, `'Zhao'`, `'Zhang'`, `'Zhou'`.
 5. **Wikimedia civic velocity confound caught:** Raw `wcos` (`AUC = 0.736`) matched article-length delta (`0.738`); within-country length-residualized velocity vanished strictly to null (`ρ = +0.0001, p = 0.999`).
 6. **Kinetic speed boundary on UCDP armed conflict:** Adds zero beyond static V-Dem levels (`AUC 0.842 / 0.858`), clearly separating **regime/inflation instability** (kinetic) from **violent conflict risk** (structural/level).
-7. **Diplomatic rhetoric lags institutional shifts & does not beat `vdem_kinetic`:** Two-way FE lead–lag proves UN speeches respond *after* institutional change (`k = 1–5 yr, p < 0.001`), orthogonal UNGD PCs give a null `ΔBrier = -0.00028` on 3-year regime-change errors, and naive persistence-ranked orthogonal neurons capture historical-epoch/register drift (`ica_0450`, `ica_1469`, `ica_1492`) unless year-demeaned and causally steered.
+7. **Diplomatic rhetoric lags institutional shifts & orthogonal culture is not a short-horizon crisis trigger:** Two-way FE lead–lag proves UN speeches respond *after* institutional change (`k = 1–5 yr, p < 0.001`); orthogonal UNGD PCs give honest nulls on 3-year **regime-change** (`ΔBrier = -0.00028`), **WB inflation** (`-0.00003`), and **UCDP conflict** (`-0.00094`) onset; and single year-demeaned cultural neurons show weak individual causal steering (`0.425×–1.345×` KL) despite strong `LOTO` correlations (`0.47–0.65`), showing that deep cultural values are distributed across discourse register rather than localized to one toggle neuron.
 
 ---
 
@@ -219,8 +233,9 @@ Running two-way FE bidirectional lead–lag regressions (`k ∈ {1, 2, 3, 5}` ye
 .venv\Scripts\python.exe -W ignore::DeprecationWarning -m unittest discover -s tests -v
 .venv\Scripts\python.exe -m pytest tests/test_ica_lens.py -q
 
-# Orthogonal cultural manifold & lead-lag suite
+# Orthogonal cultural manifold & Phase 10 year-demeaned / crisis suite
 .venv\Scripts\python.exe -m manifold.cultural_manifold
+.venv\Scripts\python.exe -m manifold.cultural_manifold --phase10
 
 # Live US pre-election Forecast Card (swap year for 2008..2026)
 .venv\Scripts\python.exe -m manifold.us_preelection --as-of 2026
