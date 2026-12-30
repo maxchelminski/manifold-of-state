@@ -355,6 +355,103 @@ def _extract_canonical_circuit(
     )
 
 
+@dataclass(frozen=True, slots=True)
+class SpeechCircuitBundle:
+    """Raw speech-level arrays for strict inside-fold orthogonalization & year-demeaning."""
+
+    x_raw: FloatArray
+    x_q: FloatArray
+    years: IntArray
+    iso3: StrArray
+
+
+def _fit_apply_quant_orth(
+    x_tr: FloatArray,
+    q_tr: FloatArray,
+    x_te: FloatArray,
+    q_te: FloatArray,
+) -> tuple[FloatArray, FloatArray]:
+    """Fit OLS X_ica ~ [1, X_quant] strictly on training rows and residualize both splits."""
+    q_med = np.nanmedian(q_tr, axis=0)
+    q_med = np.where(np.isfinite(q_med), q_med, 0.0)
+    scaler = StandardScaler()
+    qt = np.asarray(scaler.fit_transform(np.where(np.isfinite(q_tr), q_tr, q_med)), np.float64)
+    qe = np.asarray(scaler.transform(np.where(np.isfinite(q_te), q_te, q_med)), np.float64)
+    dt = np.column_stack([np.ones(len(qt), dtype=np.float64), qt])
+    de = np.column_stack([np.ones(len(qe), dtype=np.float64), qe])
+    coef, _, _, _ = np.linalg.lstsq(dt, x_tr, rcond=None)
+    return (
+        np.asarray(x_tr - dt @ coef, dtype=np.float64),
+        np.asarray(x_te - de @ coef, dtype=np.float64),
+    )
+
+
+def _fit_apply_year_demean(
+    z_tr: FloatArray,
+    y_tr: IntArray,
+    z_te: FloatArray,
+    y_te: IntArray,
+) -> tuple[FloatArray, FloatArray]:
+    """Subtract calendar-year means learned strictly on training rows (fallback: global mean)."""
+    g_mean = z_tr.mean(axis=0)
+    tr_out = np.empty_like(z_tr)
+    te_out = np.empty_like(z_te)
+    yr_means: dict[int, FloatArray] = {}
+    for yr in np.unique(y_tr):
+        mask = y_tr == yr
+        mu = z_tr[mask].mean(axis=0)
+        yr_means[int(yr)] = mu
+        tr_out[mask] = z_tr[mask] - mu
+    for yr in np.unique(y_te):
+        mask = y_te == yr
+        mu_opt = yr_means.get(int(yr))
+        mu_te = g_mean if mu_opt is None else mu_opt
+        te_out[mask] = z_te[mask] - mu_te
+    return tr_out, te_out
+
+
+def _agg_by_iso_order(z_rows: FloatArray, row_isos: StrArray, order: StrArray) -> FloatArray:
+    """Mean-aggregate speech rows to exact ISO3 ordering."""
+    out = np.zeros((len(order), z_rows.shape[1]), dtype=np.float64)
+    idx_map = {str(iso): i for i, iso in enumerate(order.tolist())}
+    counts = np.zeros(len(order), dtype=np.float64)
+    for r_i, iso in enumerate(row_isos.tolist()):
+        pos = idx_map.get(str(iso))
+        if pos is not None:
+            out[pos] += z_rows[r_i]
+            counts[pos] += 1.0
+    denom = np.where(counts > 0.0, counts, 1.0)[:, None]
+    return out / denom
+
+
+def _strict_fold_circuit_matrices(
+    bundle: SpeechCircuitBundle,
+    tr_isos: StrArray,
+    te_isos: StrArray,
+) -> tuple[FloatArray, FloatArray, list[int]]:
+    """Fit unsupervised OLS, year-demean, & entity filter excluding test countries completely."""
+    te_mask = np.isin(bundle.iso3, te_isos)
+    fit_mask = ~te_mask
+    zf_o, ze_o = _fit_apply_quant_orth(
+        bundle.x_raw[fit_mask],
+        bundle.x_q[fit_mask],
+        bundle.x_raw[te_mask],
+        bundle.x_q[te_mask],
+    )
+    zf_y, ze_y = _fit_apply_year_demean(
+        zf_o,
+        bundle.years[fit_mask],
+        ze_o,
+        bundle.years[te_mask],
+    )
+    elig = _eligible_neuron_indices(zf_y, bundle.iso3[fit_mask])
+    fit_isos = bundle.iso3[fit_mask]
+    tr_in_fit = np.isin(fit_isos, tr_isos)
+    x_tr_c = _agg_by_iso_order(zf_y[tr_in_fit][:, elig], fit_isos[tr_in_fit], tr_isos)
+    x_te_c = _agg_by_iso_order(ze_y[:, elig], bundle.iso3[te_mask], te_isos)
+    return x_tr_c, x_te_c, elig
+
+
 def _eval_dimension_circuits(
     dim: str,
     label: str,
@@ -364,6 +461,8 @@ def _eval_dimension_circuits(
     y: FloatArray,
     isos: StrArray,
     elig_idx: list[int],
+    *,
+    speech_bundle: SpeechCircuitBundle | None = None,
 ) -> CircuitDimensionResult:
     n = len(y)
     kf = KFold(n_splits=min(5, n), shuffle=True, random_state=DEFAULT_SEED)
@@ -378,14 +477,20 @@ def _eval_dimension_circuits(
         p_q[te] = _fit_pred_ridge(x_q[tr], y[tr], x_q[te])
         y_tr_res = y[tr] - _fit_pred_ridge(x_q[tr], y[tr], x_q[tr])
         y_res_oof[te] = y[te] - p_q[te]
-        p_full[te] = _fit_pred_ridge(x_z[tr], y_tr_res, x_z[te])
+        if speech_bundle is not None:
+            x_tr_f, x_te_f, _ = _strict_fold_circuit_matrices(
+                speech_bundle, isos[tr], isos[te]
+            )
+        else:
+            x_tr_f, x_te_f = x_z[tr], x_z[te]
+        p_full[te] = _fit_pred_ridge(x_tr_f, y_tr_res, x_te_f)
         tr_t = [texts[int(i)] for i in tr]
         te_t = [texts[int(i)] for i in te]
         p_tf[te] = _fit_pred_tfidf(tr_t, y_tr_res, te_t)
-        ranked = _rank_top_neurons(x_z[tr], y_tr_res)
+        ranked = _rank_top_neurons(x_tr_f, y_tr_res)
         for k in CIRCUIT_KS:
             sel = ranked[:k]
-            p_k[k][te] = _fit_pred_ridge(x_z[tr][:, sel], y_tr_res, x_z[te][:, sel])
+            p_k[k][te] = _fit_pred_ridge(x_tr_f[:, sel], y_tr_res, x_te_f[:, sel])
 
     r2_q = _r2_score_safe(y, p_q)
     delta_full, ci_lo, ci_hi = bootstrap_delta_r2(y, p_q, p_q + p_full, isos)
@@ -515,8 +620,39 @@ build_country_circuit_table = _build_country_circuit_table
 eval_dimension_circuits = _eval_dimension_circuits
 
 
+def load_speech_circuit_bundle(cache_dir: Path) -> Result[SpeechCircuitBundle]:
+    """Load speech-level UNGD ICA + quant arrays for strict inside-fold preprocessing."""
+    panel_res = load_state_panel(cache_dir / "panel.parquet", cache_dir / "features.json")
+    if isinstance(panel_res, Err):
+        return panel_res
+    qdf = build_quant_state_frame(
+        panel_res.value,
+        cache_dir / "sources" / "worldbank.parquet",
+        cache_dir / "sources" / "citizen_attitudes.parquet",
+    )
+    ungd_ica = pd.read_parquet(cache_dir / "ica" / "full_ungd_ica.parquet")
+    ungd_txt = pd.read_parquet(cache_dir / "sources" / "ungd.parquet").rename(
+        columns={"iso3": "raw_country"}
+    )
+    ica_cols = [c for c in ungd_ica.columns if c.startswith("ica_")]
+    merged = (
+        ungd_ica.merge(ungd_txt, on=["raw_country", "year"], how="inner")
+        .merge(qdf, on=["iso3", "year"], how="inner")
+        .sort_values(["iso3", "year"])
+        .reset_index(drop=True)
+    )
+    return Ok(
+        SpeechCircuitBundle(
+            x_raw=merged[ica_cols].to_numpy(dtype=np.float64),
+            x_q=merged[list(QUANT_COLS)].to_numpy(dtype=np.float64),
+            years=merged["year"].to_numpy(dtype=np.int64),
+            iso3=_str_array(merged["iso3"].tolist()),
+        )
+    )
+
+
 def run_phase11_circuits(cache_dir: Path) -> Result[dict[str, object]]:
-    """Run Phase 11: 16-dimension cultural atlas & sparse multi-neuron circuits."""
+    """Run Phase 11: 16-dimension cultural atlas & sparse multi-neuron circuits (strict folds)."""
     atlas_res = fetch_expanded_culture_atlas(cache_dir)
     if isinstance(atlas_res, Err):
         return atlas_res
@@ -524,7 +660,11 @@ def run_phase11_circuits(cache_dir: Path) -> Result[dict[str, object]]:
     tbl_res = _build_country_circuit_table(cache_dir, atlas)
     if isinstance(tbl_res, Err):
         return tbl_res
+    bundle_res = load_speech_circuit_bundle(cache_dir)
+    if isinstance(bundle_res, Err):
+        return bundle_res
     ctry, elig_idx, elig_cols, n_total = tbl_res.value
+    speech_bundle = bundle_res.value
     ica_cols = [f"x_{i}" for i in range(n_total)]
 
     results: list[CircuitDimensionResult] = []
@@ -544,11 +684,13 @@ def run_phase11_circuits(cache_dir: Path) -> Result[dict[str, object]]:
                 y=sub[dim].to_numpy(dtype=np.float64),
                 isos=_str_array(sub["iso3"].tolist()),
                 elig_idx=elig_idx,
+                speech_bundle=speech_bundle,
             )
         )
     results.sort(key=lambda r: r.delta_r2_full, reverse=True)
     overlap = compute_circuit_overlap(results, ctry[elig_cols].to_numpy(np.float64), elig_idx)
     payload: dict[str, object] = {
+        "cv_preprocessing": "strict_in_fold_orth_year_demean_and_entity_filter",
         "n_eligible_neurons": len(elig_idx),
         "n_total_neurons": len(ica_cols),
         "n_dimensions_tested": len(results),

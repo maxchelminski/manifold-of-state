@@ -21,6 +21,7 @@ from manifold.cultural_circuits import (
     build_country_circuit_table,
     eval_dimension_circuits,
     fetch_expanded_culture_atlas,
+    load_speech_circuit_bundle,
 )
 from manifold.cultural_manifold import (
     QUANT_COLS,
@@ -335,7 +336,11 @@ def run_phase13_ai_attitudes(cache_dir: Path) -> Result[dict[str, object]]:
     tbl_res = build_country_circuit_table(cache_dir, atlas_res.value)
     if isinstance(tbl_res, Err):
         return tbl_res
+    bundle_res = load_speech_circuit_bundle(cache_dir)
+    if isinstance(bundle_res, Err):
+        return bundle_res
     ctry_base, elig_idx, elig_cols, _ = tbl_res.value
+    speech_bundle = bundle_res.value
     ctry = ctry_base.merge(wrp_res.value, on="iso3", how="left")
 
     corrs = compute_ai_correlations(ctry)
@@ -354,6 +359,7 @@ def run_phase13_ai_attitudes(cache_dir: Path) -> Result[dict[str, object]]:
             y=sub[col].to_numpy(dtype=np.float64),
             isos=_str_arr(sub["iso3"].tolist()),
             elig_idx=elig_idx,
+            speech_bundle=speech_bundle,
         )
         ica_rows.append(asdict(res))
 

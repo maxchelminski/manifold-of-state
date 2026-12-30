@@ -1,0 +1,1529 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Manifold of State — Plain-Language Walkthrough</title>
+  <style id="standalone-theme">
+    :root {
+      --background: #f8fafc;
+      --card: #ffffff;
+      --border: #cbd5e1;
+      --card-border: #e2e8f0;
+      --foreground: #0f172a;
+      --muted-foreground: #475569;
+      --primary: #2563eb;
+      --primary-foreground: #ffffff;
+      --secondary: #e2e8f0;
+      --secondary-foreground: #1e293b;
+      --success: #059669;
+      --warning: #d97706;
+      --error: #dc2626;
+      --chart-1: #2563eb;
+      --chart-2: #0d9488;
+      --chart-3: #64748b;
+      --chart-4: #7c3aed;
+      --chart-5: #ea580c;
+      --chart-6: #db2777;
+    }
+    [data-theme="dark"] {
+      --background: #0b1120;
+      --card: #111827;
+      --border: #334155;
+      --card-border: #1e293b;
+      --foreground: #f1f5f9;
+      --muted-foreground: #94a3b8;
+      --primary: #60a5fa;
+      --primary-foreground: #0b1120;
+      --secondary: #1e293b;
+      --secondary-foreground: #e2e8f0;
+      --success: #34d399;
+      --warning: #fbbf24;
+      --error: #f87171;
+      --chart-1: #60a5fa;
+      --chart-2: #2dd4bf;
+      --chart-3: #94a3b8;
+      --chart-4: #a78bfa;
+      --chart-5: #fb923c;
+      --chart-6: #f472b6;
+    }
+    body { font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+  </style>
+  <script>
+    (function(){
+      var saved = null;
+      try { saved = localStorage.getItem('mos_walkthrough_theme'); } catch(e){}
+      var dark = saved ? saved === 'dark' : (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+      if (dark) document.documentElement.setAttribute('data-theme', 'dark');
+    })();
+  </script>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    .svg-tip { pointer-events: none; transition: opacity 100ms ease; }
+    details summary::-webkit-details-marker { display: none; }
+    details[open] .chev { transform: rotate(180deg); }
+    .chev { transition: transform 150ms ease; display: inline-block; }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-0">
+  <div class="max-w-6xl mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-6">
+
+    <!-- Header -->
+    <header class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-[var(--border)] pb-5">
+      <div class="space-y-1.5 min-w-0">
+        <p class="text-xs font-semibold uppercase tracking-wider text-[var(--primary)]">Interactive Walkthrough · From Scratch · Verified Cache Data</p>
+        <h1 class="text-2xl sm:text-3xl font-bold tracking-tight">Manifold of State</h1>
+        <p class="text-sm text-[var(--muted-foreground)] max-w-2xl">
+          How to go from raw history and political speeches to testable geometry, cultural circuits, and honest failures — explained plainly step by step.
+        </p>
+      </div>
+      <div class="flex items-center gap-2 self-start sm:self-auto shrink-0">
+        <button id="theme-toggle" class="px-3 py-2 rounded-lg text-xs font-semibold bg-[var(--card)] border border-[var(--border)] hover:border-[var(--primary)] text-[var(--foreground)]">Theme</button>
+        <button id="glossary-open" class="px-3.5 py-2 rounded-lg text-xs font-semibold bg-[var(--card)] border border-[var(--border)] hover:border-[var(--primary)] text-[var(--foreground)]">
+          Plain-English Glossary (18)
+        </button>
+      </div>
+    </header>
+
+    <!-- Step Navigation Bar -->
+    <nav class="overflow-x-auto pb-1 -mx-4 px-4 sm:mx-0 sm:px-0" aria-label="Walkthrough steps">
+      <div id="step-nav" role="tablist" class="flex items-center gap-2 whitespace-nowrap min-w-max"></div>
+    </nav>
+
+    <!-- Main Step Panels -->
+    <main class="space-y-6 min-w-0">
+
+      <!-- STEP 1: Start Here — The Idea & How It Works -->
+      <section data-step="0" role="tabpanel" class="space-y-6">
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div class="md:col-span-2 bg-[var(--card)] border border-[var(--border)] rounded-xl p-5 space-y-3">
+            <h2 class="text-lg font-bold">The big question</h2>
+            <p class="text-sm leading-relaxed text-[var(--muted-foreground)]">
+              Can we picture every country in history as a moving dot on a hidden map (a <strong class="text-[var(--foreground)]">manifold</strong>) — and can opening up an AI language model let us measure deep cultural traits that standard spreadsheets like GDP and democracy scores miss?
+            </p>
+            <p class="text-sm leading-relaxed text-[var(--muted-foreground)]">
+              Skeptics of mathematical history (<strong class="text-[var(--foreground)]">cliodynamics</strong>) say societies are too complex and culturally unique to reduce to numbers. Instead of hand-waving that critique away, we tested it with strict anti-cheating rules — and kept every idea that failed.
+            </p>
+          </div>
+          <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-5 flex flex-col justify-between gap-3">
+            <h3 class="text-xs font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">What went into the study</h3>
+            <div class="grid grid-cols-2 gap-3">
+              <div><div class="text-xl font-bold tabular-nums text-[var(--primary)]">13,380</div><div class="text-xs text-[var(--muted-foreground)]">Country-years (1945–2025)</div></div>
+              <div><div class="text-xl font-bold tabular-nums text-[var(--primary)]">8,784</div><div class="text-xs text-[var(--muted-foreground)]">UN, Bank &amp; Parl. docs</div></div>
+              <div><div class="text-xl font-bold tabular-nums text-[var(--primary)]">16</div><div class="text-xs text-[var(--muted-foreground)]">Cultural surveys tested</div></div>
+              <div><div class="text-xl font-bold tabular-nums text-[var(--primary)]">7</div><div class="text-xs text-[var(--muted-foreground)]">Falsified ideas kept</div></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Visual Concept Diagram #1: Why Speed Beats Signed Arrows -->
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-5 space-y-3">
+          <div>
+            <h2 class="text-base font-bold">How it works, visually: from 258 scores to "speed"</h2>
+            <p class="text-xs text-[var(--muted-foreground)]">Why tracking 225 separate ups-and-downs fails, while one simple length number — how fast the dot is moving — works for both democratization and backsliding.</p>
+          </div>
+          <div class="w-full overflow-x-auto">
+            <svg viewBox="0 0 820 185" class="min-w-[680px] w-full h-auto" role="img" aria-label="Visual diagram showing 258 indicators mapping to a point on a manifold and why opposing arrows cancel while speed adds up">
+              <!-- Box 1 -->
+              <rect x="8" y="22" width="175" height="135" rx="10" fill="var(--background)" stroke="var(--border)" stroke-width="1.5" />
+              <text x="95" y="48" text-anchor="middle" fill="var(--primary)" font-size="12" font-weight="700">1. ONE COUNTRY-YEAR</text>
+              <text x="95" y="72" text-anchor="middle" fill="var(--foreground)" font-size="13" font-weight="700">258 scores</text>
+              <text x="95" y="96" text-anchor="middle" fill="var(--muted-foreground)" font-size="12">Courts · Press · Rights</text>
+              <text x="95" y="114" text-anchor="middle" fill="var(--muted-foreground)" font-size="12">Executive · Elections</text>
+              <text x="95" y="132" text-anchor="middle" fill="var(--muted-foreground)" font-size="12">Civil society · Law</text>
+              <!-- Arrow 1 -->
+              <line x1="186" y1="90" x2="220" y2="90" stroke="var(--muted-foreground)" stroke-width="2" />
+              <polygon points="220,85 230,90 220,95" fill="var(--muted-foreground)" />
+              <!-- Box 2 -->
+              <rect x="234" y="22" width="235" height="135" rx="10" fill="var(--background)" stroke="var(--border)" stroke-width="1.5" />
+              <text x="351" y="48" text-anchor="middle" fill="var(--primary)" font-size="12" font-weight="700">2. DOT ON A HIDDEN MAP</text>
+              <ellipse cx="351" cy="100" rx="88" ry="34" fill="none" stroke="var(--border)" stroke-dasharray="4 4" stroke-width="1.5" />
+              <circle cx="351" cy="100" r="6" fill="var(--foreground)" />
+              <!-- Opposing arrows -->
+              <line x1="351" y1="100" x2="412" y2="75" stroke="var(--chart-2)" stroke-width="3" />
+              <polygon points="409,70 421,72 414,81" fill="var(--chart-2)" />
+              <text x="424" y="69" text-anchor="end" fill="var(--chart-2)" font-size="12" font-weight="700">Democratize</text>
+              <line x1="351" y1="100" x2="288" y2="123" stroke="var(--error)" stroke-width="3" />
+              <polygon points="291,128 279,126 286,117" fill="var(--error)" />
+              <text x="275" y="142" text-anchor="start" fill="var(--error)" font-size="12" font-weight="700">Backslide</text>
+              <!-- Arrow 2 -->
+              <line x1="472" y1="90" x2="506" y2="90" stroke="var(--muted-foreground)" stroke-width="2" />
+              <polygon points="506,85 516,90 506,95" fill="var(--muted-foreground)" />
+              <!-- Box 3 -->
+              <rect x="520" y="22" width="292" height="135" rx="10" fill="var(--background)" stroke="var(--border)" stroke-width="1.5" />
+              <text x="666" y="48" text-anchor="middle" fill="var(--primary)" font-size="12" font-weight="700">3. COMPARE TWO IDEAS</text>
+              <rect x="536" y="62" width="260" height="36" rx="6" fill="var(--card)" stroke="var(--error)" stroke-width="1" />
+              <text x="546" y="84" fill="var(--foreground)" font-size="12"><tspan font-weight="700" fill="var(--error)">225 signed arrows:</tspan> cancel &amp; overfit</text>
+              <rect x="536" y="106" width="260" height="38" rx="6" fill="var(--card)" stroke="var(--success)" stroke-width="1.5" />
+              <text x="546" y="129" fill="var(--foreground)" font-size="12"><tspan font-weight="700" fill="var(--success)">Speed (‖Δx‖):</tspan> catches BOTH flips</text>
+              <text x="410" y="177" text-anchor="middle" fill="var(--muted-foreground)" font-size="12">Because speed ignores direction, a country surging toward democracy and one sliding away both register high speed.</text>
+            </svg>
+          </div>
+        </div>
+
+        <!-- 4-Stage Pipeline -->
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="text-base font-bold">The 4-stage pipeline (click any stage)</h2>
+              <p class="text-xs text-[var(--muted-foreground)]">Models and supervised adjustments fit on past years or separate countries; test-fold countries are excluded from circuit OLS, year-demeaning, and entity filtering.</p>
+            </div>
+            <span class="text-xs px-2.5 py-1 rounded-full bg-[var(--secondary)] text-[var(--secondary-foreground)] font-medium">Out-of-sample protocol</span>
+          </div>
+          <div id="pipeline-cards" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3"></div>
+          <div id="pipeline-detail" class="rounded-lg border border-[var(--card-border)] bg-[var(--background)] p-4 text-sm text-[var(--muted-foreground)] space-y-2"></div>
+        </div>
+
+        <!-- Also Built: 3D Atlas & Trajectory Cones -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-1.5">
+            <div class="text-xs font-semibold uppercase tracking-wider text-[var(--success)]">Finding 1 · Speed</div>
+            <div class="text-sm font-bold">3.45× higher transition rate</div>
+            <p class="text-xs text-[var(--muted-foreground)]">Fast-moving countries change regimes far more often, and the same speed predicts inflation crises (&gt;20%).</p>
+          </div>
+          <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-1.5">
+            <div class="text-xs font-semibold uppercase tracking-wider text-[var(--primary)]">Finding 2 · Culture</div>
+            <div class="text-sm font-bold">7 traits beyond GDP &amp; V-Dem</div>
+            <p class="text-xs text-[var(--muted-foreground)]">AI neuron circuits recover cultural values from UN speeches even after erasing 15 standard metrics — and predict 2025 AI anxiety.</p>
+          </div>
+          <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-1.5">
+            <div class="text-xs font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">Interactive 3D Atlas</div>
+            <div class="text-sm font-bold">Conformal trajectory cones</div>
+            <p class="text-xs text-[var(--muted-foreground)]">The web atlas projects 1945–2025 country trails with calibrated forward cones: <strong class="text-[var(--foreground)]">88.7%</strong> actual coverage vs. 90% target across <strong class="text-[var(--foreground)]">7,230</strong> origins.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- STEP 2: Kinetic Instability -->
+      <section data-step="1" role="tabpanel" class="hidden space-y-6">
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-5 space-y-2">
+          <h2 class="text-lg font-bold">Step 2: How fast a country moves predicts instability — not where it sits</h2>
+          <p class="text-sm text-[var(--muted-foreground)]">
+            Across <strong class="text-[var(--foreground)]">5,761 held-out country-years</strong> (<strong class="text-[var(--foreground)]">805</strong> regime transitions, 1989–2019), sitting in an empty part of the map predicts nothing (<span class="font-mono">ρ = −0.012</span>). Adding just <strong class="text-[var(--foreground)]">two speed numbers</strong> (1-year and 3-year total movement) beats every baseline we tried.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <!-- Model Benchmark Chart -->
+          <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-5 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h3 class="text-sm font-bold">Does adding 2 speeds improve predictions?</h3>
+                <p class="text-xs text-[var(--muted-foreground)]">Exact chronological test scores · Hover/tap bars for details</p>
+              </div>
+              <div class="flex rounded-lg border border-[var(--border)] overflow-hidden text-xs">
+                <button data-metric="roc_auc" class="metric-btn px-3 py-1.5 font-semibold" aria-pressed="true">Ranking (AUC) ↑</button>
+                <button data-metric="brier" class="metric-btn px-3 py-1.5 font-semibold" aria-pressed="false">Error (Brier) ↓</button>
+              </div>
+            </div>
+            <div class="w-full overflow-x-auto">
+              <div id="kinetic-model-chart" class="min-w-[460px]"></div>
+            </div>
+            <div id="kinetic-readout" class="text-xs text-[var(--muted-foreground)] rounded-lg border border-[var(--card-border)] bg-[var(--background)] px-3 py-2">
+              Note: <strong class="text-[var(--foreground)]">Axis starts above zero</strong> to reveal differences — exact values are printed on every bar. Adding 2 speeds improves <em>every</em> model family (Linear, Calibrated Linear, and <span class="font-mono">HistGradBoost</span>).
+            </div>
+          </div>
+
+          <!-- ALL 14 First-Mover Domains Chart -->
+          <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-5 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h3 class="text-sm font-bold">All 14 domains: which move first vs. last?</h3>
+                <p class="text-xs text-[var(--muted-foreground)]">1-year speed predicting 3-year regime change (no model fitting)</p>
+              </div>
+              <div class="flex rounded-lg border border-[var(--border)] overflow-hidden text-xs">
+                <button data-dom="auc_any" class="dom-btn px-2.5 py-1.5 font-semibold" aria-pressed="true">Any</button>
+                <button data-dom="auc_democ" class="dom-btn px-2.5 py-1.5 font-semibold" aria-pressed="false">Democ.</button>
+                <button data-dom="auc_backslide" class="dom-btn px-2.5 py-1.5 font-semibold" aria-pressed="false">Backslide</button>
+              </div>
+            </div>
+            <div class="w-full overflow-x-auto">
+              <div id="domain-chart" class="min-w-[470px]"></div>
+            </div>
+            <p class="text-xs text-[var(--muted-foreground)]">
+              <strong class="text-[var(--foreground)]">The punchline:</strong> <strong class="text-[var(--foreground)]">Regime support</strong> and <strong class="text-[var(--foreground)]">Civil liberties</strong> destabilize first. Formal <strong class="text-[var(--foreground)]">Elections (#12)</strong> and <strong class="text-[var(--foreground)]">Education (#13)</strong> are usually the <em>last</em> to move.
+            </p>
+          </div>
+        </div>
+
+        <!-- Transfer & Boundary Cards -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-2">
+            <div class="text-xs font-semibold text-[var(--foreground)]">Unseen continents (Leave-Region-Out)</div>
+            <div class="w-full overflow-x-auto">
+              <div id="lro-chart" class="min-w-[240px]"></div>
+            </div>
+            <p class="text-xs text-[var(--muted-foreground)]">6-param speed-only beats both base rate and 225-feature state model (lower Brier = better).</p>
+          </div>
+          <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-1.5">
+            <div class="text-xs text-[var(--muted-foreground)]">Independent test: Inflation crisis (&gt;20%)</div>
+            <div class="text-xl font-bold tabular-nums text-[var(--primary)]">AUC 0.720 → 0.753</div>
+            <p class="text-xs text-[var(--muted-foreground)]">Adding V-Dem speed on top of World Bank macro controls cuts Brier error (<span class="font-mono">0.0523 → 0.0505</span>; + levels: <span class="font-mono">AUC 0.782</span>).</p>
+          </div>
+          <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-1.5">
+            <div class="text-xs text-[var(--muted-foreground)]">Boundary test: Armed conflict (UCDP)</div>
+            <div class="text-xl font-bold tabular-nums text-[var(--warning)]">Speed adds 0.000</div>
+            <p class="text-xs text-[var(--muted-foreground)]">Static institutional weakness already predicts conflict (<span class="font-mono">AUC 0.842</span>) and war (<span class="font-mono">0.858</span>). Speed captures <em>churn</em>, not war.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- STEP 3: Real TwoNN & Real Kuznets -->
+      <section data-step="2" role="tabpanel" class="hidden space-y-6">
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-5 space-y-2">
+          <h2 class="text-lg font-bold">Step 3: How many real "knobs" run governance — and why income misses inequality</h2>
+          <p class="text-sm text-[var(--muted-foreground)]">
+            Both charts below use <strong class="text-[var(--foreground)]">real computed points</strong> straight from your cached V-Dem and World Bank files — no smoothed stand-ins.
+          </p>
+        </div>
+
+        <!-- Real TwoNN -->
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="text-sm font-bold">Real TwoNN intrinsic dimensionality (1955–2025, 122 fixed indicators)</h3>
+              <p class="text-xs text-[var(--muted-foreground)]">All 71 annual bootstrap estimates (±1σ band, global z-score) vs. the horizontal pooled-panel trap line on the <em>exact same</em> Y-axis</p>
+            </div>
+            <label class="flex items-center gap-2 text-xs text-[var(--muted-foreground)] cursor-pointer">
+              <input id="twonn-show-balanced" type="checkbox" class="accent-[var(--primary)]" />
+              <span>Show scaling sensitivity note</span>
+            </label>
+          </div>
+          <div class="w-full overflow-x-auto">
+            <div id="twonn-chart" class="min-w-[600px]"></div>
+          </div>
+          <div id="twonn-note" class="text-xs text-[var(--muted-foreground)] leading-relaxed border-t border-[var(--card-border)] pt-3">
+            <strong class="text-[var(--foreground)]">Why the red dashed line is flat, not a time series:</strong> Pooling all 71 years together gives a <em>single</em> misleading number (<span class="font-mono">d = 2.23</span>) because every country's closest neighbor is just itself one year earlier. Slicing year-by-year reveals the real shape: <strong class="text-[var(--foreground)]">21.98 ± 1.24</strong> in 1970, compressing to <strong class="text-[var(--foreground)]">14.13 ± 1.33</strong> in 2005 after the Cold War, then rebounding to <strong class="text-[var(--foreground)]">15.79 ± 0.89</strong> in 2025.
+          </div>
+        </div>
+
+        <!-- Real Dual Kuznets Panel -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-5 space-y-3">
+            <div>
+              <h3 class="text-sm font-bold">(a) Real Kuznets curve (World Bank 1990–2024)</h3>
+              <p class="text-xs text-[var(--muted-foreground)]">110 decile-stratified points (<span class="font-mono">n = 2,210</span>) · <span class="inline-block w-2 h-2 rounded-full bg-[var(--error)] align-middle"></span> autocracy <span class="inline-block w-2 h-2 rounded-full bg-[var(--chart-3)] align-middle ml-1"></span> mixed <span class="inline-block w-2 h-2 rounded-full bg-[var(--chart-1)] align-middle ml-1"></span> democracy</p>
+            </div>
+            <div class="w-full overflow-x-auto">
+              <div id="kuznets-scatter" class="min-w-[440px]"></div>
+            </div>
+            <div id="kuznets-readout" class="text-xs text-[var(--muted-foreground)] rounded-lg border border-[var(--card-border)] bg-[var(--background)] px-3 py-2">
+              Hover or tap any dot on either chart to inspect the real country-year and its gap from the curve.
+            </div>
+          </div>
+
+          <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-5 space-y-3">
+            <div>
+              <h3 class="text-sm font-bold">(b) Institutions explain 44% of the unexplained gap</h3>
+              <p class="text-xs text-[var(--muted-foreground)]">Actual vs. predicted Kuznets residual from 10-D V-Dem PCA (<span class="font-mono">5-fold random KFold R² = +0.442, ρ = +0.618</span>)</p>
+            </div>
+            <div class="w-full overflow-x-auto">
+              <div id="kuznets-resid" class="min-w-[440px]"></div>
+            </div>
+            <p class="text-xs text-[var(--muted-foreground)]">
+              Income alone explains only <strong class="text-[var(--foreground)]">20.5%</strong> of global inequality (<span class="font-mono">peak = $3,587 PPP</span>). Adding political institutions predicts almost half of the leftover gap (full pooled WDI: <span class="font-mono">35.0%</span>, peak <span class="font-mono">$3,752</span>).
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- STEP 4: ICA Lens & All 16 Cultural Dimensions -->
+      <section data-step="3" role="tabpanel" class="hidden space-y-6">
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-5 space-y-3">
+          <div>
+            <h2 class="text-lg font-bold">Step 4: Measuring culture <em>beyond</em> GDP &amp; democracy using <span class="font-mono">Qwen3.5-9B</span></h2>
+            <p class="text-sm text-[var(--muted-foreground)]">How do we prove an AI reading UN speeches isn't just memorizing GDP tables? Here is the exact test:</p>
+          </div>
+          <!-- Concept Diagram #2: How ICA Lens & Residualization Work -->
+          <div class="w-full overflow-x-auto">
+            <svg viewBox="0 0 840 132" class="min-w-[680px] w-full h-auto" role="img" aria-label="Flow from UN speech through Qwen3.5-9B Layer 15 to 4096 ICA neurons, subtracting 15 quantitative metrics, and testing the residual on unseen countries">
+              <rect x="6" y="18" width="142" height="86" rx="10" fill="var(--background)" stroke="var(--border)" stroke-width="1.5" />
+              <text x="77" y="45" text-anchor="middle" fill="var(--primary)" font-size="12" font-weight="700">1. INPUT TEXT</text>
+              <text x="77" y="67" text-anchor="middle" fill="var(--foreground)" font-size="12" font-weight="700">7,897 UN speeches</text>
+              <text x="77" y="86" text-anchor="middle" fill="var(--muted-foreground)" font-size="12">202 countries</text>
+
+              <line x1="150" y1="61" x2="174" y2="61" stroke="var(--muted-foreground)" stroke-width="2" />
+              <polygon points="174,56 184,61 174,66" fill="var(--muted-foreground)" />
+
+              <rect x="188" y="18" width="182" height="86" rx="10" fill="var(--background)" stroke="var(--border)" stroke-width="1.5" />
+              <text x="279" y="45" text-anchor="middle" fill="var(--primary)" font-size="12" font-weight="700">2. MODEL INTERNALS</text>
+              <text x="279" y="67" text-anchor="middle" fill="var(--foreground)" font-size="12" font-weight="700">Qwen3.5-9B · Layer 15</text>
+              <text x="279" y="86" text-anchor="middle" fill="var(--muted-foreground)" font-size="12">Split into 4,096 ICA signals</text>
+
+              <line x1="372" y1="61" x2="396" y2="61" stroke="var(--muted-foreground)" stroke-width="2" />
+              <polygon points="396,56 406,61 396,66" fill="var(--muted-foreground)" />
+
+              <rect x="410" y="18" width="204" height="86" rx="10" fill="var(--background)" stroke="var(--warning)" stroke-width="1.5" />
+              <text x="512" y="45" text-anchor="middle" fill="var(--warning)" font-size="12" font-weight="700">3. ERASE KNOWN STATS</text>
+              <text x="512" y="67" text-anchor="middle" fill="var(--foreground)" font-size="12" font-weight="700">Subtract 15 quant metrics</text>
+              <text x="512" y="86" text-anchor="middle" fill="var(--muted-foreground)" font-size="12">GDP · V-Dem · Health · Gini · CPI infl.</text>
+
+              <line x1="616" y1="61" x2="640" y2="61" stroke="var(--muted-foreground)" stroke-width="2" />
+              <polygon points="640,56 650,61 640,66" fill="var(--muted-foreground)" />
+
+              <rect x="654" y="18" width="180" height="86" rx="10" fill="var(--background)" stroke="var(--success)" stroke-width="1.5" />
+              <text x="744" y="45" text-anchor="middle" fill="var(--success)" font-size="12" font-weight="700">4. LEFTOVER TEST</text>
+              <text x="744" y="67" text-anchor="middle" fill="var(--foreground)" font-size="12" font-weight="700">Unseen countries</text>
+              <text x="744" y="86" text-anchor="middle" fill="var(--muted-foreground)" font-size="12">Does it still predict culture?</text>
+
+              <text x="420" y="123" text-anchor="middle" fill="var(--muted-foreground)" font-size="12">Any signal that survives Step 3 cannot be explained by wealth, democracy, health, inequality, or inflation.</text>
+            </svg>
+          </div>
+          <details class="rounded-lg border border-[var(--card-border)] bg-[var(--background)] px-3.5 py-2 text-xs text-[var(--muted-foreground)]">
+            <summary class="font-semibold text-[var(--foreground)] cursor-pointer flex items-center justify-between">
+              <span>Under the hood (optional technical details)</span>
+              <span class="chev">▾</span>
+            </summary>
+            <p class="mt-2 leading-relaxed">
+              Model runs in 4-bit NF4 on a single RTX 5070 (0.9980 activation cosine vs BF16) using pretrained <span class="font-mono">neuronpedia/icalens-qwen3.5-9b-pt</span> at Layer 15. Quant-metric removal uses exact closed-form ordinary least squares (OLS) on 15 variables (V-Dem PC1–10, regime, log GDP, life expectancy, Gini, World Bank CPI inflation) excluding test-fold countries (<span class="font-mono">~te_mask</span>). Evaluation uses 5-fold <span class="font-mono">GroupKFold</span> by country with 1,000× bootstrap CIs.
+            </p>
+          </details>
+        </div>
+
+        <!-- Text Benchmark Visual + Interactive Real Neuron Inspector -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-5 space-y-3">
+            <div>
+              <h3 class="text-sm font-bold">ICA Lens vs. classic word-counting (TF-IDF)</h3>
+              <p class="text-xs text-[var(--muted-foreground)]">Unseen-country R² (UNGD 900 &amp; Central Banks) and zero-shot AUC (ParlaSent, 6 countries)</p>
+            </div>
+            <div class="flex flex-wrap gap-x-4 gap-y-1 text-xs text-[var(--muted-foreground)]">
+              <span><span class="inline-block w-3 h-2.5 rounded-sm bg-[var(--muted-foreground)] opacity-65 mr-1"></span>TF-IDF baseline</span>
+              <span><span class="inline-block w-3 h-2.5 rounded-sm bg-[var(--chart-1)] mr-1"></span>Qwen3.5-9B ICA Lens</span>
+            </div>
+            <div class="w-full overflow-x-auto">
+              <div id="tfidf-chart" class="min-w-[460px]"></div>
+            </div>
+          </div>
+
+          <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-5 space-y-3 flex flex-col">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h3 class="text-sm font-bold">Inspect a real cultural neuron</h3>
+                <p class="text-xs text-[var(--muted-foreground)]">Actual year-demeaned UN speech excerpts from <span class="font-mono">.cache/ica/</span></p>
+              </div>
+              <div id="neuron-tabs" class="flex rounded-lg border border-[var(--border)] overflow-hidden text-xs"></div>
+            </div>
+            <div id="neuron-detail" class="rounded-lg border border-[var(--card-border)] bg-[var(--background)] p-4 text-xs space-y-2.5 flex-1"></div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+          <!-- ALL 16 Cultural Dimensions -->
+          <div class="lg:col-span-2 bg-[var(--card)] border border-[var(--border)] rounded-xl p-5 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h3 class="text-sm font-bold">All 16 cultural dimensions (beyond all 15 quant metrics)</h3>
+                <p id="circuits-subtitle" class="text-xs text-[var(--muted-foreground)]">Extra out-of-fold variance explained (ΔR²) · Showing exact 95% bootstrap CI test on Full</p>
+              </div>
+              <label class="flex items-center gap-2 text-xs text-[var(--muted-foreground)]">
+                <span>Circuit size:</span>
+                <input id="circuit-k-slider" type="range" min="0" max="5" step="1" value="5" class="accent-[var(--primary)] w-28" />
+                <span id="circuit-k-label" class="font-mono font-semibold text-[var(--foreground)] w-12 text-right">Full</span>
+              </label>
+            </div>
+            <div class="w-full overflow-x-auto">
+              <div id="circuits-chart" class="min-w-[600px]"></div>
+            </div>
+            <div id="circuits-readout" class="text-xs text-[var(--muted-foreground)] rounded-lg border border-[var(--card-border)] bg-[var(--background)] px-3 py-2">
+              Hover or tap any row for sample size (<em>n</em>), base Quant R², extra ΔR², and 95% CI. <strong class="text-[var(--foreground)]">Strict-fold update:</strong> 7 of 16 dimensions have 95% CI strictly &gt; 0 (<em>Wellcome Science Trust</em> crosses zero at <span class="font-mono">+0.096 [−0.032, +0.220]</span>).
+            </div>
+          </div>
+
+          <!-- Causal Steering -->
+          <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-5 space-y-4 flex flex-col">
+            <div>
+              <h3 class="text-sm font-bold">Causal steering: 15-neuron team vs. 1 neuron</h3>
+              <p class="text-xs text-[var(--muted-foreground)]">KL-divergence ratio vs. random direction (1.0× = random noise)</p>
+            </div>
+            <div class="w-full overflow-x-auto flex-1">
+              <div id="steering-chart" class="min-w-[340px]"></div>
+            </div>
+            <div class="text-xs text-[var(--muted-foreground)] border-t border-[var(--card-border)] pt-3 space-y-1.5">
+              <div class="flex flex-wrap gap-x-3 gap-y-1">
+                <span><span class="inline-block w-2.5 h-2.5 rounded-full bg-[var(--success)] mr-1"></span>Beats K=1 &amp; &gt;1.0× (6/8)</span>
+                <span><span class="inline-block w-2.5 h-2.5 rounded-full bg-[var(--warning)] mr-1"></span>Beats K=1, &lt;1.0× (1/8)</span>
+                <span><span class="inline-block w-2.5 h-2.5 rounded-full bg-[var(--error)] mr-1"></span>Below K=1 (1/8)</span>
+              </div>
+              <p>Overall, <strong>7/8 circuits beat single neurons</strong> (<span class="font-mono">one-sided p = 0.035</span>); median top-25 neuron overlap across traits is <strong>0%</strong>.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- STEP 5: Post-GenAI Global AI Attitudes -->
+      <section data-step="4" role="tabpanel" class="hidden space-y-6">
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-5 space-y-3">
+          <h2 class="text-lg font-bold">Step 5: Global AI attitudes flipped after GenAI — and pre-AI UN speeches predicted it</h2>
+          <p class="text-sm text-[var(--muted-foreground)]">
+            These two surveys asked slightly different questions, so we compare <strong class="text-[var(--foreground)]">rank order across the exact same 30 countries</strong>:
+          </p>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+            <div class="rounded-lg border border-[var(--card-border)] bg-[var(--background)] p-3">
+              <div class="font-bold text-[var(--foreground)]">2019–2021 · World Risk Poll (pre-ChatGPT)</div>
+              <p class="text-[var(--muted-foreground)] mt-0.5">Net <em>"% mostly help − % mostly harm"</em> (144 countries; 30 matched below). AI optimism tracked general trust, not wealth or democracy.</p>
+            </div>
+            <div class="rounded-lg border border-[var(--card-border)] bg-[var(--background)] p-3">
+              <div class="font-bold text-[var(--foreground)]">2025 · Stanford AI Index 2026 / Ipsos (post-GenAI)</div>
+              <p class="text-[var(--muted-foreground)] mt-0.5">Net <em>"% excited − % nervous"</em> (latest open country-level wave, 30 countries). Western democracies flipped sharply negative.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <!-- Interactive Scatter + 2019→2025 Arrow Toggle -->
+          <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-5 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h3 class="text-sm font-bold">Democracy vs. AI mood (30 matched countries)</h3>
+                <p class="text-xs text-[var(--muted-foreground)]">OLS trendlines computed live from the exact 30 points</p>
+              </div>
+              <div class="flex rounded-lg border border-[var(--border)] overflow-hidden text-xs">
+                <button data-wave="y19" class="wave-btn px-2.5 py-1.5 font-semibold" aria-pressed="false">2019–21</button>
+                <button data-wave="y25" class="wave-btn px-2.5 py-1.5 font-semibold" aria-pressed="true">2025</button>
+                <button data-wave="arrows" class="wave-btn px-2.5 py-1.5 font-semibold" aria-pressed="false">Jump →</button>
+              </div>
+            </div>
+            <div class="w-full overflow-x-auto">
+              <div id="ai-scatter-chart" class="min-w-[470px]"></div>
+            </div>
+            <div id="ai-pin-readout" class="text-xs text-[var(--muted-foreground)] rounded-lg border border-[var(--card-border)] bg-[var(--background)] px-3 py-2">
+              Hover or tap any country dot (e.g. <strong class="text-[var(--foreground)]">CHN</strong>, <strong class="text-[var(--foreground)]">USA</strong>, <strong class="text-[var(--foreground)]">AUS</strong>, <strong class="text-[var(--foreground)]">KOR</strong>) to pin its exact numbers.
+            </div>
+          </div>
+
+          <!-- Right Column: ALL 12 Correlates + Pre-AI Prediction -->
+          <div class="space-y-4">
+            <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-5 space-y-3">
+              <div>
+                <h3 class="text-sm font-bold">All 12 correlates: 2019–21 vs. 2025 (Spearman ρ)</h3>
+                <p class="text-xs text-[var(--muted-foreground)]">10 of 12 flipped sign or shifted dramatically; LTO and IVR kept their original sign</p>
+              </div>
+              <div class="w-full overflow-x-auto">
+                <div id="ai-corr-chart" class="min-w-[460px]"></div>
+              </div>
+            </div>
+
+            <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-5 space-y-3">
+              <div>
+                <h3 class="text-sm font-bold">Pre-AI (1970–2017) UN ICA predicts 2025 AI mood</h3>
+                <p class="text-xs text-[var(--muted-foreground)]">Bar lengths = out-of-fold R² · Gap between bars = <strong class="text-[var(--foreground)]">ΔR² gain</strong> (* 95% CI &gt; 0)</p>
+              </div>
+              <div class="flex flex-wrap gap-x-4 gap-y-1 text-xs text-[var(--muted-foreground)]">
+                <span><span class="inline-block w-3 h-2.5 rounded-sm bg-[var(--muted-foreground)] opacity-70 mr-1"></span>15 quant metrics only</span>
+                <span><span class="inline-block w-3 h-2.5 rounded-sm bg-[var(--chart-1)] mr-1"></span>Quant + Pre-AI ICA (CI &gt; 0)</span>
+                <span><span class="inline-block w-3 h-2.5 rounded-sm bg-[var(--chart-3)] mr-1"></span>n.s.</span>
+              </div>
+              <div class="w-full overflow-x-auto">
+                <div id="ai-pred-chart" class="min-w-[460px]"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- STEP 6: Lead-Lag, Honest Nulls & Next Frontier -->
+      <section data-step="5" role="tabpanel" class="hidden space-y-6">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <!-- Signed Lead-Lag with 95% CI whiskers -->
+          <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-5 space-y-4">
+            <div>
+              <h2 class="text-lg font-bold">Who moves first: reality or elite speech?</h2>
+              <p class="text-xs text-[var(--muted-foreground)]">Two-way fixed effects (removing each country's baseline &amp; global year trends) · Signed β with 95% bootstrap CI</p>
+            </div>
+            <div class="w-full overflow-x-auto">
+              <div id="leadlag-chart" class="min-w-[480px]"></div>
+            </div>
+            <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">
+              Both <strong class="text-[var(--foreground)]">UN speeches</strong> (<span class="font-mono">n = 175</span> countries) and <strong class="text-[var(--foreground)]">Central Bank reports</strong> (<span class="font-mono">n = 23–24</span> countries by lag) follow reality rather than leading it. Note the one borderline reverse signal: CB rhetoric → CPI at 3 yrs (<span class="font-mono">p = 0.058</span>).
+            </p>
+          </div>
+
+          <!-- 4 Novel Takeaways + Next Frontier -->
+          <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-5 space-y-4">
+            <h2 class="text-lg font-bold">What is genuinely novel here?</h2>
+            <ol class="space-y-2.5 text-sm text-[var(--muted-foreground)] list-decimal list-inside">
+              <li><strong class="text-[var(--foreground)]">Orthogonal cultural circuits:</strong> After removing 15 standard metrics (strict in-fold), <span class="font-mono">Qwen3.5-9B</span> recovers 7 cultural traits using nearly non-overlapping neuron teams (median overlap 0%).</li>
+              <li><strong class="text-[var(--foreground)]">Pre-AI speech → 2025 AI anxiety:</strong> 1970–2017 UN speeches predict 2025 nervousness 8+ years later (<span class="font-mono">ΔR² = +0.405</span>) after the global core–periphery flip.</li>
+              <li><strong class="text-[var(--foreground)]">Kinetic speed &amp; its boundary:</strong> Two direction-free speed numbers beat 225 signed trajectories and predict inflation crises, but add zero to armed conflict levels.</li>
+              <li><strong class="text-[var(--foreground)]">Elite speech lags material reality:</strong> Diplomatic and monetary texts mirror slow culture rather than warning of coups — pointing directly to grassroots media next.</li>
+            </ol>
+            <div class="rounded-lg border border-[var(--card-border)] bg-[var(--background)] p-3.5 text-xs text-[var(--muted-foreground)] space-y-1">
+              <div class="font-bold text-[var(--foreground)]">Next frontier (planned, no scraping required)</div>
+              <p>Apply this exact circuit pipeline to open bulk archives — <strong class="text-[var(--foreground)]">ParlaMint 4.1</strong>, <strong class="text-[var(--foreground)]">CC-NEWS local domains</strong>, and archived country subreddits — to test whether grassroots culture <em>leads</em> institutional change.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- 7 Falsified Hypotheses -->
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-5 space-y-3">
+          <div>
+            <h2 class="text-base font-bold">Honest audits: 7 tempting ideas that did <em>not</em> hold up</h2>
+            <p class="text-xs text-[var(--muted-foreground)]">Click any card to read what failed and how catching it made the remaining findings trustworthy.</p>
+          </div>
+          <div id="falsifications-grid" class="grid grid-cols-1 md:grid-cols-2 gap-2.5"></div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Footer Controls -->
+    <footer class="flex items-center justify-between border-t border-[var(--border)] pt-4 text-xs">
+      <button id="prev-step" class="px-3.5 py-2 rounded-lg border border-[var(--border)] bg-[var(--card)] font-semibold hover:border-[var(--primary)] disabled:opacity-40">← Previous</button>
+      <span id="step-indicator" class="text-[var(--muted-foreground)] font-medium tabular-nums">Step 1 of 6</span>
+      <button id="next-step" class="px-3.5 py-2 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] font-semibold hover:opacity-90 disabled:opacity-40">Next →</button>
+    </footer>
+  </div>
+
+  <!-- Shared Floating Tooltip (clamped to viewport) -->
+  <div id="global-tip" class="svg-tip opacity-0 fixed z-50 max-w-xs px-2.5 py-1.5 rounded-lg text-xs bg-[var(--card)] border border-[var(--border)] shadow-lg"></div>
+
+  <!-- Glossary Modal -->
+  <div id="glossary-modal" role="dialog" aria-modal="true" aria-labelledby="glossary-title" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50">
+    <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl max-w-3xl w-full max-h-[85vh] flex flex-col overflow-hidden shadow-2xl">
+      <div class="flex items-center justify-between px-5 py-4 border-b border-[var(--border)]">
+        <div>
+          <h2 id="glossary-title" class="text-base font-bold">Plain-English Glossary (18 terms)</h2>
+          <p class="text-xs text-[var(--muted-foreground)]">Press Esc or click outside to close</p>
+        </div>
+        <button id="glossary-close" class="px-2.5 py-1 rounded-lg border border-[var(--border)] text-xs font-semibold hover:border-[var(--primary)]">Close</button>
+      </div>
+      <div id="glossary-list" class="p-5 overflow-y-auto grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs"></div>
+    </div>
+  </div>
+
+<script>
+// 100% real verified values exported straight from .cache/ via export_dashboard_data.py
+const DATA = {
+  steps: [
+    "1. Question & How It Works",
+    "2. Speed Beats Position",
+    "3. Shape & Kuznets Gap",
+    "4. Culture Beyond GDP",
+    "5. AI Attitudes Flip",
+    "6. Lead–Lag & Audits",
+  ],
+  pipeline: [
+    { step: "Stage 1", title: "Gather History & Text", stat: "13,380 rows · 8,784 docs", desc: "Institutional ratings (V-Dem v16, 258 metrics), World Bank economics, UCDP armed conflict, 16 cultural surveys (Hofstede, WVS, Wellcome, Gallup, UNDP), global AI polls (2019–21 & 2025), plus UN speeches, Central Bank reports, and multilingual parliamentary debates." },
+    { step: "Stage 2", title: "Open Up the AI Model", stat: "4,096 ICA neurons", desc: "We feed each speech into Qwen3.5-9B and read Layer 15 through ICA Lens — a mathematical prism that splits the model's internal state into 4,096 distinct numerical signals (neurons) tracking themes, tone, and framing." },
+    { step: "Stage 3", title: "Erase Known Metrics", stat: "15 quant vars stripped", desc: "To prove we aren't just rediscovering GDP or democracy, we subtract everything already predictable from 15 standard state numbers (V-Dem PC1–10, regime type, GDP, life expectancy, inequality, corruption). Only the leftover residual gets tested." },
+    { step: "Stage 4", title: "Strict Unseen Tests", stat: "Zero peeking · 1,000× CI", desc: "Every model and adjustment fits strictly on past years or separate countries. Unseen-country tests hide entire nations; chronological tests hide future years. Error bars come from resampling entire countries 1,000 times." },
+  ],
+  kineticModels: [
+    { name: "Regime base rate", brier: 0.12034, roc_auc: 0.57451, tag: "base", note: "Just guesses each regime type's historical transition average." },
+    { name: "Speed only (6 params)", brier: 0.11581, roc_auc: 0.66439, tag: "speed", note: "Only regime type + 2 scalar speeds — beats 225-feature Linear C=0.05 on Brier!" },
+    { name: "Linear C=1 + 225 Δx", brier: 0.12875, roc_auc: 0.68964, tag: "worse", note: "Adding 225 signed change arrows makes BOTH Brier and AUC worse (overfits)." },
+    { name: "Linear C=0.05 (state)", brier: 0.11656, roc_auc: 0.69040, tag: "state", note: "225 current-state indicators with stronger regularization." },
+    { name: "Linear C=0.05 + speed", brier: 0.11408, roc_auc: 0.71297, tag: "speed", note: "Adding 2 speeds lifts AUC +0.023 & cuts Brier −0.0025 (95% CI > 0)." },
+    { name: "Calib. Linear (state)", brier: 0.11313, roc_auc: 0.69211, tag: "state", note: "Platt-calibrated probabilities on 225 current-state indicators." },
+    { name: "Calib. Linear + speed", brier: 0.11254, roc_auc: 0.69960, tag: "speed", note: "Adding 2 speeds improves BOTH calibrated Brier and AUC." },
+    { name: "HistGradBoost (state)", brier: 0.11392, roc_auc: 0.70939, tag: "state", note: "Nonlinear tree ensemble on 225 current-state indicators." },
+    { name: "HistGradBoost + speed", brier: 0.11221, roc_auc: 0.72321, tag: "speed", note: "Best overall model: adding 2 speeds beats every baseline on Brier & AUC." },
+  ],
+  lroModels: [
+    { name: "Base rate", brier: 0.11897, tag: "base" },
+    { name: "225 state", brier: 0.12093, tag: "state" },
+    { name: "State+speed", brier: 0.11789, tag: "speed" },
+    { name: "Speed only", brier: 0.11528, tag: "best" },
+  ],
+  tfidfCompare: [
+    { label: "UNGD: V-Dem (R²)", tfidf: 0.533, ica: 0.656, note: "880 speeches, 61 unseen countries (+0.123 ΔR²)" },
+    { label: "UNGD: TI CPI (R²)", tfidf: 0.266, ica: 0.604, note: "121 speeches, 45 unseen countries (+0.338 ΔR²)" },
+    { label: "UNGD: log GDP (R²)", tfidf: 0.279, ica: 0.430, note: "529 speeches, 58 unseen countries (+0.151 ΔR²)" },
+    { label: "CB: TI CPI (R²)", tfidf: 0.156, ica: 0.664, note: "299 central bank docs, 24 countries (+0.508 ΔR²)" },
+    { label: "CB: V-Dem (R²)", tfidf: 0.255, ica: 0.618, note: "607 central bank docs, 25 countries (+0.363 ΔR²)" },
+    { label: "ParlaSent (AUC)", tfidf: 0.599, ica: 0.807, note: "174 debates, 6 unseen countries zero-shot (+0.209 AUC)" },
+  ],
+  neuronExamples: [
+    { id: "ica_0934", tag: "UAI", dim: "Uncertainty Avoidance", r: "+0.667", loto: "+0.654", vdem: "+0.061", topShare: "9% (FRA)", kl: "1.22×", src: "NLD · 1993", quote: "“Indeed, last year's summit meeting of the Security Council emphasized that non-military sources of instability in the economic, social, humanitarian and ecological fields…”", note: "Strong correlation with cultural risk-avoidance beyond V-Dem/GDP, yet modest 1-neuron causal steering (1.22×) — why multi-neuron teams (K=15) matter." },
+    { id: "ica_1254", tag: "MAS", dim: "Competition / Assertiveness", r: "+0.502", loto: "+0.494", vdem: "+0.054", topShare: "7% (PRK)", kl: "1.35×", src: "IRQ · 2015", quote: "“…concentrating on targets that were supposed to have been achieved by 2015. We in Iraq made tangible progress…”", note: "Tracks achievement/outcome-driven framing with almost zero correlation to democracy (r = +0.054) or GDP (r = +0.036)." },
+    { id: "ica_3024", tag: "Trust", dim: "WVS Social Trust", r: "+0.464", loto: "+0.469", vdem: "−0.011", topShare: "4% (DZA)", kl: "1.19×", src: "IRQ · 2016", quote: "“We applaud the support extended by the States of the international coalition aimed at tackling terrorism, as well as of friendly countries. We commend…”", note: "Virtually zero single-country concentration (max 4%) and zero democracy tie (r = −0.011), capturing cooperative trust language." },
+  ],
+  domains: [
+    { domain: "Regime support", auc_any: 0.6212, auc_democ: 0.6016, auc_backslide: 0.6300 },
+    { domain: "Civil liberties", auc_any: 0.6161, auc_democ: 0.5965, auc_backslide: 0.6267 },
+    { domain: "Executive inst.", auc_any: 0.6152, auc_democ: 0.5884, auc_backslide: 0.6354 },
+    { domain: "Participation", auc_any: 0.6113, auc_democ: 0.5957, auc_backslide: 0.6153 },
+    { domain: "Political parties", auc_any: 0.6096, auc_democ: 0.5918, auc_backslide: 0.6162 },
+    { domain: "Civil society", auc_any: 0.6040, auc_democ: 0.5877, auc_backslide: 0.6097 },
+    { domain: "Media & expression", auc_any: 0.5955, auc_democ: 0.5754, auc_backslide: 0.6087 },
+    { domain: "Judiciary", auc_any: 0.5906, auc_democ: 0.5641, auc_backslide: 0.6140 },
+    { domain: "Deliberation", auc_any: 0.5805, auc_democ: 0.5653, auc_backslide: 0.5893 },
+    { domain: "Legislature", auc_any: 0.5797, auc_democ: 0.5520, auc_backslide: 0.6071 },
+    { domain: "Equality & exclusion", auc_any: 0.5767, auc_democ: 0.5520, auc_backslide: 0.5986 },
+    { domain: "Elections (last!)", auc_any: 0.5698, auc_democ: 0.5570, auc_backslide: 0.5795, highlight: true },
+    { domain: "Education & ideology", auc_any: 0.5687, auc_democ: 0.5612, auc_backslide: 0.5670 },
+    { domain: "State sovereignty", auc_any: 0.5446, auc_democ: 0.5407, auc_backslide: 0.5443 },
+  ],
+  twonnPooledZ: 2.23,
+  twonnSeries: [[1955,20.56,1.21],[1956,20.9,1.38],[1957,21.51,1.12],[1958,21.99,1.1],[1959,19.16,0.86],[1960,20.68,1.83],[1961,20.66,1.73],[1962,20.6,1.46],[1963,20.45,1.23],[1964,18.66,1.1],[1965,21.14,1.25],[1966,22.51,1.35],[1967,22.17,1.52],[1968,20.94,1.73],[1969,20.17,0.88],[1970,21.98,1.24],[1971,21.37,1.25],[1972,20.91,1.05],[1973,20.85,2.43],[1974,22.18,1.44],[1975,21.99,0.89],[1976,21.08,0.84],[1977,21.72,1.92],[1978,20.85,1.52],[1979,22.38,1.41],[1980,21.39,1.6],[1981,21.31,1.69],[1982,20.98,1.4],[1983,20.01,1.13],[1984,19.93,0.92],[1985,18.94,1.49],[1986,17.52,0.94],[1987,16.71,0.88],[1988,17.05,0.99],[1989,18.03,1.65],[1990,17.11,1.15],[1991,17.88,1.78],[1992,18.23,2.12],[1993,18.33,1.22],[1994,17.2,2.33],[1995,17.46,1.81],[1996,16.66,1.87],[1997,17.28,1.19],[1998,17.43,1.61],[1999,17.31,2.07],[2000,15.85,0.81],[2001,16.69,1.42],[2002,15.49,1.15],[2003,15.04,1.39],[2004,15.27,0.73],[2005,14.13,1.33],[2006,15.16,1.3],[2007,14.11,0.66],[2008,14.45,0.67],[2009,14.6,0.91],[2010,15.5,1.04],[2011,14.42,1.0],[2012,14.79,1.21],[2013,15.14,1.1],[2014,15.2,1.06],[2015,14.87,1.17],[2016,13.98,0.87],[2017,15.57,1.17],[2018,12.95,1.11],[2019,14.28,1.05],[2020,14.15,1.28],[2021,14.68,1.17],[2022,16.81,1.57],[2023,17.84,1.38],[2024,17.44,1.95],[2025,15.79,0.89]],
+  kuzCoeffs: [-1.311773, 21.473814, -45.874663],
+  kuzPeak: 3587,
+  kuzPoints: [["AGO",2018,10155,51.3,-2.39,11.01,5.0],["ARG",2013,29228,41.1,7.5,5.03,5.06],["ARM",2013,12194,30.6,1.96,-9.32,-4.55],["ARM",2020,15053,25.1,7.27,-14.21,-8.76],["AUS",2001,45677,33.5,15.78,-0.01,4.37],["AUT",2013,60863,30.8,14.07,-0.6,-1.47],["BEL",2003,51789,28.1,15.6,-4.51,-2.43],["BEL",2016,57901,27.6,15.33,-4.17,-2.41],["BFA",2018,2316,43.0,5.62,1.21,1.21],["BGD",2022,7888,30.9,-4.57,-10.35,-5.84],["BGR",2021,30983,39.0,8.29,3.22,-1.71],["BLR",2013,26148,26.6,1.07,-10.45,-8.13],["BOL",2005,8021,58.5,4.22,17.3,6.87],["BRA",2022,18554,51.9,5.53,13.57,6.4],["CAN",2001,48774,33.6,12.89,0.52,1.09],["CAN",2016,55606,32.7,12.86,0.53,1.51],["CHE",2006,73902,33.9,16.29,3.85,1.05],["CHE",2016,78956,33.0,16.67,3.47,3.25],["CHL",1996,15748,54.9,9.44,15.77,11.33],["CHN",1990,1667,32.2,-5.08,-9.04,-1.63],["COG",2011,8492,48.9,-6.04,7.97,3.68],["COL",2005,11999,53.9,3.7,14.1,10.37],["CRI",1996,12498,46.5,12.01,6.25,7.13],["CRI",2014,20735,48.6,13.2,10.86,5.13],["CYP",2013,36651,37.0,10.33,2.08,4.82],["CYP",2019,45454,31.2,9.93,-2.24,3.1],["CZE",2022,48391,25.9,12.99,-7.35,-3.66],["DJI",2017,5422,41.6,-5.01,-0.11,-0.91],["DNK",2011,60392,27.3,19.33,-4.16,-1.32],["DOM",2003,11001,52.1,2.52,12.04,9.04],["DOM",2012,15487,46.1,2.83,7.17,8.04],["ECU",2023,14321,44.6,3.46,5.11,8.77],["ESP",1996,34232,36.5,14.68,1.18,-0.43],["ESP",2009,42852,34.9,15.05,1.08,-0.79],["ESP",2015,43054,36.2,14.14,2.28,-0.49],["EST",2005,30161,33.4,13.95,-2.53,-0.71],["ETH",1995,760,44.6,-3.97,5.4,-3.89],["FJI",2008,9712,40.4,-1.39,-0.6,-4.25],["FRA",2007,50158,32.4,13.73,-0.48,1.55],["GNQ",2022,16933,38.5,-10.0,-0.61,-3.32],["GRC",2019,33811,33.1,11.79,-2.49,-3.06],["HND",2014,5705,49.9,1.76,8.45,7.76],["HRV",2014,28371,32.1,10.16,-4.4,-4.42],["HUN",2016,32379,30.3,7.1,-5.23,-5.11],["IDN",2007,7802,33.2,4.81,-8.31,5.7],["IRL",1994,33013,36.9,13.24,1.37,-0.61],["IRN",2006,14341,44.8,-4.05,5.59,-7.06],["ISL",2013,59730,25.4,13.84,-6.14,-4.08],["ISR",2010,37686,42.6,9.97,7.97,-4.1],["ITA",2003,50249,34.9,12.87,1.92,-3.46],["JPN",2019,46055,33.0,13.54,-0.45,-3.24],["KAZ",2004,18887,31.8,-1.03,-6.84,-2.85],["KAZ",2011,27946,28.0,-1.64,-8.35,-2.16],["KEN",1997,3853,45.0,-0.82,2.82,3.0],["KGZ",2005,4157,32.6,-0.56,-9.15,-5.64],["KGZ",2015,5600,29.0,2.76,-12.67,-5.48],["KOR",2020,49375,32.7,12.26,-0.28,3.82],["LAO",2018,7775,38.8,-5.43,-2.72,-4.77],["LSO",1994,1676,63.0,3.6,21.67,-4.1],["LTU",2003,20388,35.5,12.69,-2.31,-3.07],["LUX",1998,101370,30.6,14.88,3.58,-1.99],["LVA",2007,29425,37.5,11.91,1.21,-2.96],["LVA",2018,34715,35.1,13.17,-0.03,-2.43],["MDA",2022,15350,25.9,9.47,-13.21,-6.41],["MDA",2024,16396,26.8,6.19,-12.44,-3.13],["MEX",2018,21998,46.0,3.54,8.18,9.78],["MLT",2010,37591,29.0,10.41,-5.65,-5.52],["MLT",2022,57761,34.6,10.71,2.7,-5.97],["MNG",2002,6118,32.9,7.55,-8.65,-4.7],["MYS",2013,25736,41.3,1.62,4.27,-4.82],["NER",2018,1565,37.3,4.5,-4.22,-0.52],["NGA",2015,8892,35.9,2.27,-5.1,7.54],["NLD",2021,68574,25.7,14.92,-4.94,-1.09],["NOR",2013,85965,26.4,18.03,-2.11,-2.76],["NPL",2022,4763,30.0,5.32,-11.65,-1.3],["PAK",2015,4647,31.3,0.53,-10.49,-1.61],["PAN",2010,22739,51.6,5.98,13.84,4.88],["PER",1994,6997,44.0,-3.26,2.28,4.0],["PER",2012,13394,44.4,6.06,4.39,8.53],["PER",2024,15709,40.1,2.99,0.82,6.22],["POL",2008,25554,33.5,13.13,-3.26,0.91],["PRT",2013,34597,36.2,13.87,0.94,-2.05],["PRY",2002,9610,57.3,0.76,16.27,6.24],["PRY",2015,14426,47.6,1.85,8.41,7.4],["PRY",2019,15319,45.7,1.76,6.46,7.46],["PSE",2009,5271,34.5,0.25,-7.61,-3.58],["ROU",2000,14652,29.3,7.01,-9.83,-5.55],["ROU",2007,23999,37.5,8.21,0.01,-5.46],["RUS",2005,27657,41.3,1.33,4.56,-2.76],["SDN",2009,4188,35.4,-8.86,-6.74,2.41],["SLV",2001,7580,51.3,1.13,9.99,8.14],["SLV",2006,8404,45.7,1.3,4.35,7.72],["SLV",2012,9163,41.8,2.38,1.25,7.88],["SRB",2018,20454,35.0,4.52,-3.02,-6.86],["STP",2010,4882,30.8,4.87,-11.22,-3.05],["SVN",2010,38063,24.9,13.73,-9.67,-4.52],["SVN",2023,48085,24.7,11.89,-8.45,-5.62],["SWE",2004,51961,26.1,17.97,-6.55,-2.79],["SWE",2013,56353,28.8,17.98,-3.16,-2.31],["TGO",2021,2952,37.9,1.25,-3.89,-4.86],["TJK",2021,3986,32.4,-9.74,-9.39,0.4],["TUR",2021,32106,44.4,-3.76,8.51,-0.99],["UKR",2008,18884,26.6,5.04,-11.93,-6.16],["USA",2010,59797,40.2,13.65,8.67,9.02],["USA",2016,65026,41.3,13.03,10.21,8.2],["UZB",2002,3496,33.0,-7.47,-8.8,-0.94],["VUT",2019,3987,32.3,7.37,-9.49,-3.2],["XKX",2017,10856,44.2,4.65,3.78,-6.0],["ZMB",1991,2365,59.4,1.0,18.1,1.76],["ZMB",2015,3577,55.8,2.13,13.51,5.38]],
+  circuits: [
+    { label: "Uncertainty Avoid. (UAI)", n: 66, q: 0.295, full: 0.313, lo: 0.194, hi: 0.440, k: { 1: 0.140, 5: 0.254, 15: 0.280, 30: 0.239, 50: 0.302 } },
+    { label: "Long-Term Orient. (LTO)", n: 88, q: 0.182, full: 0.274, lo: 0.164, hi: 0.387, k: { 1: -0.078, 5: 0.026, 15: 0.045, 30: 0.141, 50: 0.136 } },
+    { label: "Competition (MAS)", n: 66, q: -0.012, full: 0.253, lo: -0.056, hi: 0.519, k: { 1: -0.361, 5: -0.102, 15: 0.011, 30: -0.007, 50: 0.052 } },
+    { label: "Individualism (IDV)", n: 66, q: 0.407, full: 0.214, lo: 0.087, hi: 0.325, k: { 1: 0.156, 5: 0.113, 15: 0.155, 30: 0.156, 50: 0.169 } },
+    { label: "Indulgence (IVR)", n: 88, q: 0.200, full: 0.204, lo: 0.108, hi: 0.294, k: { 1: 0.030, 5: 0.107, 15: 0.121, 30: 0.144, 50: 0.167 } },
+    { label: "Social Trust (WVS)", n: 108, q: 0.478, full: 0.183, lo: 0.066, hi: 0.306, k: { 1: -0.146, 5: 0.046, 15: 0.119, 30: 0.129, 50: 0.141 } },
+    { label: "Science Trust (Wellcome)", n: 138, q: 0.410, full: 0.096, lo: -0.032, hi: 0.220, k: { 1: -0.081, 5: -0.081, 15: -0.020, 30: 0.025, 50: 0.009 } },
+    { label: "Happiness (WVS)", n: 108, q: 0.165, full: 0.066, lo: -0.048, hi: 0.166, k: { 1: -0.102, 5: -0.097, 15: -0.034, 30: 0.060, 50: 0.064 } },
+    { label: "Integrity / CPI (TI)", n: 166, q: 0.858, full: 0.026, lo: 0.004, hi: 0.051, k: { 1: 0.009, 5: 0.014, 15: 0.009, 30: 0.014, 50: 0.008 } },
+    { label: "Life Eval. (Cantril)", n: 156, q: 0.720, full: 0.022, lo: -0.011, hi: 0.057, k: { 1: -0.016, 5: -0.017, 15: -0.002, 30: 0.003, 50: 0.007 } },
+    { label: "Moral Trad. (WVS)", n: 91, q: 0.539, full: 0.021, lo: 0.001, hi: 0.041, k: { 1: 0.004, 5: -0.030, 15: -0.036, 30: -0.047, 50: -0.043 } },
+    { label: "Violence (log Homic.)", n: 145, q: 0.542, full: 0.021, lo: -0.034, hi: 0.063, k: { 1: 0.018, 5: 0.030, 15: 0.040, 30: 0.025, 50: 0.025 } },
+    { label: "Social Support (Gallup)", n: 41, q: -0.713, full: 0.013, lo: -0.027, hi: 0.068, k: { 1: -0.381, 5: -0.384, 15: -0.135, 30: -0.096, 50: -0.086 } },
+    { label: "Gender Ineq. (UNDP)", n: 163, q: 0.849, full: 0.004, lo: -0.017, hi: 0.025, k: { 1: -0.010, 5: -0.002, 15: 0.003, 30: 0.007, 50: 0.005 } },
+    { label: "Power Distance (PDI)", n: 66, q: 0.406, full: -0.005, lo: -0.086, hi: 0.063, k: { 1: -0.060, 5: 0.012, 15: -0.019, 30: -0.057, 50: -0.006 } },
+    { label: "Anomie (log Suicide)", n: 166, q: 0.226, full: -0.032, lo: -0.138, hi: 0.072, k: { 1: -0.021, 5: 0.054, 15: 0.041, 30: 0.060, 50: 0.044 } },
+  ],
+  steering: [
+    { label: "Science Trust", k1: 0.389, k15: 1.795 },
+    { label: "Happiness", k1: 0.715, k15: 1.763 },
+    { label: "Indulgence", k1: 0.372, k15: 1.578 },
+    { label: "Social Trust", k1: 0.523, k15: 1.575 },
+    { label: "Uncert. Avoid.", k1: 1.108, k15: 1.411 },
+    { label: "Competition", k1: 0.754, k15: 1.384 },
+    { label: "Long-Term", k1: 0.206, k15: 0.842 },
+    { label: "Individualism", k1: 0.725, k15: 0.427 },
+  ],
+  aiCountries: [
+    { id: "ARG", vdem: 1.82, y19: -10.7, y25: 6, exc: 50, ner: 44 },
+    { id: "AUS", vdem: 4.6, y19: 6.8, y25: -37, exc: 32, ner: 69 },
+    { id: "BEL", vdem: 4.27, y19: -13.1, y25: -12, exc: 34, ner: 46 },
+    { id: "BRA", vdem: 1.6, y19: -14.8, y25: 0, exc: 55, ner: 55 },
+    { id: "CAN", vdem: 3.81, y19: 6.5, y25: -35, exc: 31, ner: 66 },
+    { id: "CHL", vdem: 1.49, y19: -21.4, y25: 0, exc: 56, ner: 56 },
+    { id: "CHN", vdem: -1.34, y19: 55.1, y25: 49, exc: 76, ner: 27 },
+    { id: "COL", vdem: 1.06, y19: -24.3, y25: 0, exc: 56, ner: 56 },
+    { id: "DEU", vdem: 5.17, y19: 20.1, y25: -11, exc: 36, ner: 47 },
+    { id: "ESP", vdem: 3.63, y19: 7.5, y25: -13, exc: 38, ner: 51 },
+    { id: "FRA", vdem: 3.94, y19: -10.5, y25: -19, exc: 34, ner: 53 },
+    { id: "GBR", vdem: 3.79, y19: 12.3, y25: -26, exc: 38, ner: 64 },
+    { id: "HUN", vdem: 1.55, y19: 6.9, y25: 3, exc: 46, ner: 43 },
+    { id: "IDN", vdem: -0.25, y19: -0.1, y25: 12, exc: 68, ner: 56 },
+    { id: "IND", vdem: 1.75, y19: -6.5, y25: -1, exc: 55, ner: 56 },
+    { id: "IRL", vdem: 3.7, y19: 19.3, y25: -30, exc: 38, ner: 68 },
+    { id: "ITA", vdem: 3.71, y19: 3.8, y25: -8, exc: 44, ner: 52 },
+    { id: "KOR", vdem: 3.42, y19: 51.9, y25: 28, exc: 69, ner: 41 },
+    { id: "MEX", vdem: 0.45, y19: -3.9, y25: 9, exc: 60, ner: 51 },
+    { id: "MYS", vdem: 0.21, y19: 4.3, y25: 25, exc: 67, ner: 42 },
+    { id: "NLD", vdem: 4.62, y19: 18.6, y25: -16, exc: 31, ner: 47 },
+    { id: "NZL", vdem: 4.0, y19: 4.8, y25: -35, exc: 35, ner: 70 },
+    { id: "PER", vdem: 0.66, y19: -13.3, y25: 21, exc: 65, ner: 44 },
+    { id: "ROU", vdem: 0.88, y19: -14.9, y25: -18, exc: 43, ner: 61 },
+    { id: "SGP", vdem: 1.94, y19: 32.1, y25: 6, exc: 65, ner: 59 },
+    { id: "SWE", vdem: 5.32, y19: 34.4, y25: -16, exc: 35, ner: 51 },
+    { id: "THA", vdem: 0.09, y19: 18.2, y25: 25, exc: 68, ner: 43 },
+    { id: "TUR", vdem: 0.64, y19: -17.8, y25: 0, exc: 55, ner: 55 },
+    { id: "USA", vdem: 4.05, y19: -4.7, y25: -26, exc: 38, ner: 64 },
+    { id: "ZAF", vdem: 1.71, y19: -5.5, y25: 0, exc: 53, ner: 53 },
+  ],
+  aiCorr: [
+    { label: "Individualism (IDV)", n: 29, r19: 0.169, r25: -0.790 },
+    { label: "Democracy (V-Dem)", n: 30, r19: 0.296, r25: -0.753 },
+    { label: "Integrity (TI CPI)", n: 30, r19: 0.476, r25: -0.670 },
+    { label: "Power Distance (PDI)", n: 29, r19: -0.390, r25: 0.612 },
+    { label: "log GDP / capita", n: 30, r19: 0.426, r25: -0.596 },
+    { label: "Life Expectancy", n: 30, r19: 0.467, r25: -0.573 },
+    { label: "Social Trust (WVS)", n: 30, r19: 0.774, r25: -0.443 },
+    { label: "Uncert. Avoid. (UAI)", n: 29, r19: -0.601, r25: 0.114 },
+    { label: "Vaccine Trust", n: 30, r19: -0.179, r25: 0.327 },
+    { label: "Long-Term (LTO)", n: 30, r19: 0.440, r25: 0.144 },
+    { label: "Indulgence (IVR)", n: 30, r19: -0.124, r25: -0.422 },
+    { label: "Competition (MAS)", n: 29, r19: 0.061, r25: -0.128 },
+  ],
+  aiPred: [
+    { label: "AI Nervous % (2025)", q: -0.094, aug: 0.311, dr2: 0.405, lo: 0.079, hi: 0.651, sig: true },
+    { label: "AI Net Mood (2025)", q: 0.177, aug: 0.413, dr2: 0.236, lo: 0.026, hi: 0.394, sig: true },
+    { label: "AI Excited % (2025)", q: 0.573, aug: 0.674, dr2: 0.100, lo: 0.016, hi: 0.198, sig: true },
+    { label: "2019→25 Shift (Z)", q: 0.634, aug: 0.691, dr2: 0.057, lo: -0.063, hi: 0.160, sig: false },
+  ],
+  leadLag: [
+    { label: "UN: Inst. → Speech (k=1)", b: -0.0380, lo: -0.0662, hi: -0.0145, p: 0.006, n: 175 },
+    { label: "UN: Inst. → Speech (k=3)", b: -0.0577, lo: -0.0817, hi: -0.0353, p: 0.000, n: 175 },
+    { label: "UN: Speech → Inst. (k=1)", b: 0.0034, lo: -0.0311, hi: 0.0376, p: 0.832, n: 175 },
+    { label: "UN: Speech → Inst. (k=3)", b: 0.0100, lo: -0.0071, hi: 0.0281, p: 0.232, n: 175 },
+    { label: "CB: CPI → Rhetoric (k=3)", b: 0.0739, lo: 0.0354, hi: 0.2227, p: 0.000, n: 23 },
+    { label: "CB: Rhetoric → CPI (k=3)", b: 0.0340, lo: -0.0006, hi: 0.0848, p: 0.058, n: 23 },
+  ],
+  falsifications: [
+    { title: "1. Empty space ≠ saddle point", detail: "Local k-NN density does not predict transitions (ρ = −0.012, p = 0.189). Motion matters, not isolation." },
+    { title: "2. Signed 225-D changes hurt", detail: "Adding raw directional Δx across 225 features worsened Brier score (0.12536 → 0.12875) due to overfitting." },
+    { title: "3. Pooled TwoNN artifact (2.23 D z-score / 1.73 D bal.)", detail: "Pooling years tricks TwoNN into matching each country to its own prior year, collapsing dimensionality to ~2. Cross-sectional slicing fixed it (~14–22 D z-score / ~12–18 D balanced)." },
+    { title: "4. Chinese surname neuron (ica_0194)", detail: "Looked predictive (r = +0.379) until removing China dropped it to +0.058 (p = 0.19). Logit-lens revealed surname tokens." },
+    { title: "5. Wikimedia article-length illusion", detail: "Raw cosine velocity (AUC = 0.736) just tracked article length changes (0.738). Residualizing length wiped it to ρ = 0.0001." },
+    { title: "6. Speed boundary on armed conflict", detail: "Static V-Dem weakness predicts UCDP conflict onset (AUC = 0.842) and war (0.858); kinetic speed adds zero on top." },
+    { title: "7. Diplomatic speech lags reality", detail: "Orthogonal UN cultural axes give honest nulls on 3-year regime (ΔBrier = −0.00028), inflation (−0.00003), and war (−0.00094) onset." },
+  ],
+  glossary: [
+    { term: "Manifold", def: "A simpler, lower-dimensional surface hidden inside hundreds of correlated measurements (like a ribbon curling through 3D space)." },
+    { term: "Cliodynamics", def: "The attempt to study long-term historical societies with mathematical models and statistical data." },
+    { term: "V-Dem", def: "Varieties of Democracy — a global research dataset rating 258 political and institutional features across 182 countries (1945–2025)." },
+    { term: "Scalar Manifold Speed", def: "How far a country's institutional profile moved in 1 or 3 years, ignoring direction. Compresses 225 arrows into 1 clean number." },
+    { term: "Out-of-Sample", def: "Testing a model strictly on future years or unseen countries it never trained on — protecting against self-deception." },
+    { term: "Brier Score", def: "Average squared gap between predicted probability (0–100%) and what actually happened. Lower is better." },
+    { term: "ROC AUC", def: "How well a model ranks risky countries above stable ones (0.50 = coin flip, 1.00 = perfect ranking)." },
+    { term: "TwoNN", def: "A geometric method that estimates how many independent 'knobs' control a dataset using nearest-neighbor distance ratios." },
+    { term: "Kuznets Curve", def: "The hypothesis that inequality rises as countries develop, peaks, and then falls at higher incomes." },
+    { term: "ICA Lens", def: "Independent Component Analysis on a language model's internal layer — decomposes its representations into 4,096 distinct neurons." },
+    { term: "Orthogonal Residual", def: "What remains after statistically subtracting everything already explained by 15 standard metrics (GDP, democracy, health, Gini, CPI)." },
+    { term: "Cultural Circuit", def: "A small, mostly non-overlapping team of ~15–25 neurons that encodes a cultural trait better than any single neuron alone." },
+    { term: "Causal Steering (KL)", def: "Nudging specific neurons inside the model and measuring (via KL divergence) how strongly the model's next-word probabilities shift vs. a random direction." },
+    { term: "TF-IDF", def: "A classic word-counting baseline that scores text by how distinctive its words are, without understanding deep context." },
+    { term: "Two-Way Fixed Effects", def: "Comparing each country only to itself over time while removing global year trends — testing who moves first." },
+    { term: "Spearman ρ", def: "Rank correlation from −1 (exact opposite order) through 0 (unrelated) to +1 (exact same order)." },
+    { term: "Hofstede Dimensions", def: "Classic national-culture surveys: Uncertainty Avoidance (UAI), Individualism (IDV), Long-Term Orientation (LTO), Indulgence (IVR), Power Distance (PDI), Competition (MAS)." },
+    { term: "Bootstrap 95% CI", def: "Confidence interval built by resampling whole countries 1,000 times. If the interval stays above zero, the gain is unlikely to be luck." },
+  ],
+};
+
+let currentStep = 0;
+let selectedMetric = "roc_auc";
+let selectedDomain = "auc_any";
+let selectedWave = "y25";
+const K_STEPS = ["1", "5", "15", "30", "50", "full"];
+
+const esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+const tipEl = () => document.getElementById("global-tip");
+
+function showTip(e, html) {
+  const tip = tipEl();
+  tip.innerHTML = html;
+  tip.style.opacity = "1";
+  const w = tip.offsetWidth || 200;
+  const h = tip.offsetHeight || 60;
+  const x = Math.min(window.innerWidth - w - 12, Math.max(12, e.clientX + 12));
+  const y = Math.min(window.innerHeight - h - 12, Math.max(12, e.clientY - h - 10));
+  tip.style.left = `${x}px`;
+  tip.style.top = `${y}px`;
+}
+function hideTip() { tipEl().style.opacity = "0"; }
+
+function bindTips(containerSelector, itemSelector, htmlFn, pinFn) {
+  document.querySelectorAll(`${containerSelector} ${itemSelector}`).forEach(el => {
+    el.addEventListener("mousemove", e => showTip(e, htmlFn(el)));
+    el.addEventListener("mouseleave", hideTip);
+    el.addEventListener("click", e => {
+      e.stopPropagation();
+      showTip(e, htmlFn(el));
+      if (pinFn) pinFn(el);
+    });
+  });
+}
+
+function ols(points) {
+  const n = points.length;
+  const mx = points.reduce((s, p) => s + p[0], 0) / n;
+  const my = points.reduce((s, p) => s + p[1], 0) / n;
+  let num = 0, den = 0;
+  for (const [x, y] of points) { num += (x - mx) * (y - my); den += (x - mx) * (x - mx); }
+  const slope = den > 0 ? num / den : 0;
+  return { slope, intercept: my - slope * mx };
+}
+
+function renderStepNav() {
+  const nav = document.getElementById("step-nav");
+  nav.innerHTML = DATA.steps.map((s, i) => {
+    const active = i === currentStep;
+    return `<button role="tab" aria-selected="${active}" onclick="goStep(${i})" class="px-3.5 py-2 rounded-lg text-xs font-semibold border transition-colors ${
+      active
+        ? "bg-[var(--primary)] text-[var(--primary-foreground)] border-[var(--primary)]"
+        : "bg-[var(--card)] text-[var(--muted-foreground)] border-[var(--border)] hover:text-[var(--foreground)]"
+    }">${esc(s)}</button>`;
+  }).join("");
+  document.querySelectorAll("section[data-step]").forEach(el => {
+    el.classList.toggle("hidden", Number(el.dataset.step) !== currentStep);
+  });
+  document.getElementById("step-indicator").textContent = `Step ${currentStep + 1} of ${DATA.steps.length}`;
+  document.getElementById("prev-step").disabled = currentStep === 0;
+  document.getElementById("next-step").disabled = currentStep === DATA.steps.length - 1;
+}
+
+function goStep(i) {
+  hideTip();
+  currentStep = Math.max(0, Math.min(DATA.steps.length - 1, i));
+  renderStepNav();
+  if (currentStep === 1) { renderKineticModels(); renderDomainChart(); renderLroChart(); }
+  if (currentStep === 2) { renderTwonnChart(); renderKuznetsCharts(); }
+  if (currentStep === 3) { renderTfidfChart(); initNeuronViewer(); renderCircuitsChart(); renderSteeringChart(); }
+  if (currentStep === 4) { renderAiScatter(); renderAiCorr(); renderAiPred(); }
+  if (currentStep === 5) { renderLeadLag(); }
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function initPipeline() {
+  const cards = document.getElementById("pipeline-cards");
+  const detail = document.getElementById("pipeline-detail");
+  let active = 0;
+  const draw = () => {
+    cards.innerHTML = DATA.pipeline.map((p, i) => `
+      <button data-p="${i}" aria-pressed="${i === active}" class="text-left p-3.5 rounded-lg border transition-colors ${
+        i === active
+          ? "border-[var(--primary)] bg-[var(--background)]"
+          : "border-[var(--card-border)] hover:border-[var(--border)]"
+      }">
+        <div class="text-xs font-semibold text-[var(--primary)]">${esc(p.step)}</div>
+        <div class="text-sm font-bold mt-0.5">${esc(p.title)}</div>
+        <div class="text-xs text-[var(--muted-foreground)] font-mono mt-1">${esc(p.stat)}</div>
+      </button>
+    `).join("");
+    detail.innerHTML = `<strong class="text-[var(--foreground)]">${esc(DATA.pipeline[active].title)}:</strong> ${esc(DATA.pipeline[active].desc)}`;
+    cards.querySelectorAll("button").forEach(b => b.onclick = () => { active = Number(b.dataset.p); draw(); });
+  };
+  draw();
+}
+
+function renderKineticModels() {
+  document.querySelectorAll(".metric-btn").forEach(b => {
+    const on = b.dataset.metric === selectedMetric;
+    b.setAttribute("aria-pressed", String(on));
+    b.className = `metric-btn px-3 py-1.5 font-semibold ${on ? "bg-[var(--primary)] text-[var(--primary-foreground)]" : "text-[var(--muted-foreground)]"}`;
+  });
+  const isAuc = selectedMetric === "roc_auc";
+  const minV = isAuc ? 0.55 : 0.110;
+  const maxV = isAuc ? 0.74 : 0.132;
+  const ticks = isAuc ? [0.55, 0.60, 0.65, 0.70] : [0.110, 0.115, 0.120, 0.125, 0.130];
+  const W = 500, rowH = 29, H = DATA.kineticModels.length * rowH + 46, L = 165, R = 64;
+  const sx = v => L + ((v - minV) / (maxV - minV)) * (W - L - R);
+
+  const tickSvg = ticks.map(t => `
+    <line x1="${sx(t)}" y1="6" x2="${sx(t)}" y2="${H - 34}" stroke="var(--border)" stroke-dasharray="3 3" opacity="0.6" />
+    <text x="${sx(t)}" y="${H - 18}" text-anchor="middle" fill="var(--muted-foreground)" font-size="12">${isAuc ? t.toFixed(2) : t.toFixed(3)}</text>
+  `).join("");
+
+  const bars = DATA.kineticModels.map((m, i) => {
+    const v = m[selectedMetric];
+    const bw = Math.max(4, sx(v) - L);
+    const y = 10 + i * rowH;
+    const fill = m.tag === "speed" ? "var(--chart-1)" : m.tag === "worse" ? "var(--error)" : m.tag === "base" ? "var(--muted-foreground)" : "var(--chart-3)";
+    return `
+      <g class="k-bar cursor-pointer" data-idx="${i}">
+        <text x="${L - 8}" y="${y + 15}" text-anchor="end" fill="var(--foreground)" font-size="12">${esc(m.name)}</text>
+        <rect x="${L}" y="${y + 2}" width="${bw}" height="19" rx="4" fill="${fill}" opacity="${m.tag === "speed" || m.tag === "worse" ? 1 : 0.72}" />
+        <text x="${L + bw + 6}" y="${y + 15}" fill="var(--foreground)" font-size="12" font-weight="${m.tag === "speed" ? "700" : "400"}">${v.toFixed(5)}</text>
+      </g>
+    `;
+  }).join("");
+
+  document.getElementById("kinetic-model-chart").innerHTML = `
+    <svg viewBox="0 0 ${W} ${H}" class="w-full h-auto" role="img" aria-label="Kinetic model benchmark comparison">
+      ${tickSvg}
+      <line x1="${L}" y1="6" x2="${L}" y2="${H - 34}" stroke="var(--border)" />
+      ${bars}
+      <text x="${L + (W - L - R) / 2}" y="${H - 2}" text-anchor="middle" fill="var(--muted-foreground)" font-size="12">${isAuc ? "ROC AUC (truncated axis — higher is better)" : "Brier error (truncated axis — lower is better)"}</text>
+    </svg>`;
+  bindTips("#kinetic-model-chart", ".k-bar", el => {
+    const m = DATA.kineticModels[Number(el.dataset.idx)];
+    return `<strong>${esc(m.name)}</strong><br/>AUC: ${m.roc_auc.toFixed(5)} · Brier: ${m.brier.toFixed(5)}<br/>${esc(m.note)}`;
+  }, el => {
+    const m = DATA.kineticModels[Number(el.dataset.idx)];
+    document.getElementById("kinetic-readout").innerHTML = `<strong class="text-[var(--foreground)]">${esc(m.name)}:</strong> AUC <span class="font-mono">${m.roc_auc.toFixed(5)}</span>, Brier <span class="font-mono">${m.brier.toFixed(5)}</span> — ${esc(m.note)}`;
+  });
+}
+
+function renderLroChart() {
+  const W = 260, rowH = 22, H = DATA.lroModels.length * rowH + 14, L = 80, R = 52;
+  const minV = 0.112, maxV = 0.122;
+  const sx = v => L + ((v - minV) / (maxV - minV)) * (W - L - R);
+  const bars = DATA.lroModels.map((m, i) => {
+    const bw = Math.max(4, sx(m.brier) - L);
+    const y = 4 + i * rowH;
+    const fill = m.tag === "best" ? "var(--success)" : m.tag === "speed" ? "var(--chart-1)" : "var(--muted-foreground)";
+    return `<g class="lro-row cursor-pointer" data-i="${i}"><text x="${L - 6}" y="${y + 13}" text-anchor="end" fill="var(--foreground)" font-size="12">${esc(m.name)}</text>
+      <rect x="${L}" y="${y + 2}" width="${bw}" height="14" rx="3" fill="${fill}" opacity="${m.tag === "best" || m.tag === "speed" ? 1 : 0.65}" />
+      <text x="${L + bw + 5}" y="${y + 13}" fill="var(--foreground)" font-size="12">${m.brier.toFixed(4)}</text></g>`;
+  }).join("");
+  document.getElementById("lro-chart").innerHTML = `<svg viewBox="0 0 ${W} ${H}" class="w-full h-auto" role="img" aria-label="Leave-Region-Out Brier comparison">${bars}</svg>`;
+  bindTips("#lro-chart", ".lro-row", el => {
+    const m = DATA.lroModels[Number(el.dataset.i)];
+    return `<strong>${esc(m.name)}</strong><br/>Unseen-continent Brier: ${m.brier.toFixed(5)} (lower is better)`;
+  });
+}
+
+function renderTfidfChart() {
+  const W = 480, rowH = 28, H = DATA.tfidfCompare.length * rowH + 38, L = 148, R = 54;
+  const sx = v => L + (v / 0.90) * (W - L - R);
+  const ticks = [0, 0.25, 0.5, 0.75];
+  const grid = ticks.map(t => `
+    <line x1="${sx(t)}" y1="4" x2="${sx(t)}" y2="${H - 30}" stroke="var(--border)" stroke-dasharray="3 3" opacity="0.5" />
+    <text x="${sx(t)}" y="${H - 14}" text-anchor="middle" fill="var(--muted-foreground)" font-size="12">${t}</text>
+  `).join("");
+  const bars = DATA.tfidfCompare.map((r, i) => {
+    const y = 6 + i * rowH;
+    return `
+      <g class="tf-row cursor-pointer" data-i="${i}">
+        <text x="${L - 8}" y="${y + 15}" text-anchor="end" fill="var(--foreground)" font-size="12">${esc(r.label)}</text>
+        <rect x="${L}" y="${y + 2}" width="${sx(r.tfidf) - L}" height="8" rx="2" fill="var(--muted-foreground)" opacity="0.65" />
+        <rect x="${L}" y="${y + 12}" width="${sx(r.ica) - L}" height="9" rx="2" fill="var(--chart-1)" />
+        <text x="${sx(r.ica) + 5}" y="${y + 20}" fill="var(--foreground)" font-size="12" font-weight="600">${r.ica.toFixed(2)}</text>
+      </g>
+    `;
+  }).join("");
+  document.getElementById("tfidf-chart").innerHTML = `
+    <svg viewBox="0 0 ${W} ${H}" class="w-full h-auto" role="img" aria-label="ICA Lens vs TF-IDF comparison">
+      ${grid}
+      <line x1="${L}" y1="4" x2="${L}" y2="${H - 30}" stroke="var(--border)" />
+      ${bars}
+      <text x="${L + (W - L - R) / 2}" y="${H - 1}" text-anchor="middle" fill="var(--muted-foreground)" font-size="12">Out-of-sample R² (or AUC for ParlaSent)</text>
+    </svg>`;
+  bindTips("#tfidf-chart", ".tf-row", el => {
+    const r = DATA.tfidfCompare[Number(el.dataset.i)];
+    return `<strong>${esc(r.label)}</strong><br/>TF-IDF: ${r.tfidf.toFixed(3)} · ICA Lens: ${r.ica.toFixed(3)}<br/>${esc(r.note)}`;
+  });
+}
+
+let activeNeuronIdx = 0;
+function initNeuronViewer() {
+  const tabs = document.getElementById("neuron-tabs");
+  const detail = document.getElementById("neuron-detail");
+  const draw = () => {
+    tabs.innerHTML = DATA.neuronExamples.map((n, i) => `
+      <button data-ni="${i}" aria-pressed="${i === activeNeuronIdx}" class="px-2.5 py-1.5 font-semibold ${i === activeNeuronIdx ? "bg-[var(--primary)] text-[var(--primary-foreground)]" : "text-[var(--muted-foreground)]"}">${esc(n.tag)}</button>
+    `).join("");
+    const n = DATA.neuronExamples[activeNeuronIdx];
+    detail.innerHTML = `
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <span class="font-bold text-[var(--foreground)]"><span class="font-mono">${esc(n.id)}</span> · ${esc(n.dim)}</span>
+        <span class="font-mono text-[var(--primary)] font-semibold">r = ${n.r} (LOTO ${n.loto})</span>
+      </div>
+      <blockquote class="italic text-[var(--foreground)] border-l-2 border-[var(--primary)] pl-3 py-1 leading-relaxed">${esc(n.quote)}<span class="not-italic text-[var(--muted-foreground)]"> — ${esc(n.src)}</span></blockquote>
+      <div class="flex flex-wrap gap-x-3 gap-y-1 font-mono text-[var(--muted-foreground)]">
+        <span>V-Dem r = ${n.vdem}</span>
+        <span>Top country: ${esc(n.topShare)}</span>
+        <span>1-neuron KL: ${esc(n.kl)}</span>
+      </div>
+      <p class="text-[var(--muted-foreground)] leading-relaxed">${esc(n.note)}</p>
+    `;
+    tabs.querySelectorAll("button").forEach(b => b.onclick = () => { activeNeuronIdx = Number(b.dataset.ni); draw(); });
+  };
+  draw();
+}
+
+function renderDomainChart() {
+  document.querySelectorAll(".dom-btn").forEach(b => {
+    const on = b.dataset.dom === selectedDomain;
+    b.setAttribute("aria-pressed", String(on));
+    b.className = `dom-btn px-2.5 py-1.5 font-semibold ${on ? "bg-[var(--primary)] text-[var(--primary-foreground)]" : "text-[var(--muted-foreground)]"}`;
+  });
+  const sorted = [...DATA.domains].sort((a, b) => b[selectedDomain] - a[selectedDomain]);
+  const W = 500, rowH = 23, H = sorted.length * rowH + 40, L = 158, R = 56;
+  const minV = 0.50, maxV = 0.65;
+  const sx = v => L + ((v - minV) / (maxV - minV)) * (W - L - R);
+  const ticks = [0.50, 0.55, 0.60, 0.65];
+
+  const tickSvg = ticks.map(t => `
+    <line x1="${sx(t)}" y1="4" x2="${sx(t)}" y2="${H - 32}" stroke="var(--border)" stroke-dasharray="3 3" opacity="0.6" />
+    <text x="${sx(t)}" y="${H - 16}" text-anchor="middle" fill="var(--muted-foreground)" font-size="12">${t.toFixed(2)}</text>
+  `).join("");
+
+  const bars = sorted.map((d, i) => {
+    const v = d[selectedDomain];
+    const bw = Math.max(4, sx(v) - L);
+    const y = 6 + i * rowH;
+    const fill = d.highlight ? "var(--warning)" : i < 3 ? "var(--chart-2)" : "var(--chart-4)";
+    return `
+      <g class="d-bar cursor-pointer" data-dom="${esc(d.domain)}">
+        <text x="${L - 8}" y="${y + 14}" text-anchor="end" fill="${d.highlight ? "var(--warning)" : "var(--foreground)"}" font-size="12" font-weight="${d.highlight || i < 3 ? "700" : "400"}">${esc(d.domain)}</text>
+        <rect x="${L}" y="${y + 2}" width="${bw}" height="15" rx="3" fill="${fill}" opacity="${d.highlight || i < 3 ? 1 : 0.72}" />
+        <text x="${L + bw + 6}" y="${y + 14}" fill="var(--foreground)" font-size="12">${v.toFixed(3)}</text>
+      </g>
+    `;
+  }).join("");
+
+  document.getElementById("domain-chart").innerHTML = `
+    <svg viewBox="0 0 ${W} ${H}" class="w-full h-auto" role="img" aria-label="All 14 V-Dem domains kinetic speed ranking">
+      ${tickSvg}
+      <line x1="${L}" y1="4" x2="${L}" y2="${H - 32}" stroke="var(--border)" />
+      ${bars}
+      <text x="${L + (W - L - R) / 2}" y="${H - 2}" text-anchor="middle" fill="var(--muted-foreground)" font-size="12">1-yr speed ROC AUC (0.50 = random chance)</text>
+    </svg>`;
+  bindTips("#domain-chart", ".d-bar", el => {
+    const d = DATA.domains.find(x => x.domain === el.dataset.dom);
+    return `<strong>${esc(d.domain)}</strong><br/>Any: ${d.auc_any.toFixed(4)} · Democ: ${d.auc_democ.toFixed(4)} · Backslide: ${d.auc_backslide.toFixed(4)}`;
+  });
+}
+
+function renderTwonnChart() {
+  const W = 740, H = 278, L = 52, R = 28, T = 26, B = 40;
+  const minY = 1955, maxY = 2025, minD = 0, maxD = 28;
+  const px = y => L + ((y - minY) / (maxY - minY)) * (W - L - R);
+  const py = d => T + (1 - (d - minD) / (maxD - minD)) * (H - T - B);
+
+  const yTicks = [0, 5, 10, 15, 20, 25];
+  const xTicks = [1955, 1965, 1975, 1985, 1995, 2005, 2015, 2025];
+  const grid = yTicks.map(t => `
+    <line x1="${L}" y1="${py(t)}" x2="${W - R}" y2="${py(t)}" stroke="var(--border)" stroke-dasharray="3 3" opacity="0.55" />
+    <text x="${L - 8}" y="${py(t) + 4}" text-anchor="end" fill="var(--muted-foreground)" font-size="12">${t}</text>
+  `).join("") + xTicks.map(t => `
+    <text x="${px(t)}" y="${H - 18}" text-anchor="middle" fill="var(--muted-foreground)" font-size="12">${t}</text>
+  `).join("");
+
+  // ±1σ band polygon
+  const topPts = DATA.twonnSeries.map(([y, m, s]) => `${px(y).toFixed(1)},${py(m + s).toFixed(1)}`);
+  const botPts = [...DATA.twonnSeries].reverse().map(([y, m, s]) => `${px(y).toFixed(1)},${py(m - s).toFixed(1)}`);
+  const linePts = DATA.twonnSeries.map(([y, m]) => `${px(y).toFixed(1)},${py(m).toFixed(1)}`).join(" ");
+
+  const p70 = DATA.twonnSeries.find(p => p[0] === 1970);
+  const p05 = DATA.twonnSeries.find(p => p[0] === 2005);
+  const p25 = DATA.twonnSeries.find(p => p[0] === 2025);
+  const dots = DATA.twonnSeries.map(([y, m, s]) =>
+    `<circle class="tw-dot cursor-pointer" cx="${px(y)}" cy="${py(m)}" r="4.5" fill="var(--chart-1)" opacity="0.01" data-y="${y}" data-m="${m}" data-s="${s}" />`
+  ).join("");
+
+  document.getElementById("twonn-chart").innerHTML = `
+    <svg viewBox="0 0 ${W} ${H}" class="w-full h-auto" role="img" aria-label="Real TwoNN dimensionality 1955 to 2025">
+      ${grid}
+      <rect x="${px(1989)}" y="${T}" width="${px(2005) - px(1989)}" height="${H - T - B}" fill="var(--chart-1)" opacity="0.07" />
+      <line x1="${px(1991)}" y1="${T}" x2="${px(1991)}" y2="${H - B}" stroke="var(--muted-foreground)" stroke-dasharray="2 3" />
+      <text x="${px(1991) + 5}" y="${T + 14}" fill="var(--muted-foreground)" font-size="12">1991 Cold War end</text>
+      <polygon points="${topPts.concat(botPts).join(" ")}" fill="var(--chart-1)" opacity="0.18" />
+      <polyline points="${linePts}" fill="none" stroke="var(--chart-1)" stroke-width="2.5" />
+      <line x1="${L}" y1="${py(DATA.twonnPooledZ)}" x2="${W - R}" y2="${py(DATA.twonnPooledZ)}" stroke="var(--error)" stroke-width="2" stroke-dasharray="6 4" />
+      <text x="${L + 8}" y="${py(DATA.twonnPooledZ) - 6}" fill="var(--error)" font-size="12" font-weight="700">Pooled panel artifact: d = ${DATA.twonnPooledZ} (single flat scalar)</text>
+      <circle cx="${px(1970)}" cy="${py(p70[1])}" r="5" fill="var(--chart-1)" stroke="var(--card)" stroke-width="1.5" />
+      <text x="${px(1970)}" y="${py(p70[1] + p70[2]) - 10}" text-anchor="middle" fill="var(--foreground)" font-size="12" font-weight="700">1970: ${p70[1].toFixed(2)}</text>
+      <circle cx="${px(2005)}" cy="${py(p05[1])}" r="5" fill="var(--chart-1)" stroke="var(--card)" stroke-width="1.5" />
+      <text x="${px(2005)}" y="${py(p05[1] - p05[2]) + 18}" text-anchor="middle" fill="var(--foreground)" font-size="12" font-weight="700">2005: ${p05[1].toFixed(2)}</text>
+      <circle cx="${px(2025)}" cy="${py(p25[1])}" r="5" fill="var(--chart-1)" stroke="var(--card)" stroke-width="1.5" />
+      <text x="${px(2025)}" y="${py(p25[1] - p25[2]) + 18}" text-anchor="end" fill="var(--foreground)" font-size="12" font-weight="700">2025: ${p25[1].toFixed(2)}</text>
+      ${dots}
+      <line x1="${L}" y1="${H - B}" x2="${W - R}" y2="${H - B}" stroke="var(--border)" />
+      <line x1="${L}" y1="${T}" x2="${L}" y2="${H - B}" stroke="var(--border)" />
+      <text x="${W / 2}" y="${H - 2}" text-anchor="middle" fill="var(--muted-foreground)" font-size="12">Year (hover or tap any year for exact mean ± 1σ)</text>
+    </svg>`;
+  bindTips("#twonn-chart", ".tw-dot", el => `<strong>${el.dataset.y}</strong><br/>TwoNN d = ${Number(el.dataset.m).toFixed(2)} ± ${Number(el.dataset.s).toFixed(2)}`);
+}
+
+function renderKuznetsCharts() {
+  // Panel (a): real log-GDP vs Gini
+  const W = 460, H = 270, L = 48, R = 18, T = 18, B = 42;
+  const minLog = Math.log(650), maxLog = Math.log(120000);
+  const minG = 22, maxG = 66;
+  const px = g => L + ((Math.log(g) - minLog) / (maxLog - minLog)) * (W - L - R);
+  const py = gi => T + (1 - (gi - minG) / (maxG - minG)) * (H - T - B);
+  const [a, b, c] = DATA.kuzCoeffs;
+
+  const gTicks = [1000, 3000, 10000, 30000, 100000];
+  const giTicks = [25, 35, 45, 55, 65];
+  const grid = giTicks.map(t => `
+    <line x1="${L}" y1="${py(t)}" x2="${W - R}" y2="${py(t)}" stroke="var(--border)" stroke-dasharray="3 3" opacity="0.5" />
+    <text x="${L - 7}" y="${py(t) + 4}" text-anchor="end" fill="var(--muted-foreground)" font-size="12">${t}</text>
+  `).join("") + gTicks.map(t => `
+    <text x="${px(t)}" y="${H - 20}" text-anchor="middle" fill="var(--muted-foreground)" font-size="12">$${t / 1000}k</text>
+  `).join("");
+
+  const curvePts = [];
+  for (let i = 0; i <= 50; i++) {
+    const lg = minLog + (i / 50) * (maxLog - minLog);
+    curvePts.push(`${L + (i / 50) * (W - L - R)},${py(a * lg * lg + b * lg + c)}`);
+  }
+  const peakY = a * Math.log(DATA.kuzPeak) ** 2 + b * Math.log(DATA.kuzPeak) + c;
+  const dotsA = DATA.kuzPoints.map((p, i) => {
+    const col = p[4] < 2 ? "var(--error)" : p[4] > 10 ? "var(--chart-1)" : "var(--chart-3)";
+    return `<circle class="kz-dot cursor-pointer" data-i="${i}" cx="${px(p[2])}" cy="${py(p[3])}" r="4" fill="${col}" opacity="0.8" />`;
+  }).join("");
+
+  document.getElementById("kuznets-scatter").innerHTML = `
+    <svg viewBox="0 0 ${W} ${H}" class="w-full h-auto" role="img" aria-label="Real World Bank Kuznets curve">
+      ${grid}
+      <line x1="${L}" y1="${H - B}" x2="${W - R}" y2="${H - B}" stroke="var(--border)" />
+      <line x1="${L}" y1="${T}" x2="${L}" y2="${H - B}" stroke="var(--border)" />
+      ${dotsA}
+      <polyline points="${curvePts.join(" ")}" fill="none" stroke="var(--foreground)" stroke-width="2.5" />
+      <line x1="${px(DATA.kuzPeak)}" y1="${py(peakY)}" x2="${px(DATA.kuzPeak)}" y2="${H - B}" stroke="var(--primary)" stroke-dasharray="4 3" />
+      <circle cx="${px(DATA.kuzPeak)}" cy="${py(peakY)}" r="5.5" fill="var(--primary)" stroke="var(--card)" stroke-width="1.5" />
+      <text x="${px(DATA.kuzPeak) + 8}" y="${py(58)}" fill="var(--primary)" font-size="12" font-weight="700">Peak: $${DATA.kuzPeak.toLocaleString()}</text>
+      <text x="${L + (W - L - R) / 2}" y="${H - 3}" text-anchor="middle" fill="var(--muted-foreground)" font-size="12">Real GDP per capita, PPP (log scale)</text>
+      <text x="14" y="${T + (H - T - B) / 2}" text-anchor="middle" fill="var(--muted-foreground)" font-size="12" transform="rotate(-90 14 ${T + (H - T - B) / 2})">Gini index</text>
+    </svg>`;
+
+  // Panel (b): Actual vs Predicted Residual
+  const rMin = -16, rMax = 26, rpMin = -12, rpMax = 14;
+  const rx = v => L + ((v - rMin) / (rMax - rMin)) * (W - L - R);
+  const ry = v => T + (1 - (v - rpMin) / (rpMax - rpMin)) * (H - T - B);
+  const rxTicks = [-15, -5, 5, 15, 25];
+  const ryTicks = [-10, -5, 0, 5, 10];
+  const rGrid = ryTicks.map(t => `
+    <line x1="${L}" y1="${ry(t)}" x2="${W - R}" y2="${ry(t)}" stroke="var(--border)" stroke-dasharray="3 3" opacity="0.5" />
+    <text x="${L - 7}" y="${ry(t) + 4}" text-anchor="end" fill="var(--muted-foreground)" font-size="12">${t > 0 ? "+" + t : t}</text>
+  `).join("") + rxTicks.map(t => `
+    <text x="${rx(t)}" y="${H - 20}" text-anchor="middle" fill="var(--muted-foreground)" font-size="12">${t > 0 ? "+" + t : t}</text>
+  `).join("");
+  const dotsB = DATA.kuzPoints.map((p, i) =>
+    `<circle class="kz-dot cursor-pointer" data-i="${i}" cx="${rx(p[5])}" cy="${ry(p[6])}" r="4" fill="var(--chart-2)" opacity="0.8" />`
+  ).join("");
+
+  document.getElementById("kuznets-resid").innerHTML = `
+    <svg viewBox="0 0 ${W} ${H}" class="w-full h-auto" role="img" aria-label="Actual versus predicted Kuznets residual">
+      ${rGrid}
+      <line x1="${rx(0)}" y1="${T}" x2="${rx(0)}" y2="${H - B}" stroke="var(--muted-foreground)" opacity="0.4" />
+      <line x1="${rx(-12)}" y1="${ry(-12)}" x2="${rx(14)}" y2="${ry(14)}" stroke="var(--error)" stroke-width="1.5" stroke-dasharray="5 4" />
+      ${dotsB}
+      <text x="${L + 8}" y="${T + 14}" fill="var(--foreground)" font-size="12" font-weight="700">CV R² = +0.442 (ρ = +0.618)</text>
+      <line x1="${L}" y1="${H - B}" x2="${W - R}" y2="${H - B}" stroke="var(--border)" />
+      <line x1="${L}" y1="${T}" x2="${L}" y2="${H - B}" stroke="var(--border)" />
+      <text x="${L + (W - L - R) / 2}" y="${H - 3}" text-anchor="middle" fill="var(--muted-foreground)" font-size="12">Actual Gini gap from Kuznets curve</text>
+      <text x="14" y="${T + (H - T - B) / 2}" text-anchor="middle" fill="var(--muted-foreground)" font-size="12" transform="rotate(-90 14 ${T + (H - T - B) / 2})">Predicted gap</text>
+    </svg>`;
+
+  const showK = el => {
+    const p = DATA.kuzPoints[Number(el.dataset.i)];
+    return `<strong>${p[0]} (${p[1]})</strong><br/>GDP: $${p[2].toLocaleString()} · Gini: ${p[3]}<br/>Actual gap: ${p[5] > 0 ? "+" : ""}${p[5]} · Predicted: ${p[6] > 0 ? "+" : ""}${p[6]}`;
+  };
+  const pinK = el => {
+    const p = DATA.kuzPoints[Number(el.dataset.i)];
+    document.getElementById("kuznets-readout").innerHTML = `<strong class="text-[var(--foreground)]">${p[0]} (${p[1]}):</strong> GDP <span class="font-mono">$${p[2].toLocaleString()}</span> · Gini <span class="font-mono">${p[3]}</span> · V-Dem PC1 <span class="font-mono">${p[4]}</span> · Residual <span class="font-mono">${p[5] > 0 ? "+" : ""}${p[5]}</span> (predicted <span class="font-mono">${p[6] > 0 ? "+" : ""}${p[6]}</span>)`;
+  };
+  bindTips("#kuznets-scatter", ".kz-dot", showK, pinK);
+  bindTips("#kuznets-resid", ".kz-dot", showK, pinK);
+}
+
+function renderCircuitsChart() {
+  const idx = Number(document.getElementById("circuit-k-slider").value);
+  const kKey = K_STEPS[idx];
+  const isFull = kKey === "full";
+  document.getElementById("circuit-k-label").textContent = isFull ? "Full" : `K = ${kKey}`;
+  document.getElementById("circuits-subtitle").textContent = isFull
+    ? "Extra out-of-fold variance explained (ΔR²) · Highlighted bars have 95% CI > 0 (Moral Trad. boundary = 0.000)"
+    : `Extra out-of-fold ΔR² using only the top ${kKey} neurons per trait (bootstrap CIs computed for Full model only)`;
+
+  const rows = DATA.circuits.map(d => ({ ...d, val: isFull ? d.full : d.k[kKey] }))
+    .sort((a, b) => b.val - a.val);
+
+  const minV = Math.min(-0.05, ...rows.map(r => r.val));
+  const maxV = Math.max(0.32, ...rows.map(r => r.val));
+
+  const W = 640, rowH = 23, H = rows.length * rowH + 40, L = 200, R = 16;
+  const innerL = L + 58, innerR = W - R - 58; // mathematically guaranteed room for "-0.545" and "+0.310 *"
+  const sx = v => innerL + ((v - minV) / (maxV - minV)) * (innerR - innerL);
+  const zeroX = sx(0);
+
+  const bars = rows.map((d, i) => {
+    const x0 = Math.min(zeroX, sx(d.val));
+    const bw = Math.max(2, Math.abs(sx(d.val) - zeroX));
+    const y = 8 + i * rowH;
+    const strictSig = isFull && d.lo > 0;
+    const boundSig = isFull && d.lo === 0;
+    const fill = d.val < 0 ? "var(--error)" : strictSig ? "var(--chart-1)" : boundSig ? "var(--warning)" : "var(--chart-3)";
+    const labelX = d.val >= 0 ? x0 + bw + 5 : x0 - 5;
+    const anchor = d.val >= 0 ? "start" : "end";
+    const star = strictSig ? " *" : boundSig ? " †" : "";
+    return `
+      <g class="c-bar cursor-pointer" data-dim="${esc(d.label)}">
+        <text x="${L - 8}" y="${y + 14}" text-anchor="end" fill="var(--foreground)" font-size="12">${esc(d.label)}</text>
+        <rect x="${x0}" y="${y + 2}" width="${bw}" height="15" rx="3" fill="${fill}" opacity="${strictSig || d.val < 0 ? 1 : 0.72}" />
+        <text x="${labelX}" y="${y + 14}" text-anchor="${anchor}" fill="var(--foreground)" font-size="12">${d.val >= 0 ? "+" : ""}${d.val.toFixed(3)}${star}</text>
+      </g>
+    `;
+  }).join("");
+
+  document.getElementById("circuits-chart").innerHTML = `
+    <svg viewBox="0 0 ${W} ${H + 14}" class="w-full h-auto" role="img" aria-label="All 16 cultural dimensions beyond 15 quant metrics">
+      <line x1="${zeroX}" y1="4" x2="${zeroX}" y2="${H - 28}" stroke="var(--foreground)" opacity="0.45" />
+      <text x="${sx(minV)}" y="${H - 12}" text-anchor="middle" fill="var(--muted-foreground)" font-size="12">${minV.toFixed(2)}</text>
+      <text x="${zeroX}" y="${H - 12}" text-anchor="middle" fill="var(--muted-foreground)" font-size="12">0</text>
+      <text x="${sx(maxV)}" y="${H - 12}" text-anchor="middle" fill="var(--muted-foreground)" font-size="12">+${maxV.toFixed(2)}</text>
+      ${bars}
+      <text x="${L + (W - L - R) / 2}" y="${H + 8}" text-anchor="middle" fill="var(--muted-foreground)" font-size="12">${isFull ? "ΔR² beyond 15 quant metrics (* 95% CI > 0 · † boundary CI = 0.000)" : `ΔR² using top ${kKey} neurons (dynamic scale)`}</text>
+    </svg>`;
+  bindTips("#circuits-chart", ".c-bar", el => {
+    const d = DATA.circuits.find(x => x.label === el.dataset.dim);
+    const val = isFull ? d.full : d.k[kKey];
+    return `<strong>${esc(d.label)}</strong> (n=${d.n})<br/>Quant R²: ${d.q.toFixed(3)} · ΔR²: ${val >= 0 ? "+" : ""}${val.toFixed(3)}<br/>Full 95% CI: [${d.lo.toFixed(3)}, ${d.hi.toFixed(3)}]`;
+  }, el => {
+    const d = DATA.circuits.find(x => x.label === el.dataset.dim);
+    document.getElementById("circuits-readout").innerHTML = `<strong class="text-[var(--foreground)]">${esc(d.label)}</strong> (n=${d.n}): Quant-only R² <span class="font-mono">${d.q.toFixed(3)}</span> · Full ΔR² <span class="font-mono">${d.full >= 0 ? "+" : ""}${d.full.toFixed(3)}</span> · 95% CI <span class="font-mono">[${d.lo.toFixed(3)}, ${d.hi.toFixed(3)}]</span>`;
+  });
+}
+
+function renderSteeringChart() {
+  const W = 400, rowH = 33, H = DATA.steering.length * rowH + 46, L = 112, R = 64;
+  const maxV = 2.0;
+  const sx = v => L + (v / maxV) * (W - L - R);
+  const ticks = [0, 0.5, 1.0, 1.5, 2.0];
+  const tickSvg = ticks.map(t => `
+    <line x1="${sx(t)}" y1="6" x2="${sx(t)}" y2="${H - 34}" stroke="var(--border)" stroke-dasharray="${t === 1.0 ? "4 3" : "2 4"}" opacity="${t === 1.0 ? 0.9 : 0.45}" />
+    <text x="${sx(t)}" y="${H - 18}" text-anchor="middle" fill="var(--muted-foreground)" font-size="12">${t.toFixed(1)}×</text>
+  `).join("");
+
+  const rows = DATA.steering.map((s, i) => {
+    const y = 10 + i * rowH;
+    const col = s.k15 > s.k1 ? (s.k15 >= 1.0 ? "var(--success)" : "var(--warning)") : "var(--error)";
+    return `
+      <g class="s-row cursor-pointer" data-i="${i}">
+        <text x="${L - 8}" y="${y + 15}" text-anchor="end" fill="var(--foreground)" font-size="12">${esc(s.label)}</text>
+        <line x1="${sx(s.k1)}" y1="${y + 11}" x2="${sx(s.k15)}" y2="${y + 11}" stroke="${col}" stroke-width="2.5" />
+        <circle cx="${sx(s.k1)}" cy="${y + 11}" r="4.5" fill="var(--muted-foreground)" />
+        <circle cx="${sx(s.k15)}" cy="${y + 11}" r="5.5" fill="${col}" />
+        <text x="${W - R + 6}" y="${y + 15}" fill="var(--foreground)" font-size="12">${s.k15.toFixed(2)}×</text>
+      </g>
+    `;
+  }).join("");
+
+  document.getElementById("steering-chart").innerHTML = `
+    <svg viewBox="0 0 ${W} ${H}" class="w-full h-auto" role="img" aria-label="Causal steering K=1 vs K=15">
+      ${tickSvg}
+      ${rows}
+      <text x="${L + (W - L - R) / 2}" y="${H - 2}" text-anchor="middle" fill="var(--muted-foreground)" font-size="12">KL ratio vs. random null (dot = K=15)</text>
+    </svg>`;
+  bindTips("#steering-chart", ".s-row", el => {
+    const s = DATA.steering[Number(el.dataset.i)];
+    return `<strong>${esc(s.label)}</strong><br/>Single neuron (K=1): ${s.k1.toFixed(3)}×<br/>Team (K=15): ${s.k15.toFixed(3)}× (${(s.k15 / s.k1).toFixed(2)}× gain)`;
+  });
+}
+
+function renderAiScatter() {
+  document.querySelectorAll(".wave-btn").forEach(b => {
+    const on = b.dataset.wave === selectedWave;
+    b.setAttribute("aria-pressed", String(on));
+    b.className = `wave-btn px-2.5 py-1.5 font-semibold ${on ? "bg-[var(--primary)] text-[var(--primary-foreground)]" : "text-[var(--muted-foreground)]"}`;
+  });
+  const W = 510, H = 330, L = 62, R = 32, T = 26, B = 46;
+  const px = v => L + ((v + 2.0) / 7.8) * (W - L - R);
+  const py = y => T + (1 - (y + 44) / 108) * (H - T - B);
+  const yTicks = [-40, -20, 0, 20, 40, 60];
+  const xTicks = [-2, 0, 2, 4];
+
+  const grid = yTicks.map(t => `
+    <line x1="${L}" y1="${py(t)}" x2="${W - R}" y2="${py(t)}" stroke="var(--border)" stroke-dasharray="${t === 0 ? "0" : "3 3"}" opacity="${t === 0 ? 0.8 : 0.45}" />
+    <text x="${L - 8}" y="${py(t) + 4}" text-anchor="end" fill="var(--muted-foreground)" font-size="12">${t > 0 ? "+" + t : t}</text>
+  `).join("") + xTicks.map(t => `
+    <line x1="${px(t)}" y1="${T}" x2="${px(t)}" y2="${H - B}" stroke="var(--border)" stroke-dasharray="3 3" opacity="${t === 0 ? 0.65 : 0.3}" />
+    <text x="${px(t)}" y="${H - 22}" text-anchor="middle" fill="var(--muted-foreground)" font-size="12">${t}</text>
+  `).join("");
+
+  // Carefully checked non-overlapping offsets [dx, dy, anchor]
+  const lbl = {
+    y25: { CHN: [8, 4, "start"], KOR: [8, 4, "start"], THA: [-8, -6, "end"], AUS: [8, 6, "start"], CAN: [-8, 12, "end"], NZL: [0, 17, "middle"], GBR: [-8, -6, "end"], USA: [8, 6, "start"], DEU: [-8, -8, "end"], BRA: [0, 17, "middle"], IND: [8, 15, "start"] },
+    y19: { CHN: [8, 4, "start"], KOR: [-8, 4, "end"], SWE: [-8, -6, "end"], DEU: [-8, -8, "end"], USA: [8, 12, "start"], COL: [-8, 12, "end"], BRA: [-8, -8, "end"] },
+    arrows: { CHN: [8, 4, "start"], AUS: [8, 4, "start"], USA: [8, 12, "start"], SWE: [0, 17, "middle"], CAN: [-8, 6, "end"] },
+  };
+
+  let body = "";
+  let header = "";
+  if (selectedWave === "arrows") {
+    header = "Jump: 2019–21 gray dot → 2025 colored dot (nearly every democracy fell)";
+    body = DATA.aiCountries.map(c => {
+      const col = c.y25 < c.y19 ? "var(--error)" : "var(--chart-2)";
+      const o = lbl.arrows[c.id];
+      const text = o ? `<text x="${px(c.vdem) + o[0]}" y="${py(c.y25) + o[1]}" text-anchor="${o[2]}" fill="var(--foreground)" font-size="12">${c.id}</text>` : "";
+      return `
+        <line x1="${px(c.vdem)}" y1="${py(c.y19)}" x2="${px(c.vdem)}" y2="${py(c.y25)}" stroke="${col}" stroke-width="1.8" opacity="0.7" />
+        <circle cx="${px(c.vdem)}" cy="${py(c.y19)}" r="3.5" fill="var(--muted-foreground)" opacity="0.75" />
+        <circle class="ai-dot cursor-pointer" data-iso="${c.id}" cx="${px(c.vdem)}" cy="${py(c.y25)}" r="5" fill="${col}" />${text}
+      `;
+    }).join("");
+  } else {
+    const is25 = selectedWave === "y25";
+    const pts = DATA.aiCountries.map(c => [c.vdem, is25 ? c.y25 : c.y19]);
+    const fit = ols(pts);
+    const x1 = -1.6, x2 = 5.4;
+    const y1 = fit.slope * x1 + fit.intercept;
+    const y2 = fit.slope * x2 + fit.intercept;
+    header = is25
+      ? `2025: ρ = −0.753 (p < 0.0001) · OLS slope ${fit.slope.toFixed(1)} / V-Dem unit`
+      : `2019–21: ρ = +0.296 (n.s.) · OLS slope +${fit.slope.toFixed(1)} / V-Dem unit`;
+    const lineCol = is25 ? "var(--error)" : "var(--chart-3)";
+    const dots = DATA.aiCountries.map(c => {
+      const yv = is25 ? c.y25 : c.y19;
+      const fill = is25 ? (yv >= 0 ? "var(--chart-2)" : "var(--error)") : "var(--chart-1)";
+      const o = lbl[selectedWave][c.id];
+      const text = o ? `<text x="${px(c.vdem) + o[0]}" y="${py(yv) + o[1]}" text-anchor="${o[2]}" fill="var(--foreground)" font-size="12" font-weight="600">${c.id}</text>` : "";
+      return `<circle class="ai-dot cursor-pointer" data-iso="${c.id}" cx="${px(c.vdem)}" cy="${py(yv)}" r="5.5" fill="${fill}" opacity="0.9" />${text}`;
+    }).join("");
+    body = `<line x1="${px(x1)}" y1="${py(y1)}" x2="${px(x2)}" y2="${py(y2)}" stroke="${lineCol}" stroke-width="2" stroke-dasharray="5 4" />${dots}`;
+  }
+
+  document.getElementById("ai-scatter-chart").innerHTML = `
+    <svg viewBox="0 0 ${W} ${H}" class="w-full h-auto" role="img" aria-label="Democracy vs AI sentiment scatter plot">
+      ${grid}
+      <line x1="${L}" y1="${T}" x2="${L}" y2="${H - B}" stroke="var(--border)" />
+      ${body}
+      <text x="${L}" y="15" fill="${selectedWave === "y25" ? "var(--error)" : "var(--foreground)"}" font-size="12" font-weight="700">${header}</text>
+      <text x="${L + (W - L - R) / 2}" y="${H - 4}" text-anchor="middle" fill="var(--muted-foreground)" font-size="12">Democracy score (V-Dem PC1) →</text>
+      <text x="15" y="${T + (H - T - B) / 2}" text-anchor="middle" fill="var(--muted-foreground)" font-size="12" transform="rotate(-90 15 ${T + (H - T - B) / 2})">Net % AI mood</text>
+    </svg>`;
+  const fmt = c => `<strong>${c.id}</strong> (V-Dem ${c.vdem})<br/>2019–21 Net: ${c.y19 > 0 ? "+" : ""}${c.y19}<br/>2025 Net: ${c.y25 > 0 ? "+" : ""}${c.y25} (${c.exc}% exc / ${c.ner}% nerv)`;
+  bindTips("#ai-scatter-chart", ".ai-dot", el => fmt(DATA.aiCountries.find(x => x.id === el.dataset.iso)), el => {
+    const c = DATA.aiCountries.find(x => x.id === el.dataset.iso);
+    document.getElementById("ai-pin-readout").innerHTML = fmt(c).replace(/<br\/>/g, " · ");
+  });
+}
+
+function renderAiCorr() {
+  const W = 480, rowH = 22, H = DATA.aiCorr.length * rowH + 40, L = 152, R = 16;
+  const sx = v => L + ((v + 1) / 2) * (W - L - R);
+  const z = sx(0);
+  const ticks = [-1, -0.5, 0, 0.5, 1];
+  const tickSvg = ticks.map(t => `
+    <line x1="${sx(t)}" y1="4" x2="${sx(t)}" y2="${H - 32}" stroke="var(--border)" stroke-dasharray="${t === 0 ? "0" : "3 3"}" opacity="${t === 0 ? 0.85 : 0.4}" />
+    <text x="${sx(t)}" y="${H - 16}" text-anchor="middle" fill="var(--muted-foreground)" font-size="12">${t > 0 ? "+" + t : t}</text>
+  `).join("");
+  const rows = DATA.aiCorr.map((r, i) => {
+    const y = 6 + i * rowH;
+    const x19 = Math.min(z, sx(r.r19)), w19 = Math.abs(sx(r.r19) - z);
+    const x25 = Math.min(z, sx(r.r25)), w25 = Math.abs(sx(r.r25) - z);
+    return `
+      <g class="ac-row cursor-pointer" data-i="${i}">
+        <text x="${L - 8}" y="${y + 13}" text-anchor="end" fill="var(--foreground)" font-size="12">${esc(r.label)}</text>
+        <rect x="${x19}" y="${y + 2}" width="${w19}" height="6" rx="2" fill="var(--muted-foreground)" opacity="0.65" />
+        <rect x="${x25}" y="${y + 10}" width="${w25}" height="7" rx="2" fill="var(--warning)" />
+      </g>
+    `;
+  }).join("");
+  document.getElementById("ai-corr-chart").innerHTML = `
+    <svg viewBox="0 0 ${W} ${H}" class="w-full h-auto" role="img" aria-label="All 12 AI attitude correlates reversal">
+      ${tickSvg}
+      ${rows}
+      <text x="${z}" y="${H - 2}" text-anchor="middle" fill="var(--muted-foreground)" font-size="12">Gray = 2019–21 · Orange = 2025 (hover for exact ρ)</text>
+    </svg>`;
+  bindTips("#ai-corr-chart", ".ac-row", el => {
+    const r = DATA.aiCorr[Number(el.dataset.i)];
+    return `<strong>${esc(r.label)}</strong> (n=${r.n})<br/>2019–21: ρ = ${r.r19 >= 0 ? "+" : ""}${r.r19.toFixed(3)}<br/>2025: ρ = ${r.r25 >= 0 ? "+" : ""}${r.r25.toFixed(3)}`;
+  });
+}
+
+function renderAiPred() {
+  const W = 480, rowH = 34, H = DATA.aiPred.length * rowH + 40, L = 152, R = 82;
+  const minV = -0.15, maxV = 0.78;
+  const sx = v => L + ((v - minV) / (maxV - minV)) * (W - L - R);
+  const z = sx(0);
+  const ticks = [0, 0.25, 0.5, 0.75];
+  const tickSvg = ticks.map(t => `
+    <line x1="${sx(t)}" y1="4" x2="${sx(t)}" y2="${H - 32}" stroke="var(--border)" stroke-dasharray="${t === 0 ? "0" : "3 3"}" opacity="${t === 0 ? 0.85 : 0.45}" />
+    <text x="${sx(t)}" y="${H - 16}" text-anchor="middle" fill="var(--muted-foreground)" font-size="12">${t}</text>
+  `).join("");
+  const rows = DATA.aiPred.map((r, i) => {
+    const y = 8 + i * rowH;
+    const xq = Math.min(z, sx(r.q)), wq = Math.abs(sx(r.q) - z);
+    const col = r.sig ? "var(--chart-1)" : "var(--chart-3)";
+    return `
+      <g class="ap-row cursor-pointer" data-i="${i}">
+        <text x="${L - 8}" y="${y + 17}" text-anchor="end" fill="var(--foreground)" font-size="12">${esc(r.label)}</text>
+        <rect x="${xq}" y="${y + 3}" width="${wq}" height="9" rx="2" fill="var(--muted-foreground)" opacity="0.65" />
+        <rect x="${z}" y="${y + 14}" width="${Math.max(2, sx(r.aug) - z)}" height="9" rx="2" fill="${col}" />
+        <text x="${sx(r.aug) + 6}" y="${y + 22}" fill="var(--foreground)" font-size="12" font-weight="${r.sig ? "700" : "400"}">Δ=${r.dr2 >= 0 ? "+" : ""}${r.dr2.toFixed(2)}${r.sig ? "*" : ""}</text>
+      </g>
+    `;
+  }).join("");
+  document.getElementById("ai-pred-chart").innerHTML = `
+    <svg viewBox="0 0 ${W} ${H}" class="w-full h-auto" role="img" aria-label="Pre-AI UN ICA predicts 2025 AI mood">
+      ${tickSvg}
+      ${rows}
+      <text x="${L + (W - L - R) / 2}" y="${H - 2}" text-anchor="middle" fill="var(--muted-foreground)" font-size="12">Out-of-fold R² (label Δ = blue − gray gap)</text>
+    </svg>`;
+  bindTips("#ai-pred-chart", ".ap-row", el => {
+    const r = DATA.aiPred[Number(el.dataset.i)];
+    return `<strong>${esc(r.label)}</strong><br/>Quant-only R²: ${r.q.toFixed(3)}<br/>Quant + Pre-AI ICA R²: ${r.aug.toFixed(3)}<br/>ΔR²: +${r.dr2.toFixed(3)} [${r.lo.toFixed(3)}, ${r.hi.toFixed(3)}]`;
+  });
+}
+
+function renderLeadLag() {
+  const W = 500, rowH = 34, H = DATA.leadLag.length * rowH + 46, L = 186, R = 74;
+  const minV = -0.10, maxV = 0.24;
+  const sx = v => L + ((v - minV) / (maxV - minV)) * (W - L - R);
+  const z = sx(0);
+  const ticks = [-0.10, 0, 0.10, 0.20];
+  const tickSvg = ticks.map(t => `
+    <line x1="${sx(t)}" y1="6" x2="${sx(t)}" y2="${H - 34}" stroke="var(--border)" stroke-dasharray="${t === 0 ? "0" : "3 3"}" opacity="${t === 0 ? 0.9 : 0.45}" />
+    <text x="${sx(t)}" y="${H - 18}" text-anchor="middle" fill="var(--muted-foreground)" font-size="12">${t > 0 ? "+" + t.toFixed(2) : t.toFixed(2)}</text>
+  `).join("");
+  const rows = DATA.leadLag.map((r, i) => {
+    const y = 10 + i * rowH;
+    const sig = r.p < 0.05;
+    const border = r.p >= 0.05 && r.p < 0.10;
+    const col = sig ? "var(--success)" : border ? "var(--warning)" : "var(--muted-foreground)";
+    const tag = sig ? (r.p === 0 ? "p<.001" : `p=${r.p.toFixed(3)}`) : border ? `p=${r.p.toFixed(3)}` : "null";
+    return `
+      <g class="ll-row cursor-pointer" data-i="${i}">
+        <text x="${L - 8}" y="${y + 15}" text-anchor="end" fill="var(--foreground)" font-size="12">${esc(r.label)}</text>
+        <line x1="${sx(r.lo)}" y1="${y + 11}" x2="${sx(r.hi)}" y2="${y + 11}" stroke="${col}" stroke-width="2.5" />
+        <circle cx="${sx(r.b)}" cy="${y + 11}" r="5" fill="${col}" />
+        <text x="${W - R + 6}" y="${y + 15}" fill="var(--foreground)" font-size="12" font-weight="${sig ? "700" : "400"}">${tag}</text>
+      </g>
+    `;
+  }).join("");
+  document.getElementById("leadlag-chart").innerHTML = `
+    <svg viewBox="0 0 ${W} ${H}" class="w-full h-auto" role="img" aria-label="Signed lead-lag effects with 95 percent CI">
+      ${tickSvg}
+      ${rows}
+      <text x="${L + (W - L - R) / 2}" y="${H - 2}" text-anchor="middle" fill="var(--muted-foreground)" font-size="12">Signed β (95% country-clustered CI)</text>
+    </svg>`;
+  bindTips("#leadlag-chart", ".ll-row", el => {
+    const r = DATA.leadLag[Number(el.dataset.i)];
+    return `<strong>${esc(r.label)}</strong> (n=${r.n} countries)<br/>β = ${r.b >= 0 ? "+" : ""}${r.b.toFixed(4)} [${r.lo.toFixed(4)}, ${r.hi.toFixed(4)}]<br/>Bootstrap p = ${r.p.toFixed(3)}`;
+  });
+}
+
+function initFalsifications() {
+  document.getElementById("falsifications-grid").innerHTML = DATA.falsifications.map(f => `
+    <details class="rounded-lg border border-[var(--card-border)] bg-[var(--background)] px-3.5 py-2.5">
+      <summary class="text-xs font-semibold cursor-pointer flex items-center justify-between gap-2 text-[var(--foreground)]">
+        <span>${esc(f.title)}</span>
+        <span class="chev text-[var(--muted-foreground)]">▾</span>
+      </summary>
+      <p class="text-xs text-[var(--muted-foreground)] mt-2 leading-relaxed">${esc(f.detail)}</p>
+    </details>
+  `).join("");
+}
+
+function initGlossary() {
+  document.getElementById("glossary-list").innerHTML = DATA.glossary.map(g => `
+    <div class="p-3 rounded-lg border border-[var(--card-border)] bg-[var(--background)]">
+      <div class="font-bold text-[var(--foreground)]">${esc(g.term)}</div>
+      <div class="text-[var(--muted-foreground)] mt-1 leading-relaxed">${esc(g.def)}</div>
+    </div>
+  `).join("");
+  const modal = document.getElementById("glossary-modal");
+  const openBtn = document.getElementById("glossary-open");
+  const closeBtn = document.getElementById("glossary-close");
+  const open = () => { modal.classList.remove("hidden"); closeBtn.focus(); };
+  const close = () => { modal.classList.add("hidden"); openBtn.focus(); };
+  openBtn.onclick = open;
+  closeBtn.onclick = close;
+  modal.onclick = e => { if (e.target === modal) close(); };
+  document.addEventListener("click", hideTip);
+  document.addEventListener("keydown", e => {
+    if (e.key === "Escape" && !modal.classList.contains("hidden")) close();
+    if (modal.classList.contains("hidden") && document.activeElement.tagName !== "INPUT") {
+      if (e.key === "ArrowRight" && currentStep < DATA.steps.length - 1) goStep(currentStep + 1);
+      if (e.key === "ArrowLeft" && currentStep > 0) goStep(currentStep - 1);
+    }
+  });
+}
+
+// Wire controls
+document.getElementById("prev-step").onclick = () => goStep(currentStep - 1);
+document.getElementById("next-step").onclick = () => goStep(currentStep + 1);
+document.querySelectorAll(".metric-btn").forEach(b => b.onclick = () => { selectedMetric = b.dataset.metric; renderKineticModels(); });
+document.querySelectorAll(".dom-btn").forEach(b => b.onclick = () => { selectedDomain = b.dataset.dom; renderDomainChart(); });
+document.querySelectorAll(".wave-btn").forEach(b => b.onclick = () => { selectedWave = b.dataset.wave; renderAiScatter(); });
+document.getElementById("circuit-k-slider").oninput = renderCircuitsChart;
+document.getElementById("twonn-show-balanced").onchange = e => {
+  document.getElementById("twonn-note").innerHTML = e.target.checked
+    ? `<strong class="text-[var(--foreground)]">Scaling sensitivity check:</strong> Under <em>global z-score</em> (plotted above): pooled <span class="font-mono">d = 2.23</span>, 1970 = <span class="font-mono">21.98</span> → 2005 = <span class="font-mono">14.13</span> → 2025 = <span class="font-mono">15.79</span>. Under <em>domain-balanced</em> scaling: pooled <span class="font-mono">d = 1.73</span>, 1970 = <span class="font-mono">17.95</span> → 2005 = <span class="font-mono">12.18</span> → 2025 = <span class="font-mono">13.24</span>. The compression &amp; rebound pattern is invariant.`
+    : `<strong class="text-[var(--foreground)]">Why the red dashed line is flat, not a time series:</strong> Pooling all 71 years together gives a <em>single</em> misleading number (<span class="font-mono">d = 2.23</span>) because every country's closest neighbor is just itself one year earlier. Slicing year-by-year reveals the real shape: <strong class="text-[var(--foreground)]">21.98 ± 1.24</strong> in 1970, compressing to <strong class="text-[var(--foreground)]">14.13 ± 1.33</strong> in 2005 after the Cold War, then rebounding to <strong class="text-[var(--foreground)]">15.79 ± 0.89</strong> in 2025.`;
+};
+
+initPipeline();
+initFalsifications();
+initGlossary();
+goStep(0);
+
+(function(){
+  const btn = document.getElementById("theme-toggle");
+  const sync = () => { btn.textContent = document.documentElement.getAttribute("data-theme") === "dark" ? "Light mode" : "Dark mode"; };
+  btn.onclick = () => {
+    const next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+    if (next === "dark") document.documentElement.setAttribute("data-theme", "dark");
+    else document.documentElement.removeAttribute("data-theme");
+    try { localStorage.setItem("mos_walkthrough_theme", next); } catch(e){}
+    sync();
+  };
+  sync();
+})();
+</script>
+</body>
+</html>

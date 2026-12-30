@@ -115,7 +115,8 @@ def _plot_panel_a(ax: plt.Axes, dims: list[dict[str, object]]) -> None:
     ax.set_yticklabels(labels, fontsize=7.6)
     ax.set_xlim(-0.80, 1.07)
     ax.set_xlabel("Out-of-Fold R² (1 row/country, year-demeaned)")
-    ax.set_title("(a) 16-Dimension Cultural Atlas (* 95% CI > 0: 8/16)", loc="left", pad=8)
+    n_sig = sum(float(r["ci_low"]) > 0.0 for r in rows)
+    ax.set_title(f"(a) 16-Dimension Cultural Atlas (* 95% CI > 0: {n_sig}/{len(rows)})", loc="left", pad=8)
     ax.legend(loc="lower left", fontsize=7.4)
 
 
@@ -146,7 +147,7 @@ def _plot_panel_b_top(ax: plt.Axes, dims: list[dict[str, object]]) -> None:
     ax.axhline(0.0, color="#222222", linewidth=0.85)
     ax.set_xticks(xs)
     ax.set_xticklabels(x_labels, fontsize=8.0)
-    ax.set_ylim(-0.22, 0.50)
+    ax.set_ylim(-0.32, 0.50)
     ax.set_ylabel("OOF R² on Quant Residual")
     ax.set_title("(b) Neuron Sets (K=15–50) Unlock Culture vs. K=1", loc="left", pad=8)
     ax.legend(loc="lower right", ncol=2, fontsize=7.2)
@@ -167,7 +168,7 @@ def _plot_panel_b_bot(ax: plt.Axes, steer_rows: list[dict[str, object]]) -> None
     ax.set_yticklabels(labels, fontsize=7.9)
     ax.set_xlim(0.0, 2.22)
     ax.set_xlabel("Steering KL Ratio (Real / Matched Random Null)")
-    ax.set_title("(c) K=15 Circuit Beats K=1 on 7/8 Axes (p = 0.035)", loc="left", pad=8)
+    ax.set_title("(c) K=15 vs. K=1: 7/8 Win (p=0.035, 1-sided)", loc="left", pad=8)
     ax.legend(
         loc="upper center",
         bbox_to_anchor=(0.48, -0.24),
